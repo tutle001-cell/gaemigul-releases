@@ -4,19 +4,16 @@
   "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.0/stock-chart-app.apk",
   "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.0",
   "notes": [
-    "⚡ 새 버전이 나오면 앱을 다시 설치하지 않아도 화면·기능이 자동으로 업데이트돼요",
-    "🔄 앱을 켜면 새 버전을 자동 확인하고, 준비되면 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너가 떠요",
-    "📥 [지금 적용]을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요",
-    "☰ 메뉴 `앱 업데이트 확인`을 누르면 새 버전이 있을 때 바로 받아 적용할 수 있어요",
-    "💾 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요"
+    "⚡ APK 재설치 없는 OTA 자동 업데이트 테스트 완료!",
+    "🔄 상단 버전 표기가 v2.1.1로 바로 반영돼요"
   ],
-  "otaVersion": "2.1.0",
-  "otaCode": 4900,
+  "otaVersion": "2.1.1",
+  "otaCode": 4901,
   "otaMinVersionCode": 49,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "e89c52b6c2223ff0ad73bcfc8c124fcad514d2ea2f7b0e666675a3035e14f1be"
+      "sha256": "631d1a94587380d6c451450857dd1be64a0287e15d967aa59070ae725a94b72d"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
@@ -24,8 +21,8 @@
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "be84606cf77fe4d8775154996a2f67121b6b35a8e60a266dfeb922a99b6f49f9"
+      "sha256": "11e722065341bd8d3ed0c9e121de8fbd18a35737608e74ace216486c99e8b2c4"
     }
   },
-  "publishedAt": "2026-12-27T14:55:00Z"
+  "publishedAt": "2026-12-27T15:07:09Z"
 }
