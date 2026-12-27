@@ -368,7 +368,8 @@
       title: '⚡ APK 재설치 없는 OTA 자동 업데이트 첫 테스트 완료!',
       items: [
         '⚡ APK 재설치 없는 OTA 자동 업데이트 첫 테스트 완료!',
-        '🔄 상단 버전 표기가 v2.1.1로 바로 반영돼요'
+        '🔄 상단 버전 표기가 v2.1.1로 바로 반영돼요',
+        '📌 공지글 관리자 전용 \'✏️ 수정\' 기능 추가'
       ]
     },
     {
@@ -8130,7 +8131,7 @@
     '5-23) v2.0.9 시드머니 최대 충전 3천만 원: 모의투자 시드머니 최대 충전금액이 1억 원에서 3천만 원으로 줄었어요. 누적 충전 원금 기준이며, 한도에 도달하면 `최대 충전금액은 3천만원 입니다.` 안내가 나오고 초기화하면 다시 0원부터 충전할 수 있어요.',
     '5-24) v2.0.9 주간 모의투자 리그: 왼쪽 ☰ 메뉴 `💬 자유게시판` 바로 밑 `⚔️ 주간 모의투자 리그` 버튼을 누르면 이번 주 월요일 00:00 KST 이후의 매도 거래만 모아 주간 실현손익 합계와 실현수익률 순위 TOP 10을 보여 줘요. 이번 주 실현손익 0원 이상인 개미만 표시되고, 기간 배지와 `※ 순위는 투자 금액이 아닌 이번 주 매도 실현수익률(%) 기준으로 매겨집니다. (동점 시 수익 금액 → 매도 횟수 순)` 안내, 행 탭 → 개미 프로필을 지원해요.',
     '5-25) v2.0.9 모의투자 초기화 실수 방지 입력 잠금: 모의투자 지갑 `초기화` 확인 창에 입력칸(`placeholder="초기화"`)과 `진행하려면 아래에 \'초기화\'를 입력해 주세요.` 안내가 나와요. 입력칸에 정확히 `초기화`(앞뒤 공백 제외)를 입력해야 빨간 `초기화` 버튼이 활성화되고, 빈칸이거나 다른 글자면 비활성/차단돼요.',
-    '5-28) v2.1.1 OTA 첫 핫 업데이트 테스트: APK 재설치 없이 웹 번들만 v2.1.1(otaCode 4901)로 올린 첫 OTA 업데이트예요. 적용되면 상단 버전 배지가 `v2.1.1`로 바로 바뀌고, 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
+    '5-28) v2.1.1 OTA 첫 핫 업데이트 테스트: APK 재설치 없이 웹 번들만 v2.1.1(otaCode 4901)로 올린 첫 OTA 업데이트예요. 적용되면 상단 버전 배지가 `v2.1.1`로 바로 바뀌고, 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요. `📌 공지` 글 상세에서는 관리자 계정으로 로그인했을 때만 `🗑 삭제` 옆에 `✏️ 수정` 버튼이 보이고, 누르면 기존 제목·본문·사진이 채워진 수정 화면에서 `수정 완료`로 공지글을 고칠 수 있어요(일반 계정에서는 보이지 않아요).',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
     '6) 🐜 개미굴 도우미: 헤더 `🔑 AI 설정`에서 Google AI Studio(aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 저장하면 `AI 연결됨`(Gemini AI 모드, 내 모의투자 현황을 알고 답변), 없으면 `내장 모드`(키워드 내장 답변). `AIza...` 키와 `AQ....` 키를 모두 지원하며, 기본 모델은 gemini-3.5-flash-lite 이고, 모델을 찾지 못하면(HTTP 404) AI Studio(generativelanguage)에서 사용 가능한 Gemini 모델(gemini-3.5-flash-lite · gemini-3.5-flash 등)을 목록 조회와 무관하게 차례로 직접 시도하고, 키가 차단(401/403)일 때만 Vertex AI Express 경로로 자동 폴백합니다. 키는 내 폰에만 저장됩니다.',
@@ -15444,6 +15445,7 @@
   /* 📌 v2.0.9: 공지글 좋아요·댓글 제한 · 공지글 삭제 관리자 전용 */
   var BOARD_NOTICE_LOCK_MSG = '📌 공지글에는 좋아요와 댓글을 작성할 수 없어요.';
   var BOARD_NOTICE_DELETE_LOCK_MSG = '📌 공지글은 관리자만 삭제할 수 있어요.'; 
+  var BOARD_NOTICE_EDIT_LOCK_MSG = '📌 공지글은 관리자만 수정할 수 있어요.';   // 📌 v2.1.1: 공지글 관리자 전용 수정
   var BOARD_NICK_KEY = 'stockchart.ant_nickname.v1';
   /* 🎖️ v2.0.9: 내 개미 대표 칭호 — 달성한 업적 배지 1개를 골라 장착 (app_data.antTitle) */
   var BOARD_TITLE_KEY = 'stockchart.ant_title.v1';
@@ -15473,7 +15475,8 @@
     writeCat: '자유', writeError: '', writeBusy: false, commentBusy: false,
     pinPrompt: null, likeBusy: false, loadedAt: 0,
     profitAttach: null, profitItems: [],  // 📊 v2.0.6: 수익인증 글 첨부 선택 { key, name, code, market, kind, pct, pnlText }
-    photoData: null, photoBusy: false, photoError: '', photoViewerOpen: false   // 📷 v2.0.9: 첨부 사진(data URL) · 압축 중 · 오류 · 크게 보기
+    photoData: null, photoBusy: false, photoError: '', photoViewerOpen: false,   // 📷 v2.0.9: 첨부 사진(data URL) · 압축 중 · 오류 · 크게 보기
+    editingPostId: null   // 📌 v2.1.1: 공지글 관리자 전용 수정 모드(수정 중인 글 id)
   };
   var boardLoadPromise = null;
   var antNickname = '';
@@ -15976,7 +15979,11 @@
       return '<div class="board-photo-attach" id="boardPhotoAttach">' +
         '<div class="board-photo-preview" id="boardPhotoPreview">' +
           '<img class="board-photo-thumb" id="boardPhotoPreviewImg" src="' + esc(photo) + '" alt="첨부 사진 미리보기">' +
-          '<button type="button" class="board-photo-clear" id="btnBoardPhotoClear">✕ 사진 제거</button>' +
+          '<div class="board-photo-actions">' +
+            '<input type="file" id="boardPhotoInput" class="board-photo-input" accept="image/*" hidden>' +
+            '<button type="button" class="board-photo-btn" id="btnBoardPhotoPick"' + (busy ? ' disabled' : '') + '>' + (busy ? '압축 중…' : '📷 사진 교체') + '</button>' +
+            '<button type="button" class="board-photo-clear" id="btnBoardPhotoClear">✕ 사진 제거</button>' +
+          '</div>' +
         '</div>' + msg +
       '</div>';
     }
@@ -16262,6 +16269,9 @@
     var pinRow = (boardState.pinPrompt && boardState.pinPrompt.type === 'post' && Number(boardState.pinPrompt.id) === Number(post.id)) ? boardDeletePinRowHtml() : '';
     /* 📌 v2.0.9: 공지 글의 삭제 버튼은 관리자 계정으로 로그인했을 때만 보인다 */
     var delBtnHtml = (notice && !adminSession) ? '' : '<button type="button" class="board-del-btn" data-board-del-post="' + esc(String(post.id)) + '">🗑 삭제</button>';
+    /* 📌 v2.1.1: 공지글은 관리자 계정으로 로그인했을 때만 `✏️ 수정` 버튼을 삭제 옆에 표시 */
+    var editBtnHtml = (notice && adminSession) ? '<button type="button" class="board-edit-btn" data-board-edit-post="' + esc(String(post.id)) + '">✏️ 수정</button>' : '';
+    var detailActionsHtml = (editBtnHtml || delBtnHtml) ? '<span class="board-detail-actions">' + editBtnHtml + delBtnHtml + '</span>' : '';
     var commentsHtml = comments.length ? comments.map(boardCommentHtml).join('') : '<div class="board-comments-empty">아직 댓글이 없어요. 첫 댓글을 남겨 보세요!</div>';
     var formHtml = getAntNickname() ? (
       '<div class="board-comment-form">' +
@@ -16280,7 +16290,7 @@
         formHtml;
     return back +
       '<div class="board-detail' + (notice ? ' notice' : '') + '" data-board-detail="' + esc(String(post.id)) + '">' +
-        '<div class="board-detail-top"><span class="board-cat cat-' + boardCatKey(cat) + '">' + esc(boardCatLabel(cat)) + '</span>' + delBtnHtml + '</div>' +
+        '<div class="board-detail-top"><span class="board-cat cat-' + boardCatKey(cat) + '">' + esc(boardCatLabel(cat)) + '</span>' + detailActionsHtml + '</div>' +
         '<div class="board-detail-title">' + esc(post.title || '') + '</div>' +
         '<div class="board-detail-meta">' + boardAuthorLinkHtml(a.nick, a.level) + esc(a.nick || '개미') + (a.level ? ' (' + esc(a.level) + ')' : '') + boardTitleBadgeHtml(a.title) + boardAuthorBadgeHtml(a.nick) + '</span> · ' + esc(boardDateTimeText(post.created_at)) + '</div>' +
         (detailCardHtml ? '<div class="board-detail-profit">' + detailCardHtml + '</div>' : '') +
@@ -16293,33 +16303,49 @@
       commentsSectionHtml;
   }
   function boardWriteHtml() {
-    var head = '<button type="button" class="board-back" data-board-back="list">← 목록</button>' +
-      '<div class="board-write-head" id="boardWriteHead">✏️ 글쓰기</div>';
+    var editing = boardState.editingPostId != null;
+    var editPost = editing ? findBoardPost(boardState.editingPostId) : null;
+    if (editing && (!editPost || !boardIsNotice(editPost))) { editing = false; boardState.editingPostId = null; editPost = null; }
+    var editParsed = editPost ? boardParseContent(editPost.content || '') : null;
+    var head = '<button type="button" class="board-back" data-board-back="' + (editing ? 'detail' : 'list') + '">← ' + (editing ? '상세' : '목록') + '</button>' +
+      '<div class="board-write-head" id="boardWriteHead">' + (editing ? '✏️ 공지 수정' : '✏️ 글쓰기') + '</div>';
     var nick = getAntNickname();
     if (!nick) return head + boardNickLockHtml();
     var p = computeAntProfile();
     var lv = (p && p.levelText) ? p.levelText : 'Lv.1';
     var allowed = boardWriteCats();
-    if (allowed.indexOf(boardState.writeCat) < 0) boardState.writeCat = '자유';
-    var cats = allowed.map(function (c) {
-      var extra = (c === BOARD_NOTICE_CAT) ? ' wcat-notice' : '';
-      return '<button type="button" class="board-wcat' + extra + (boardState.writeCat === c ? ' active' : '') + '" data-board-wcat="' + esc(c) + '">' + esc(boardCatLabel(c)) + '</button>';
-    }).join('');
-    var isProfitCat = (boardState.writeCat === '수익인증');
+    if (editing) {
+      /* 📌 v2.1.1: 공지글 수정 모드 — 말머리는 `📌 공지` 로 고정 */
+      boardState.writeCat = BOARD_NOTICE_CAT;
+    } else if (allowed.indexOf(boardState.writeCat) < 0) {
+      boardState.writeCat = '자유';
+    }
+    var cats = editing
+      ? '<button type="button" class="board-wcat wcat-notice active" disabled>' + esc(boardCatLabel(BOARD_NOTICE_CAT)) + '</button>'
+      : allowed.map(function (c) {
+          var extra = (c === BOARD_NOTICE_CAT) ? ' wcat-notice' : '';
+          return '<button type="button" class="board-wcat' + extra + (boardState.writeCat === c ? ' active' : '') + '" data-board-wcat="' + esc(c) + '">' + esc(boardCatLabel(c)) + '</button>';
+        }).join('');
+    var isProfitCat = (!editing && boardState.writeCat === '수익인증');
     if (!isProfitCat) boardState.profitAttach = null;
+    var busyText = editing ? '수정 중…' : '등록 중…';
+    var msgIsBusy = (boardState.writeError === '등록 중…' || boardState.writeError === '수정 중…');
+    var submitText = boardState.writeBusy ? busyText : (editing ? '수정 완료' : '등록');
+    var pinFieldHtml = editing ? '' :
+      '<label class="board-write-label" for="boardWritePin">삭제 비밀번호 (숫자 4자리)</label>' +
+      '<input id="boardWritePin" class="board-pin" type="text" inputmode="numeric" maxlength="4" placeholder="숫자 4자리">';
     return head +
       '<div class="board-write-author">작성자 <b>' + esc(nick) + '</b><span class="board-lv">' + esc(lv) + '</span>' + boardAuthorBadgeHtml(nick) + '<span>· 내 개미 정보에서 자동 적용</span></div>' +
       '<div class="board-wcats" id="boardWriteCats">' + cats + '</div>' +
       '<div id="boardProfitAttachWrap">' + (isProfitCat ? boardProfitAttachHtml() : '') + '</div>' +
-      '<input id="boardWriteTitle" class="board-input" type="text" maxlength="60" placeholder="제목을 입력하세요">' +
+      '<input id="boardWriteTitle" class="board-input" type="text" maxlength="60" placeholder="제목을 입력하세요" value="' + esc(editPost ? String(editPost.title || '') : '') + '">' +
       '<label class="board-write-label" for="boardWriteContent">내용</label>' +
-      '<textarea id="boardWriteContent" class="board-textarea" maxlength="2000" placeholder="내용을 입력하세요"></textarea>' +
+      '<textarea id="boardWriteContent" class="board-textarea" maxlength="2000" placeholder="내용을 입력하세요">' + esc(editParsed ? (editParsed.text || '') : '') + '</textarea>' +
       '<div id="boardPhotoAttachWrap">' + boardPhotoAttachHtml() + '</div>' +
-      '<label class="board-write-label" for="boardWritePin">삭제 비밀번호 (숫자 4자리)</label>' +
-      '<input id="boardWritePin" class="board-pin" type="text" inputmode="numeric" maxlength="4" placeholder="숫자 4자리">' +
-      '<div class="board-msg' + (boardState.writeError && boardState.writeError !== '등록 중…' ? ' err' : '') + '" id="boardWriteMsg">' + esc(boardState.writeError || '') + '</div>' +
+      pinFieldHtml +
+      '<div class="board-msg' + (boardState.writeError && !msgIsBusy ? ' err' : '') + '" id="boardWriteMsg">' + esc(boardState.writeError || '') + '</div>' +
       '<div class="board-write-actions">' +
-        '<button type="button" class="board-submit" id="btnBoardSubmit"' + (boardState.writeBusy ? ' disabled' : '') + '>' + (boardState.writeBusy ? '등록 중…' : '등록') + '</button>' +
+        '<button type="button" class="board-submit" id="btnBoardSubmit"' + (boardState.writeBusy ? ' disabled' : '') + '>' + submitText + '</button>' +
         '<button type="button" class="board-mini-btn cancel" id="btnBoardCancel">취소</button>' +
       '</div>';
   }
@@ -16391,6 +16417,7 @@
     boardState.view = 'list';
     boardState.pinPrompt = null;
     boardState.writeError = '';
+    boardState.editingPostId = null;   // 📌 v2.1.1: 수정 모드 초기화
     boardState.profitAttach = null;   // 📊 v2.0.6: 첨부 선택 초기화
     boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';   // 📷 v2.0.9: 사진 첨부 초기화
     closeBoardPhotoViewer();
@@ -16425,6 +16452,7 @@
     boardState.view = 'list';
     boardState.pinPrompt = null;
     boardState.writeError = '';
+    boardState.editingPostId = null;   // 📌 v2.1.1: 수정 모드 해제
     closeBoardPhotoViewer();
     renderBoard();
   }
@@ -16434,6 +16462,7 @@
     boardState.detailId = Number(id);
     boardState.view = 'detail';
     boardState.pinPrompt = null;
+    boardState.editingPostId = null;   // 📌 v2.1.1: 수정 모드 해제
     renderBoard();
     return true;
   }
@@ -16441,10 +16470,53 @@
     boardState.view = 'write';
     boardState.pinPrompt = null;
     boardState.writeError = '';
+    boardState.editingPostId = null;   // 📌 v2.1.1: 새 글쓰기(수정 모드 아님)
     boardState.profitAttach = null;   // 📊 v2.0.6
     boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';   // 📷 v2.0.9
     if (boardWriteCats().indexOf(boardState.writeCat) < 0) boardState.writeCat = '자유';
     boardResetBoardInputs();
+    renderBoard();
+  }
+  /* 📌 v2.1.1: 공지글 관리자 전용 수정 — 상세 화면의 `✏️ 수정` → 글쓰기 화면을 수정 모드(editingPostId)로 열어
+   * 기존 제목 · 본문 · 첨부 사진(미리보기 유지/교체/제거)을 채운다. 관리자 계정이 아니면 차단. */
+  function openBoardEditPost(id) {
+    var post = findBoardPost(id);
+    if (!post) return false;
+    if (!boardIsNotice(post)) {
+      boardSetMsg('boardDetailMsg', '공지글만 수정할 수 있어요.', true);
+      return false;
+    }
+    if (!authIsAdminSession()) {
+      boardSetMsg('boardDetailMsg', BOARD_NOTICE_EDIT_LOCK_MSG, true);
+      boardToast(BOARD_NOTICE_EDIT_LOCK_MSG);
+      return false;
+    }
+    var parsed = boardParseContent(post.content || '');
+    boardState.editingPostId = Number(post.id);
+    boardState.detailId = Number(post.id);
+    boardState.view = 'write';
+    boardState.pinPrompt = null;
+    boardState.writeError = '';
+    boardState.writeCat = BOARD_NOTICE_CAT;
+    boardState.profitAttach = null;
+    boardState.photoData = parsed.image || '';   // 📷 기존 첨부 사진 미리보기 유지(교체·제거 가능)
+    boardState.photoBusy = false;
+    boardState.photoError = '';
+    renderBoard();
+    return true;
+  }
+  function boardCancelEdit() {
+    var id = boardState.editingPostId;
+    boardState.editingPostId = null;
+    boardState.writeError = '';
+    boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';
+    boardState.profitAttach = null;
+    if (id != null && findBoardPost(id)) {
+      boardState.detailId = Number(id);
+      boardState.view = 'detail';
+    } else {
+      boardState.view = 'list';
+    }
     renderBoard();
   }
   function setBoardCat(cat) {
@@ -16454,6 +16526,7 @@
     renderBoard();
   }
   function setBoardWriteCat(cat) {
+    if (boardState.editingPostId != null) return;   // 📌 v2.1.1: 공지글 수정 중에는 말머리 변경 불가
     if (boardWriteCats().indexOf(cat) < 0) return;
     /* 📊 v2.0.6: 말머리에 따라 `📊 내 수익 종목 첨부` 영역을 켜고 끄므로 다시 그린다 — 입력 중인 값은 보존 */
     var tEl = document.getElementById('boardWriteTitle');
@@ -16486,6 +16559,22 @@
 
   function submitBoardPost() {
     if (boardState.writeBusy) return Promise.resolve(null);
+    var editing = boardState.editingPostId != null;
+    var editPost = editing ? findBoardPost(boardState.editingPostId) : null;
+    /* 📌 v2.1.1: 수정 모드 방어 — 관리자 계정 + 공지글만 수정 가능 */
+    if (editing) {
+      if (!authIsAdminSession()) {
+        boardState.writeError = BOARD_NOTICE_EDIT_LOCK_MSG;
+        boardSetMsg('boardWriteMsg', boardState.writeError, true);
+        boardToast(BOARD_NOTICE_EDIT_LOCK_MSG);
+        return Promise.resolve(null);
+      }
+      if (!editPost || !boardIsNotice(editPost)) {
+        boardState.writeError = '수정할 공지글을 찾을 수 없어요.';
+        boardSetMsg('boardWriteMsg', boardState.writeError, true);
+        return Promise.resolve(null);
+      }
+    }
     var nick = getAntNickname();
     if (!nick) { boardState.writeError = '내 개미 정보에서 닉네임을 먼저 정해 주세요!'; boardSetMsg('boardWriteMsg', boardState.writeError, true); return Promise.resolve(null); }
     var titleEl = document.getElementById('boardWriteTitle');
@@ -16505,15 +16594,47 @@
       return Promise.resolve(null);
     }
     if (boardState.photoBusy) { boardState.writeError = '사진을 압축하는 중이에요. 잠시 후 다시 눌러 주세요.'; boardSetMsg('boardWriteMsg', boardState.writeError, true); return Promise.resolve(null); }
-    if (!/^\d{4}$/.test(pin)) { boardState.writeError = '삭제 비밀번호는 숫자 4자리로 입력해 주세요.'; boardSetMsg('boardWriteMsg', boardState.writeError, true); return Promise.resolve(null); }
+    if (!editing && !/^\d{4}$/.test(pin)) { boardState.writeError = '삭제 비밀번호는 숫자 4자리로 입력해 주세요.'; boardSetMsg('boardWriteMsg', boardState.writeError, true); return Promise.resolve(null); }
     /* 📊 v2.0.6: 수익인증 말머리에서 고른 종목 + 📷 v2.0.9: 첨부 사진을 content 맨 앞에 마커로 붙여 저장 */
-    var attach = (boardState.writeCat === '수익인증') ? boardState.profitAttach : null;
+    var attach = (!editing && boardState.writeCat === '수익인증') ? boardState.profitAttach : null;
     var photo = boardSafeImageDataUrl(boardState.photoData || '');
     var contentParts = [];
     if (attach) contentParts.push(boardProfitMarker(attach));
     if (photo) { var imgMarker = boardImageMarker(photo); if (imgMarker) contentParts.push(imgMarker); }
     contentParts.push(content);
     var storedContent = contentParts.join('\n');
+    if (editing) {
+      /* 📌 v2.1.1: 공지글 수정 — Supabase board_posts?id=eq.{id} PATCH (제목·본문·사진만 갱신, 말머리·작성자·비번·좋아요 유지) */
+      var editPid = Number(editPost.id);
+      boardState.writeBusy = true;
+      boardState.writeError = '수정 중…';
+      boardSetMsg('boardWriteMsg', '수정 중…', false);
+      var ebtn = document.getElementById('btnBoardSubmit');
+      if (ebtn) { ebtn.disabled = true; ebtn.textContent = '수정 중…'; }
+      return boardApi('PATCH', 'board_posts?id=eq.' + encodeURIComponent(String(editPid)), { title: title, content: storedContent }).then(function (data) {
+        boardState.writeBusy = false;
+        var erow = (Array.isArray(data) && data[0]) ? data[0] : data;
+        editPost.title = (erow && erow.title != null) ? String(erow.title) : title;
+        editPost.content = (erow && erow.content != null) ? String(erow.content) : storedContent;
+        boardState.editingPostId = null;
+        boardState.detailId = editPid;
+        boardState.view = 'detail';
+        boardState.pinPrompt = null;
+        boardState.writeError = '';
+        boardState.profitAttach = null;
+        boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';
+        renderBoard();
+        boardToast('공지글을 수정했어요.');
+        return editPost;
+      }, function () {
+        boardState.writeBusy = false;
+        boardState.writeError = '공지글을 수정하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+        boardSetMsg('boardWriteMsg', boardState.writeError, true);
+        var ebtn2 = document.getElementById('btnBoardSubmit');
+        if (ebtn2) { ebtn2.disabled = false; ebtn2.textContent = '수정 완료'; }
+        return null;
+      });
+    }
     var payload = { nickname: boardAuthorValue(), category: boardState.writeCat || '자유', title: title, content: storedContent, likes: 0, pin_hash: sha256Hex(pin) };
     boardState.writeBusy = true;
     boardState.writeError = '등록 중…';
@@ -16753,8 +16874,9 @@
     if ((el = t.closest('#btnBoardGoNick'))) { boardGoNickname(); return; }
     if ((el = t.closest('[data-board-wcat]'))) { setBoardWriteCat(el.getAttribute('data-board-wcat')); return; }
     if ((el = t.closest('#btnBoardSubmit'))) { submitBoardPost(); return; }
-    if ((el = t.closest('#btnBoardCancel'))) { boardGoList(); return; }
+    if ((el = t.closest('#btnBoardCancel'))) { if (boardState.editingPostId != null) boardCancelEdit(); else boardGoList(); return; }
     if ((el = t.closest('[data-board-like]'))) { likeBoardPost(el.getAttribute('data-board-like')); return; }
+    if ((el = t.closest('[data-board-edit-post]'))) { openBoardEditPost(el.getAttribute('data-board-edit-post')); return; }
     if ((el = t.closest('[data-board-del-post]'))) { boardAskDelete('post', el.getAttribute('data-board-del-post')); return; }
     if ((el = t.closest('[data-board-del-comment]'))) { boardAskDelete('comment', el.getAttribute('data-board-del-comment')); return; }
     if ((el = t.closest('#btnBoardDelConfirm'))) { boardConfirmDelete(); return; }
@@ -16765,6 +16887,7 @@
     if (boardState.photoViewerOpen) { closeBoardPhotoViewer(); return true; }
     if (!isBoardOpen()) return false;
     if (boardState.pinPrompt) { boardState.pinPrompt = null; renderBoard(); return true; }
+    if (boardState.view === 'write' && boardState.editingPostId != null) { boardCancelEdit(); return true; }
     if (boardState.view !== 'list') { boardGoList(); return true; }
     closeBoard();
     return true;
@@ -18605,6 +18728,7 @@
     boardTimeText: boardTimeText, boardDateTimeText: boardDateTimeText, boardCatKey: boardCatKey,
     openBoard: openBoard, closeBoard: closeBoard, isBoardOpen: isBoardOpen, boardHandleBack: boardHandleBack,
     loadBoardPosts: loadBoardPosts, openBoardDetail: openBoardDetail, openBoardWrite: openBoardWrite, boardGoList: boardGoList,
+    openBoardEditPost: openBoardEditPost, boardCancelEdit: boardCancelEdit,
     setBoardCat: setBoardCat, setBoardWriteCat: setBoardWriteCat, submitBoardPost: submitBoardPost, submitBoardComment: submitBoardComment,
     likeBoardPost: likeBoardPost, isBoardPostLiked: isBoardPostLiked, boardAskDelete: boardAskDelete, boardConfirmDelete: boardConfirmDelete,
     boardDeleteTarget: boardDeleteTarget,
@@ -18630,7 +18754,8 @@
     // 📷 v2.0.9: 자유게시판 사진 첨부 · 크게 보기 · 공지글 좋아요/댓글/삭제 제한
     BOARD_IMG_PREFIX: BOARD_IMG_PREFIX, BOARD_IMG_MARKER_END: BOARD_IMG_MARKER_END, BOARD_IMG_MAX_DIM: BOARD_IMG_MAX_DIM,
     BOARD_IMG_JPEG_QUALITY: BOARD_IMG_JPEG_QUALITY, BOARD_IMG_MAX_INPUT_BYTES: BOARD_IMG_MAX_INPUT_BYTES,
-    BOARD_NOTICE_LOCK_MSG: BOARD_NOTICE_LOCK_MSG, BOARD_NOTICE_DELETE_LOCK_MSG: BOARD_NOTICE_DELETE_LOCK_MSG,
+    BOARD_NOTICE_LOCK_MSG: BOARD_NOTICE_LOCK_MSG, BOARD_NOTICE_DELETE_LOCK_MSG: BOARD_NOTICE_DELETE_LOCK_MSG, BOARD_NOTICE_EDIT_LOCK_MSG: BOARD_NOTICE_EDIT_LOCK_MSG,
+    getBoardStateRef: function () { return boardState; },
     boardSafeImageDataUrl: boardSafeImageDataUrl, boardImageMarker: boardImageMarker, boardParseImageMarker: boardParseImageMarker,
     boardParseContent: boardParseContent, boardImageTargetSize: boardImageTargetSize, boardCompressImageFile: boardCompressImageFile,
     boardPhotoAttachHtml: boardPhotoAttachHtml, renderBoardPhotoAttach: renderBoardPhotoAttach, handleBoardPhotoFile: handleBoardPhotoFile,
@@ -18639,7 +18764,7 @@
     getRankState: function () { return rankState; },
     boardCancelDelete: boardCancelDelete, boardGoNickname: boardGoNickname, onBoardBodyClick: onBoardBodyClick, onBoardTabsClick: onBoardTabsClick,
     SEED_MAX_CHARGE: SEED_MAX_CHARGE, SEED_MAX_MSG: SEED_MAX_MSG,   // 💰 v2.0.9: 시드머니 최대 충전 3천만 원
-    getBoardState: function () { return JSON.parse(JSON.stringify({ open: boardState.open, view: boardState.view, cat: boardState.cat, status: boardState.status, error: boardState.error, detailId: boardState.detailId, writeCat: boardState.writeCat, writeError: boardState.writeError, pinPrompt: boardState.pinPrompt, profitAttach: boardState.profitAttach, profitItems: boardState.profitItems, photoAttached: !!boardState.photoData, photoBusy: !!boardState.photoBusy, photoError: boardState.photoError, photoViewerOpen: !!boardState.photoViewerOpen })); },
+    getBoardState: function () { return JSON.parse(JSON.stringify({ open: boardState.open, view: boardState.view, cat: boardState.cat, status: boardState.status, error: boardState.error, detailId: boardState.detailId, writeCat: boardState.writeCat, writeError: boardState.writeError, pinPrompt: boardState.pinPrompt, profitAttach: boardState.profitAttach, profitItems: boardState.profitItems, photoAttached: !!boardState.photoData, photoData: boardState.photoData, photoBusy: !!boardState.photoBusy, photoError: boardState.photoError, photoViewerOpen: !!boardState.photoViewerOpen, editingPostId: boardState.editingPostId })); },
     getBoardPosts: function () { return JSON.parse(JSON.stringify(boardState.posts)); },
     getBoardComments: function (id) { return JSON.parse(JSON.stringify(boardCommentsFor(id))); },
     getBoardHtml: function (elId) { var el = document.getElementById(elId); return el ? el.innerHTML : ''; },

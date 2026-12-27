@@ -5,7 +5,8 @@
   "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.0",
   "notes": [
     "⚡ APK 재설치 없는 OTA 자동 업데이트 테스트 완료!",
-    "🔄 상단 버전 표기가 v2.1.1로 바로 반영돼요"
+    "🔄 상단 버전 표기가 v2.1.1로 바로 반영돼요",
+    "📌 공지글 관리자 전용 '✏️ 수정' 기능 추가"
   ],
   "otaVersion": "2.1.1",
   "otaCode": 4901,
@@ -17,11 +18,11 @@
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
-      "sha256": "44eb1d97b18df03b541ce7df03b82528994b15193373eceb64c066e441be3fd0"
+      "sha256": "6de6b1ac6c31bacd8367bc474b26bb63ddf1c3581a3c31e682ec4e2fa3d34612"
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "c029aeea8720154cb9920ea4287ec738eca6c5f08cd7af6842632ecb8c23be37"
+      "sha256": "d76ed793ce556464fbb48aab0436c465ab13d8f4274838a689c1abb8ed10cf52"
     }
   },
   "publishedAt": "2026-12-27T15:07:09Z"
