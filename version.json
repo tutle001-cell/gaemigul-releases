@@ -1,14 +1,15 @@
 {
-  "versionCode": 49,
-  "versionName": "2.1.0",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.0/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.0",
+  "versionCode": 50,
+  "versionName": "2.1.2",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.2/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.2",
   "notes": [
-    "⚡ OTA 버전 표시 수정 · 📌 공지글 관리자 '✏️ 수정' 반영"
+    "📌 공지글 관리자 전용 '✏️ 수정' 기능 추가",
+    "🔄 정식 APK 업데이트(v2.1.2) 반영"
   ],
   "otaVersion": "2.1.2",
-  "otaCode": 4902,
-  "otaMinVersionCode": 49,
+  "otaCode": 5000,
+  "otaMinVersionCode": 50,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
@@ -20,8 +21,8 @@
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "f03e421adabd6d1b21fb5964a998d79465ffbd039327e7da7b0bd9abaf3ec284"
+      "sha256": "7291ea7aa03ea5c4dd3ccde033fbd967fc34b540cf999d8ac36c04a64ca4f032"
     }
   },
-  "publishedAt": "2026-12-27T15:25:39Z"
+  "publishedAt": "2026-12-27T15:33:16Z"
 }

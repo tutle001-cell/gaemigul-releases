@@ -12,12 +12,12 @@
    * 1. 기본 데이터 / 상수
    * ============================================================ */
   var APP_VERSION = '2.1.2';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 49;     // v2.1.0: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.2: OTA 웹 번들 자동 업데이트 — 이 웹 번들의 OTA 코드(2.1.2 → 4902). APK v2.1.0 은 4900.
+  var APP_VERSION_CODE = 50;     // v2.1.2: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.2: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.2 → 5000).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 4902;
+  var APP_OTA_CODE = 5000;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
