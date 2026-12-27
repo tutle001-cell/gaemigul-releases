@@ -1,9 +1,11 @@
 {
-  "versionCode": 40,
-  "versionName": "2.0.2",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.0.2/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.0.2",
+  "versionCode": 41,
+  "versionName": "2.0.3",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.0.3/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.0.3",
   "notes": [
+    "🧹 상단 시장 배지 카드 제거 — 한국 주식·미국 주식 화면의 지수 카드 바로 위에 있던 작은 시장 배지 카드(`🇰🇷 한국 주식/KOR` · `🇺🇸 미국 주식/USA`)를 없앴어요.",
+    "🇺🇸 미국 주식 화면의 실시간 원/달러 환율 배지(`💵 1달러 = …`)는 그대로 유지되고, 🇰🇷 한국 주식 화면에서는 빈 여백 없이 지수 카드가 바로 위로 올라와요. 시장 전환은 왼쪽 ☰ 메뉴의 `국장` · `미장`에서 해요.",
     "🔥 오늘의 추천종목 TOP 5 상단 가로선 제거 — `🔥 오늘의 추천종목 TOP 5` 제목 바로 아래(1번 종목 위)에 있던 얇은 가로 구분선을 없앴어요. 이제 제목과 종목 목록은 여백으로만 깔끔하게 나뉘어 보여요(다크·라이트 모드 모두).",
     "🤖 공모주 AI 평가 — 공모주 일정의 각 공모주 카드(`오늘 청약 · 상장` · `예정 공모주`)에 `🤖 AI 평가` 버튼을 추가했어요. Gemini API 키를 등록한 뒤 누르면 공개된 공모 조건·수요예측 정보만으로 종합 의견 배지(`수급 양호 · 청약 고려` / `보통 · 신중 검토` / `수요예측 발표 전`)와 핵심 포인트 2~3줄을 카드 아래에 보여 줘요. 예상 상장가·목표 수익률 예측은 하지 않는 참고용 분석이에요.",
     "🔑 API 키 미등록 안내 — Gemini API 키를 등록하지 않았으면 `Gemini API 키를 등록해야 AI 공모주 평가를 사용할 수 있어요` 안내와 `🔑 API 키 설정하러 가기` 버튼을 보여 주고, 누르면 AI 도우미의 API 키 입력 칸으로 바로 이동해요.",
@@ -19,5 +21,5 @@
     "☰ 드로어 메뉴 순서 정리 — 왼쪽 ☰ 메뉴에서 `내 개미 정보`를 `모의투자` 버튼 바로 위로 올리고, `수익률 캘린더`와 `매매 성과 리포트` 순서를 바꿔 `내 개미 정보 → 모의투자 → 수익률 캘린더 → 매매 성과 리포트 → 공모주 일정 → 물타기 계산기` 순서가 됐어요.",
     "🔥 오늘의 추천종목 TOP 5 라이트 모드 정리 — 흰 카드 안 추천 종목 행이 둥근 모서리(12px)와 일정한 간격(gap 8px · padding 12px 14px), 은은한 톤(#FAF8F4 + 1px solid #EAE4D7)으로 정돈돼 보여요."
   ],
-  "publishedAt": "2026-12-27T11:30:00Z"
+  "publishedAt": "2026-12-27T11:50:00Z"
 }
