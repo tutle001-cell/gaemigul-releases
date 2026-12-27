@@ -1,11 +1,15 @@
 {
-  "versionCode": 32,
-  "versionName": "1.7.4",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.7.4/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.7.4",
+  "versionCode": 33,
+  "versionName": "1.8.0",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.8.0/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.8.0",
   "notes": [
-    "GitHub 원터치 인앱 업데이트 테스트 릴리즈",
-    "최신 버전 v1.7.4 적용 확인용"
+    "⏳ 예약 주문 — 지정가 매수 · 자동 익절/손절 매도",
+    "🔔 관심종목 급등락(±5%) · 목표가 알림",
+    "🔄 앱 업데이트 즉시 감지 개선 (releases/latest + version.json)",
+    "📅 지수 카드 주말 휴장 통일",
+    "📢 업데이트 공지 모달 추가",
+    "🎨 대기업 마크 스타일 앱 아이콘 적용"
   ],
-  "publishedAt": "2026-12-27T05:58:00Z"
+  "publishedAt": "2026-12-27T06:45:00Z"
 }
