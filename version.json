@@ -1,13 +1,14 @@
 {
-  "versionCode": 34,
-  "versionName": "1.9.0",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.9.0/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.9.0",
+  "versionCode": 35,
+  "versionName": "1.10.0",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.10.0/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.10.0",
   "notes": [
-    "📈 차트 분봉 4종 — 1분 · 5분 · 15분 · 60분봉 (국내·미국 주식)",
-    "📌 내 평단가선 — 모의투자 보유 종목 차트 위 내 평균 매수가 점선 · 라벨",
-    "📊 매매 성과 리포트 — 왼쪽 ☰ 메뉴 전용 화면 (승률 · 실현손익 · 손익비 · 추이 그래프 · 종목별 성과)",
-    "🔔 백그라운드 시세 감시 — 앱이 꺼져 있어도 약 15분마다 목표가 · ±5% 급등락 알림"
+    "📱 홈 화면 위젯 — 코스피·코스닥·나스닥 지수 3칸 + 내 모의투자 손익 + 관심종목 최대 3개 (4×2 통합형)",
+    "💸 모의투자 수수료·세금 반영 ON/OFF — 국내 매수 0.015% · 매도 0.195% (거래세 포함) / 미국 0.25%",
+    "💵 미국 주식 화면 상단 실시간 USD/KRW 환율 배지 — 1달러 = 1,340.2원 + 전일 대비 등락폭·등락률",
+    "💰 종목 상세 배당 정보 — 배당수익률 · 주당 배당금 · 배당락일·배당 지급일 (무배당은 배당 없음)",
+    "↻ 위젯 새로고침 버튼 — 누르면 네이버 금융 시세를 바로 다시 받아 갱신 · 약 30분마다 자동 갱신"
   ],
-  "publishedAt": "2026-12-27T07:50:00Z"
+  "publishedAt": "2026-12-27T09:30:00Z"
 }
