@@ -1,17 +1,11 @@
 {
-  "versionCode": 47,
-  "versionName": "2.0.9",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.0.9/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.0.9",
+  "versionCode": 48,
+  "versionName": "2.0.10",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.0.10/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.0.10",
   "notes": [
-    "📷 자유게시판 글쓰기에 사진 첨부 기능 추가 (1장)",
-    "📌 공지글은 좋아요·댓글이 제한되며 관리자만 삭제할 수 있어요",
-    "🏆 고난도 업적 4종 추가 (총 34종 · 부자/재벌 개미 조건 조정)",
-    "🎖️ 내 개미 정보에서 딴 업적을 대표 칭호로 장착할 수 있어요",
-    "💰 모의지갑 최대 충전 한도를 3천만 원으로 변경",
-    "⚔️ 왼쪽 메뉴에 '주간 모의투자 리그' 추가 (매주 월요일 리셋)",
-    "🔒 모의지갑 초기화 시 '초기화' 입력 확인 안전장치 추가",
-    "🖼 사진은 최대 800px로 자동 압축되고, 눌러서 크게 볼 수 있어요"
+    "🏆 고난도 업적 조건 상향 — 👑 전설의 개미 2억 원 · 🔥 무패의 승부사 20연속 익절",
+    "📢 업데이트 공지 부제가 항상 현재 버전을 표시하도록 수정"
   ],
-  "publishedAt": "2026-12-27T14:25:00Z"
+  "publishedAt": "2026-12-27T14:40:00Z"
 }
