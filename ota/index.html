@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>개미굴</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- 배경 개미들 (콘텐츠 뒤·터치 통과) -->
+  <div class="ant-bg" aria-hidden="true"></div>
+
+  <!-- ============ 목록 화면 (관심 종목 / 오늘 급등주 / 종목 검색) ============ -->
+  <section id="listView" class="view active">
+    <header class="topbar">
+      <!-- v1.6.2: 상단바 배경에 은은하게 깔리는 개미 일러스트들 (opacity 0.22 · 콘텐츠 뒤·터치 통과) -->
+      <div class="topbar-ants" aria-hidden="true">
+        <svg class="tb-ant tb-ant-coin" viewBox="0 0 64 44">
+          <path d="M22 24 L15 34 M27 25 L24 36 M36 25 L39 36 M41 23 L48 33 M44 16 Q50 10 56 12 M42 14 Q46 7 51 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="20" cy="21" rx="6" ry="5" fill="currentColor"/>
+          <ellipse cx="31" cy="21" rx="7" ry="6" fill="currentColor"/>
+          <ellipse cx="43" cy="19" rx="5.5" ry="5" fill="currentColor"/>
+          <circle cx="46.5" cy="17.5" r="1.1" fill="var(--bg)"/>
+          <circle cx="13" cy="11" r="6.5" fill="#F5A524"/>
+          <circle cx="13" cy="11" r="4.5" fill="none" stroke="#FFE39A" stroke-width="1.1"/>
+          <text x="13" y="14.3" font-size="7.2" font-weight="800" text-anchor="middle" fill="#6B4100">₩</text>
+          <path d="M16 18 L13 14 M20 16 L17 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="tb-ant tb-ant-candle" viewBox="0 0 64 44">
+          <line x1="50" y1="5" x2="50" y2="39" stroke="var(--up)" stroke-width="1.7" stroke-linecap="round"/>
+          <rect x="45.4" y="13" width="9.2" height="17" rx="1.8" fill="var(--up)"/>
+          <ellipse cx="14" cy="30" rx="7" ry="5.5" fill="currentColor"/>
+          <ellipse cx="25" cy="28" rx="5.5" ry="5" fill="currentColor"/>
+          <ellipse cx="33.5" cy="24" rx="4.8" ry="4.4" fill="currentColor"/>
+          <circle cx="35.2" cy="23" r="1" fill="var(--bg)"/>
+          <path d="M35 20 Q39 15 42 16 M33 19 Q36 13 39 12 M12 34 L8 41 M18 35 L17 41 M27 32 L27 40 M30 29 L34 37" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="tb-ant tb-ant-helmet" viewBox="0 0 64 44">
+          <ellipse cx="17" cy="30" rx="7" ry="5.5" fill="currentColor"/>
+          <ellipse cx="29" cy="29" rx="6" ry="5.2" fill="currentColor"/>
+          <ellipse cx="40" cy="28" rx="5" ry="4.4" fill="currentColor"/>
+          <circle cx="42" cy="27" r="1" fill="var(--bg)"/>
+          <path d="M30 24 Q32.5 13 40.5 13 Q48.5 13 51 24 Z" fill="#F5A524"/>
+          <rect x="28" y="23" width="25" height="3.2" rx="1.6" fill="#D98512"/>
+          <path d="M40.5 13 V23" stroke="#FFE39A" stroke-width="1.4"/>
+          <path d="M13 35 L9 41 M20 35 L20 41 M30 33 L30 40 M35 31 L38 38 M41 22 Q43 17 46 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="tb-ant-trail" viewBox="0 0 300 12" preserveAspectRatio="none">
+          <path d="M2 7 C 36 1, 66 13, 100 7 S 166 1, 200 7 S 268 11, 298 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0.6 6"/>
+        </svg>
+      </div>
+      <button id="btnMenu" type="button" class="icon-btn menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sideDrawer" title="메뉴">☰</button>
+      <!-- v2.0.0: 상단 로고 — 딥 네이비 배지 안 금색 개미 심볼 (라이트) · 골드 심볼 (다크) -->
+      <span class="top-logo" aria-hidden="true"><img src="ant-face.png" alt=""></span>
+      <div class="title-wrap">
+        <div class="title-row">
+          <h1 class="app-title">개미굴</h1>
+          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.0</span>
+          <!-- 🎶 v2.0.7: 상단 통합 알약 [ 🎶 1/6  ON ] — 왼쪽 #btnBgmPicker(6곡 선택 모달) · 오른쪽 #btnTopBgm(ON/OFF 토글)
+               🎶 v2.0.8: 가운데 세로 구분선 제거 — gap 여백만으로 분리 -->
+          <div id="bgmPillGroup" class="bgm-pill-group" role="group" aria-label="배경음악">
+            <button type="button" id="btnBgmPicker" class="bgm-pill-picker" aria-haspopup="dialog" aria-controls="bgmPickerModal" aria-label="배경음악 곡 선택 (6곡)" title="배경음악 곡 선택 (6곡)">🎶<span id="btnBgmTrackNum" class="bgm-pill-num">1/6</span></button>
+            <button type="button" id="btnTopBgm" class="top-bgm-btn on" role="switch" aria-checked="true" aria-label="배경음악" title="배경음악 ON/OFF"><span id="btnTopBgmText">ON</span></button>
+          </div>
+          <!-- v1.6.4: 🔇 전체 음소거 표시 배지 (음소거 ON 일 때만 표시 · #btnGlobalMute 와 동기화) -->
+          <span id="topMuteBadge" class="top-mute-badge hidden" aria-label="전체 음소거 켜짐" title="전체 음소거 켜짐">🔇</span>
+        </div>
+        <div class="app-byline">By KSH</div>
+        <div class="sub-line">
+          <span id="marketChip" class="chip chip-wait"><i class="dot-i"></i><span id="marketChipText">시세 확인 중</span></span>
+          <span id="updatedAt" class="muted"></span>
+        </div>
+      </div>
+      <button id="btnRefresh" class="icon-btn" aria-label="새로고침" title="새로고침">⟳</button>
+    </header>
+
+    <!-- 💼 모의투자 전용 화면 맨 위: ‹ 돌아가기 (paper-mode에서만 표시 · 그 아래 지수 바) -->
+    <div id="paperBackRow" class="paper-back-row">
+      <button type="button" id="btnPaperBack" class="paper-back-btn" aria-label="관심 종목으로 돌아가기">‹ 돌아가기</button>
+    </div>
+
+    <!-- 💵 v1.10.0: 미국 주식(US) 화면 상단 실시간 USD/KRW 환율 배지 (지수 바 바로 위 · 국내 주식 화면에서는 숨김) · v2.0.3: 상단 시장 배지 카드 제거 -->
+    <div id="fxBadge" class="fx-badge hidden" aria-label="실시간 원/달러 환율" role="status">
+      <span class="fx-ico">💵</span>
+      <span id="fxRate" class="fx-rate">1달러 = —</span>
+      <span id="fxChange" class="fx-chg flat">—</span>
+    </div>
+
+    <!-- 실시간 코스피 · 코스닥 지수 바 -->
+    <div id="indexBar" class="index-bar" aria-label="실시간 코스피 코스닥 지수">
+      <div class="idx-card"><div class="idx-head"><span class="idx-name">코스피/KOSPI</span></div><div class="idx-val flat">—</div><div class="idx-chg flat">불러오는 중…</div></div>
+      <div class="idx-card"><div class="idx-head"><span class="idx-name">코스닥/KOSDAQ</span></div><div class="idx-val flat">—</div><div class="idx-chg flat">불러오는 중…</div></div>
+    </div>
+
+    <!-- 🔥 오늘의 추천종목 TOP 5 (지수 바 바로 아래 · 뉴스 카드 위) -->
+    <section id="picksCard" class="picks-card" aria-label="오늘의 추천종목 TOP 5">
+      <div class="picks-head">
+        <span class="picks-head-title">🔥 오늘의 추천종목 TOP 5</span>
+        <span id="picksUpdated" class="picks-updated"></span>
+      </div>
+      <div id="picksList" class="picks-list"><div class="pick-empty">급등주를 살펴보는 중…</div></div>
+    </section>
+
+    <!-- 📰 관심 종목 실시간 뉴스 (지수 바 바로 아래 · 세그먼트 탭 위) -->
+    <section id="newsCard" class="news-card" aria-label="관심 종목 실시간 뉴스">
+      <div class="news-head">
+        <span class="news-head-title">📰 관심 종목 실시간 뉴스</span>
+        <span id="newsUpdated" class="news-updated"></span>
+        <button id="btnNewsRefresh" class="news-mini-btn" type="button" aria-label="뉴스 새로고침" title="뉴스 새로고침">⟳</button>
+        <button id="btnNewsMore" class="news-more-btn hidden" type="button" aria-expanded="false">더보기</button>
+      </div>
+      <div id="newsList" class="news-list"><div class="news-empty">뉴스를 불러오는 중…</div></div>
+    </section>
+
+    <!-- ④ 모의투자 (왼쪽 메뉴 › 💼 모의투자 전용 화면)
+         배치: 돌아가기 → 지수 바 → 보유 종목 투자내역 → 한국장/미국장 버튼 → 세그먼트 탭 + 목록/검색 → 맨 밑 모의 지갑 -->
+    <div id="paperTab" class="tabpane" role="tabpanel">
+      <main class="stock-list paper-pane">
+        <!-- 📊 국장·미장 총 투자 손익률 (한국장/미국장 버튼 어느 쪽을 눌러도 항상 맨 위에 고정 · 국장+미장 합산) -->
+        <section id="paperTotalSummaryCard" class="paper-total-card" role="button" tabindex="0" aria-haspopup="dialog" aria-label="국장·미장 총 투자 손익률">
+          <div class="ptc-head">
+            <span class="ptc-title">📊 총 투자 손익률 (국장 · 미장 합산)</span>
+            <span class="ptc-more">상세보기 ›</span>
+          </div>
+          <div class="ptc-main-line"><span id="ptcPl" class="ptc-pl flat">보유 종목 없음 · 0원 (0.00%)</span></div>
+          <div class="ptc-meta">
+            <span>총 투자금 <b id="ptcCost">0원</b></span>
+            <span>총 평가금 <b id="ptcVal">0원</b></span>
+          </div>
+          <div id="ptcMarkets" class="ptc-markets"></div>
+          <!-- v1.6.2: 손익 금액을 일상 물가·시세로 환산한 재치 한 줄 배지 -->
+          <div id="ptcFunBadge" class="ptc-fun-badge flat">☕ 아직 본전이에요 (수익 대기 중)</div>
+        </section>
+        <!-- 📜 주식 거래내역 요약 카드 (총 투자 손익률 카드 바로 아래 · 한국장/미국장 버튼과 무관하게 상단 고정) -->
+        <section id="paperHistoryCard" class="paper-total-card paper-history-card" role="button" tabindex="0" aria-haspopup="dialog" aria-label="주식 거래내역">
+          <div class="ptc-head">
+            <span class="ptc-title">📜 주식 거래내역</span>
+            <span class="ptc-more">상세보기 ›</span>
+          </div>
+          <div class="phc-main-line">
+            <span class="phc-pnl-label">누적 실현 손익</span>
+            <span id="phcPnl" class="phc-pnl flat">0원</span>
+          </div>
+          <div class="ptc-meta">
+            <span>총 거래 <b id="phcCount">0건</b></span>
+            <span id="phcSub" class="phc-sub">아직 거래내역이 없어요</span>
+          </div>
+        </section>
+        <!-- ⏳ v1.8.0: 미체결 예약 주문 카드 (지정가 매수 · 자동 익절/손절 매도 · 언제든 취소) -->
+        <section id="paperPendingOrdersCard" class="paper-total-card paper-pending-card" aria-label="미체결 예약 주문">
+          <div class="ptc-head">
+            <span class="ptc-title">⏳ 예약 주문 (미체결)</span>
+            <span id="paperPendingCount" class="ptc-more">0건</span>
+          </div>
+          <div id="paperPendingOrdersList" class="pending-orders-list"></div>
+        </section>
+        <!-- v1.6.6: 모의투자 화면 안 국장/미장 전환 버튼 — 보유 종목 투자내역 위로 (총 투자 손익률 → 주식 거래내역 → 시장 전환 → 보유 투자내역 → 세그먼트 탭) -->
+        <nav id="paperMarketToggle" class="paper-market-toggle" aria-label="모의투자 시장 선택">
+          <button type="button" id="btnPaperMarketKR" class="paper-market-seg active" data-paper-market="KR" aria-pressed="true">🇰🇷 한국 주식/KOR</button>
+          <button type="button" id="btnPaperMarketUS" class="paper-market-seg" data-paper-market="US" aria-pressed="false">🇺🇸 미국 주식/USA</button>
+        </nav>
+        <!-- 보유 종목 투자내역 (선택한 시장: 종목명·주수·투자금액·플러스/마이너스 손익) -->
+        <div id="paperHoldings"></div>
+      </main>
+    </div>
+
+    <!-- 상단 세그먼트 탭 -->
+    <nav class="seg-tabs" id="segTabs" role="tablist" aria-label="화면 선택">
+      <button class="seg active" data-tab="watch" role="tab">
+        <span class="seg-ico">★</span><span class="seg-txt">관심 종목</span>
+      </button>
+      <button class="seg" data-tab="gainers" role="tab">
+        <span class="seg-ico">🔥</span><span class="seg-txt">오늘 급등주</span>
+      </button>
+      <button class="seg" data-tab="losers" role="tab">
+        <span class="seg-ico">📉</span><span class="seg-txt">오늘 급락주</span>
+      </button>
+      <button class="seg" data-tab="search" role="tab">
+        <span class="seg-ico">🔍</span><span class="seg-txt">종목 검색</span>
+      </button>
+    </nav>
+
+    <!-- ① 관심 종목 -->
+    <div id="watchTab" class="tabpane active" role="tabpanel">
+      <div class="watch-toolbar">
+        <span class="wt-label">관심 종목 · 카테고리</span>
+        <button id="btnNewCategory" class="new-cat-btn" type="button" aria-label="새 카테고리 만들기">＋ 새 카테고리</button>
+      </div>
+      <div id="newCategoryBox" class="new-cat-box hidden">
+        <div class="new-cat-row">
+          <input id="newCategoryInput" class="new-cat-input" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="카테고리 이름 (예: 방산, 원전 관련주, 단타 관심)" aria-label="새 카테고리 이름">
+          <button id="btnNewCategoryCreate" class="new-cat-create" type="button">만들기</button>
+          <button id="btnNewCategoryCancel" class="new-cat-cancel" type="button">취소</button>
+        </div>
+        <div id="newCategoryError" class="new-cat-error" role="alert"></div>
+        <div class="new-cat-hint">카테고리는 종목 검색 · 오늘 급등주 · 종목 상세의 담을 카테고리 선택에 모두 함께 나타납니다.</div>
+      </div>
+      <main id="stockList" class="stock-list"></main>
+      <!-- v1.6.6: 주목받는 테마 (한국 주식 관심 종목 탭 · 관심종목 카테고리 바로 아래 · 상승/하락/거래량 TOP 5) -->
+      <section id="hotThemeCard" class="hot-theme-card" aria-label="주목받는 테마">
+        <div class="ht-head">
+          <span class="ht-title">주목받는 테마</span>
+          <span id="hotThemeUpdated" class="ht-updated"></span>
+        </div>
+        <div class="ht-pills" role="tablist" aria-label="주목받는 테마 기준">
+          <button type="button" id="btnHotThemeUp" class="ht-pill active" data-ht-sort="up" role="tab" aria-selected="true">상승</button>
+          <button type="button" id="btnHotThemeDown" class="ht-pill" data-ht-sort="down" role="tab" aria-selected="false">하락</button>
+          <button type="button" id="btnHotThemeVolume" class="ht-pill" data-ht-sort="volume" role="tab" aria-selected="false">거래량</button>
+        </div>
+        <div id="hotThemeList" class="ht-list"><div class="ht-empty">주목받는 테마를 불러오는 중…</div></div>
+      </section>
+    </div>
+
+    <!-- ② 오늘 급등주 -->
+    <div id="gainersTab" class="tabpane" role="tabpanel">
+      <main id="gainersList" class="stock-list"></main>
+    </div>
+
+    <!-- ②-2 v1.6.6: 오늘 급락주 (오늘 급등주와 같은 UI/UX · 하락률 상위 · v1.6.7 문구 변경) -->
+    <div id="losersTab" class="tabpane" role="tabpanel">
+      <main id="losersList" class="stock-list"></main>
+    </div>
+
+    <!-- ③ 종목 검색 -->
+    <div id="searchTab" class="tabpane" role="tabpanel">
+      <div id="searchPane" class="subpane active">
+        <div class="search-area">
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   placeholder="종목명 · 종목코드 · 테마 검색 (예: 삼성전자, 005930, 반도체)" aria-label="종목 및 테마 검색" data-kr-placeholder="종목명 · 종목코드 · 테마 검색 (예: 삼성전자, 005930, 반도체)" data-us-placeholder="미국 종목명 · 티커 검색 (예: 애플, Apple, AAPL)">
+            <button id="searchClear" class="search-clear hidden" aria-label="검색어 지우기">✕</button>
+          </div>
+          <div id="searchHelp" class="search-help">종목명 · 6자리 코드뿐 아니라 <b>테마/키워드</b>(예: 반도체, 로봇, 2차전지)로도 검색됩니다. 테마를 선택하면 관련주를 한 번에 담을 수 있고, 종목별 ＋ 버튼에서는 <b>나의 관심 종목 · 모든 카테고리</b>를 골라 바로 담을 수 있습니다.</div>
+        </div>
+        <main id="searchResults" class="stock-list search-results-list"></main>
+      </div>
+
+      <div id="themePane" class="subpane">
+        <div class="theme-top">
+          <button id="btnThemeBack" class="icon-btn" aria-label="검색 결과로 돌아가기">‹</button>
+          <div class="title-wrap">
+            <div id="themeTitle" class="theme-title">—</div>
+            <div id="themeSub" class="muted theme-sub">—</div>
+          </div>
+        </div>
+        <div class="theme-actions" id="themeActions"></div>
+        <main id="themeList" class="stock-list"></main>
+      </div>
+    </div>
+
+    <!-- 💼 모의투자 전용 화면 맨 밑: 내 모의 지갑(현금·총 자산·수익률·시드머니 충전) -->
+    <div id="paperWalletBox" class="paper-wallet-box">
+      <!-- 투자내역 UI: 내 모의 지갑(현금·총 자산·수익률·시드 충전) + 선택한 시장 보유 종목 -->
+      <section class="wallet-card" aria-label="내 모의 지갑">
+        <div class="wallet-title">내 모의 지갑</div>
+        <div class="wallet-cash">
+          <span id="walletCash">0원</span>
+          <span id="walletUsd" class="wallet-usd"></span>
+        </div>
+        <div class="wallet-meta">
+          <span>총 자산 <b id="walletTotal">—</b></span>
+          <span id="walletReturn"></span>
+        </div>
+        <div class="wallet-reset-row">
+          <button type="button" id="btnPaperReset" class="wallet-reset-btn">초기화</button>
+        </div>
+        <div id="walletMsg" class="wallet-msg"></div>
+        <div class="seed-box">
+          <div class="seed-title">시드머니 충전<span class="seed-limit">최대 충전금액은 3천만원 입니다.</span></div>
+          <div class="seed-amts">
+            <!-- v1.7.1: 마이너스(위 줄) → 플러스(아래 줄) 순서 4열 그리드 -->
+            <button type="button" id="btnSeedMinus50" class="seed-amt minus" data-amt="-500000">-50만</button>
+            <button type="button" id="btnSeedMinus100" class="seed-amt minus" data-amt="-1000000">-100만</button>
+            <button type="button" id="btnSeedMinus500" class="seed-amt minus" data-amt="-5000000">-500만</button>
+            <button type="button" id="btnSeedMinus1000" class="seed-amt minus" data-amt="-10000000">-1,000만</button>
+            <button type="button" id="btnSeed50" class="seed-amt plus" data-amt="500000">+50만</button>
+            <button type="button" id="btnSeed100" class="seed-amt plus" data-amt="1000000">+100만</button>
+            <button type="button" id="btnSeed500" class="seed-amt plus" data-amt="5000000">+500만</button>
+            <button type="button" id="btnSeed1000" class="seed-amt plus" data-amt="10000000">+1,000만</button>
+          </div>
+          <div class="seed-pending">
+            <span class="seed-pending-amt">충전 예정 <b id="walletPending">0원</b><button type="button" id="btnSeedClear" class="seed-clear" aria-label="충전 예정 금액을 0원으로 되돌리기" title="충전 예정 금액을 0원으로 되돌리기" disabled>되돌리기</button></span>
+            <button type="button" id="btnSeedConfirm" class="seed-confirm" disabled>확인</button>
+          </div> 
+        </div>
+      </section>
+      <div class="paper-note">첫 설치에는 모의투자 자금이 0원이에요. 시드머니를 충전해 가상 자금으로 연습해 보세요. 실제 주문은 나가지 않아요.</div>
+    </div>
+
+  </section>
+
+  <!-- ============ 종목 상세 화면 ============ -->
+  <section id="detailView" class="view">
+    <header class="topbar">
+      <!-- v1.6.2: 종목 상세 상단바에도 같은 배경 개미 일러스트 -->
+      <div class="topbar-ants" aria-hidden="true">
+        <svg class="tb-ant tb-ant-candle" viewBox="0 0 64 44">
+          <line x1="50" y1="5" x2="50" y2="39" stroke="var(--up)" stroke-width="1.7" stroke-linecap="round"/>
+          <rect x="45.4" y="13" width="9.2" height="17" rx="1.8" fill="var(--up)"/>
+          <ellipse cx="14" cy="30" rx="7" ry="5.5" fill="currentColor"/>
+          <ellipse cx="25" cy="28" rx="5.5" ry="5" fill="currentColor"/>
+          <ellipse cx="33.5" cy="24" rx="4.8" ry="4.4" fill="currentColor"/>
+          <circle cx="35.2" cy="23" r="1" fill="var(--bg)"/>
+          <path d="M35 20 Q39 15 42 16 M33 19 Q36 13 39 12 M12 34 L8 41 M18 35 L17 41 M27 32 L27 40 M30 29 L34 37" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="tb-ant tb-ant-helmet" viewBox="0 0 64 44">
+          <ellipse cx="17" cy="30" rx="7" ry="5.5" fill="currentColor"/>
+          <ellipse cx="29" cy="29" rx="6" ry="5.2" fill="currentColor"/>
+          <ellipse cx="40" cy="28" rx="5" ry="4.4" fill="currentColor"/>
+          <circle cx="42" cy="27" r="1" fill="var(--bg)"/>
+          <path d="M30 24 Q32.5 13 40.5 13 Q48.5 13 51 24 Z" fill="#F5A524"/>
+          <rect x="28" y="23" width="25" height="3.2" rx="1.6" fill="#D98512"/>
+          <path d="M40.5 13 V23" stroke="#FFE39A" stroke-width="1.4"/>
+          <path d="M13 35 L9 41 M20 35 L20 41 M30 33 L30 40 M35 31 L38 38 M41 22 Q43 17 46 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="tb-ant-trail" viewBox="0 0 300 12" preserveAspectRatio="none">
+          <path d="M2 7 C 36 1, 66 13, 100 7 S 166 1, 200 7 S 268 11, 298 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0.6 6"/>
+        </svg>
+      </div>
+      <button id="btnBack" class="icon-btn" aria-label="목록으로 돌아가기">‹</button>
+      <span class="top-logo" aria-hidden="true"><img src="ant-face.png" alt=""></span>
+      <div class="title-wrap">
+        <div class="detail-name-row">
+          <h1 id="dName">—</h1>
+          <span id="dManage" class="manage-badge hidden">관리</span>
+        </div>
+        <div class="sub-line"><span id="dMarket" class="muted"></span><span id="dCode" class="muted"></span></div>
+      </div>
+      <button id="btnDetailRefresh" class="icon-btn" aria-label="새로고침" title="새로고침">⟳</button>
+    </header>
+
+    <main id="detailBody" class="detail-body">
+      <!-- 현재가 요약 -->
+      <section class="price-panel">
+        <div class="price-row">
+          <span id="dPrice">—</span><span id="dPriceUnit" class="unit">원</span>
+          <span id="dStatusText" class="status-pill">—</span>
+        </div>
+        <div class="chg-row"><span id="dChange">—</span></div>
+        <div id="dTradedAt" class="traded-at muted"></div>
+        <div id="dStats" class="stats-grid"></div>
+      </section>
+
+      <!-- 🤖 v2.0.0: AI 매매 가이드라인 진입 버튼 (종목명·현재가 바로 아래 줄) -->
+      <div class="ai-guide-row">
+        <button type="button" id="btnAiTradeGuide" class="ai-guide-btn" aria-haspopup="dialog" aria-controls="aiTradeGuideModal">🤖 AI 매매 가이드라인</button>
+      </div>
+
+      <!-- 🔔 v1.8.0: 목표가 알림 (상한 목표가 / 하한 목표가 설정·해제 · localStorage stockchart.price_alerts.v1) -->
+      <section class="sec sec-price-alert" id="secPriceAlert">
+        <div class="sec-head">
+          <span class="sec-no">🔔</span>
+          <span class="sec-title">목표가 알림</span>
+          <span id="priceAlertStatus" class="sec-sub price-alert-status"></span>
+        </div>
+        <div class="sec-body">
+          <div class="trade-field">
+            <label class="trade-label" for="priceAlertUpperInput">상한 목표가 <span class="trade-hint">(이 가격 이상 오르면 알림)</span></label>
+            <div class="trade-price-row">
+              <input id="priceAlertUpperInput" type="number" inputmode="decimal" min="0" step="any" value="" aria-label="상한 목표가">
+              <span id="priceAlertUpperUnit" class="trade-unit">원</span>
+            </div>
+          </div>
+          <div class="trade-field">
+            <label class="trade-label" for="priceAlertLowerInput">하한 목표가 <span class="trade-hint">(이 가격 이하 내려가면 알림)</span></label>
+            <div class="trade-price-row">
+              <input id="priceAlertLowerInput" type="number" inputmode="decimal" min="0" step="any" value="" aria-label="하한 목표가">
+              <span id="priceAlertLowerUnit" class="trade-unit">원</span>
+            </div>
+          </div>
+          <div class="price-alert-btns">
+            <button type="button" id="btnPriceAlertSet" class="price-alert-set">알림 설정</button>
+            <button type="button" id="btnPriceAlertClear" class="price-alert-clear">알림 해제</button>
+          </div>
+          <div id="priceAlertMsg" class="trade-msg"></div>
+        </div>
+      </section>
+
+      <!-- ① 캔들 차트 -->
+      <section class="sec sec-chart" id="secChart">
+        <div class="sec-head">
+          <span class="sec-no">1</span>
+          <span class="sec-title">캔들 차트</span>
+          <!-- ⚙️ v1.6.9: 차트 설정 버튼을 캔들차트 위(헤더 오른쪽 · 일봉/주봉 문구 왼쪽)로 이동 -->
+          <div class="sec-head-r">
+            <button type="button" id="chartSettingsBtn" class="chart-settings-btn" aria-label="차트 설정" title="차트 설정">⚙️</button>
+            <span class="sec-sub" id="chartTfSub">일봉</span>
+          </div>
+        </div>
+        <!-- v1.9.0: 차트 분봉 4종(1분·5분·15분·60분) 추가 — 미국 주식은 주봉/월봉 대신 일봉+분봉 표시 -->
+        <div class="tf-tabs" id="tfTabs" role="tablist">
+          <button data-tf="day" class="tf active" role="tab">일봉</button>
+          <button data-tf="week" class="tf" role="tab">주봉</button>
+          <button data-tf="month" class="tf" role="tab">월봉</button>
+          <button data-tf="minute" class="tf" role="tab">1분</button>
+          <button data-tf="min5" class="tf" role="tab">5분</button>
+          <button data-tf="min15" class="tf" role="tab">15분</button>
+          <button data-tf="min60" class="tf" role="tab">60분</button>
+        </div>
+        <div id="chartInfo" class="chart-info">데이터를 불러오는 중…</div>
+        <div class="chart-wrap" id="chartWrap">
+          <canvas id="chart"></canvas>
+        </div>
+        <!-- v1.6.8: 차트하단 컨트롤바 (설정 → 차트하단 컨트롤바 ON 일 때만 표시) -->
+        <div id="chartControls" class="chart-controls hidden" role="group" aria-label="차트 조작">
+          <button type="button" id="btnChartZoomIn" class="chart-ctl-btn" aria-label="확대" title="확대">+</button>
+          <button type="button" id="btnChartZoomOut" class="chart-ctl-btn" aria-label="축소" title="축소">-</button>
+          <button type="button" id="btnChartShiftLeft" class="chart-ctl-btn" aria-label="왼쪽으로 이동" title="왼쪽으로 이동">◀</button>
+          <button type="button" id="btnChartShiftRight" class="chart-ctl-btn" aria-label="오른쪽으로 이동" title="오른쪽으로 이동">▶</button>
+          <button type="button" id="btnChartReset" class="chart-ctl-btn chart-ctl-reset" aria-label="전체보기" title="전체보기">↺</button>
+        </div>
+        <div id="maLegend" class="ma-legend"></div>
+        <div id="levelsLegend" class="levels-legend"></div>
+        <div class="chart-hint">차트를 좌우로 문지르면 해당 봉의 시세를 확인할 수 있습니다. 수평 점선은 일봉 기준 매수·매도 타점과 지지·저항선입니다.</div>
+      </section>
+
+      <!-- 호가 (차트 바로 아래) -->
+      <section class="sec sec-orderbook" id="secOrderbook">
+        <div class="sec-head">
+          <span class="sec-no">H</span>
+          <span class="sec-title">호가</span>
+        </div>
+        <div id="orderbookBody" class="sec-body">
+          <div class="muted pad">호가를 불러오는 중…</div>
+        </div>
+      </section>
+
+      <!-- ② 매수/중립/매도 신호 -->
+      <section class="sec sec-signal">
+        <div class="sec-head">
+          <span class="sec-no">2</span>
+          <span class="sec-title">매수 · 중립 · 매도 신호</span>
+        </div>
+        <div id="signalBody" class="sec-body">
+          <div class="muted pad">일봉 데이터를 불러오는 중…</div>
+        </div>
+      </section>
+
+      <!-- 외국인 투자자 매수·매도 비율 (한국 종목 상세 전용) -->
+      <section class="sec sec-foreign" id="secForeign">
+        <div class="sec-head">
+          <span class="sec-no">F</span>
+          <span class="sec-title">🐜 외국인 투자자 매수 · 매도 비율</span>
+        </div>
+        <div id="foreignBody" class="sec-body">
+          <div class="muted pad">외국인 투자자 동향을 불러오는 중…</div>
+        </div>
+      </section>
+
+      <!-- ③ 지지선·저항선 + 매수·매도 타점 -->
+      <section class="sec sec-levels">
+        <div class="sec-head">
+          <span class="sec-no">3</span>
+          <span class="sec-title">지지선·저항선 &amp; 매수·매도 타점</span>
+        </div>
+        <div id="zoneBody" class="sec-body">
+          <div class="muted pad">일봉 데이터를 불러오는 중…</div>
+        </div>
+        <div class="sec-divider"></div>
+        <div id="tpBody" class="sec-body">
+          <div class="muted pad">일봉 데이터를 불러오는 중…</div>
+        </div>
+      </section>
+
+      <!-- ④ 기술적 지표 -->
+      <section class="sec sec-ind">
+        <div class="sec-head">
+          <span class="sec-no">4</span>
+          <span class="sec-title">기술적 지표</span>
+        </div>
+        <div id="indBody" class="sec-body">
+          <div class="muted pad">일봉 데이터를 불러오는 중…</div>
+        </div>
+      </section>
+
+      <!-- 💰 v1.10.0: 배당 정보 (국내: 배당수익률·주당배당금 / 미국: 배당수익률·주당배당금·배당락일·배당 지급일 · 무배당이면 `배당 없음`) -->
+      <section class="sec sec-dividend" id="secDividend">
+        <div class="sec-head">
+          <span class="sec-no">D</span>
+          <span class="sec-title">💰 배당 정보</span>
+          <span id="dividendSub" class="sec-sub"></span>
+        </div>
+        <div id="dividendBody" class="sec-body">
+          <div class="muted pad">배당 정보를 불러오는 중…</div>
+        </div>
+      </section>
+
+      <!-- 📰 v2.0.0: 종목별 최신 관련 뉴스 피드 (#secNews · 최대 5건 · 행 탭 → 원문 링크) -->
+      <section class="sec sec-news-feed" id="secNews">
+        <div class="sec-head">
+          <span class="sec-no">N</span>
+          <span class="sec-title">📰 최신 관련 뉴스</span>
+          <span id="detailNewsSub" class="sec-sub"></span>
+        </div>
+        <div id="detailNewsBody" class="sec-body">
+          <div class="muted pad">관련 뉴스를 불러오는 중…</div>
+        </div>
+      </section>
+
+      <div class="del-wrap" id="detailAction"></div>
+
+      <!-- 🐜 최종 분석 한 줄 -->
+      <section class="sec sec-verdict hidden" id="secVerdict">
+        <div class="sec-head">
+          <span class="sec-no">V</span>
+          <span class="sec-title">🐜 최종 분석 한 줄</span>
+        </div>
+        <div id="verdictBody" class="sec-body"></div>
+      </section>
+
+      <!-- 🐜 모의투자 주문 (v1.6.9: 상세 맨 밑 원래 자리 · 원래 크기) -->
+      <section class="sec hidden" id="secTrade">
+        <div class="sec-head">
+          <span class="sec-no">M</span>
+          <span class="sec-title">🐜 모의투자 주문</span>
+          <!-- 💧 v1.10.2: 물타기 · 평단가 계산기 (종목 상세 현재 보유·평단·현재가 자동 채움) -->
+          <button type="button" id="btnAvgDownFromTrade" class="avgdown-entry-btn" aria-label="물타기 계산" title="물타기 · 평단가 계산기">💧 물타기 계산</button>
+        </div>
+        <div class="sec-body">
+          <div id="tradePos" class="trade-pos"></div>
+          <!-- ⏳ v1.8.0: 주문 방식 전환 (즉시 체결 | 예약 주문) -->
+          <div id="tradeModeToggle" class="trade-mode-toggle" role="group" aria-label="주문 방식">
+            <button type="button" id="btnTradeModeInstant" class="trade-mode-btn active" data-trade-mode="instant" aria-pressed="true">즉시 체결</button>
+            <button type="button" id="btnTradeModeReserved" class="trade-mode-btn" data-trade-mode="reserved" aria-pressed="false">예약 주문</button>
+          </div>
+          <!-- v1.8.0: 예약 매도 조건 (목표가 이상 익절 | 지정가 이하 손절) -->
+          <div id="reserveKindRow" class="trade-reserve-kind hidden" role="group" aria-label="예약 매도 조건">
+            <button type="button" id="btnReserveTakeProfit" class="trade-reserve-kind-btn active" data-reserve-kind="takeProfit" aria-pressed="true">목표가 이상 익절</button>
+            <button type="button" id="btnReserveStopLoss" class="trade-reserve-kind-btn" data-reserve-kind="stopLoss" aria-pressed="false">지정가 이하 손절</button>
+          </div>
+          <div id="tradeModeHint" class="trade-mode-hint"></div>
+          <div class="trade-field">
+            <label class="trade-label" for="paperPriceInput">주문 단가 <span class="trade-hint">(희망 매수·매도가)</span></label>
+            <div class="trade-price-row">
+              <input id="paperPriceInput" type="number" inputmode="decimal" min="0" step="any" value="" aria-label="주문 단가 (희망 매수가·매도가)">
+              <span id="paperPriceUnit" class="trade-unit">원</span>
+              <button type="button" id="btnPriceNow" class="trade-now-btn" aria-label="현재가로 되돌리기">현재가</button>
+            </div>
+          </div>
+          <div class="trade-field">
+            <label class="trade-label" for="tradeQty">수량 <span class="trade-hint">(주)</span></label>
+            <div class="trade-qty">
+              <button type="button" id="qtyMinus" aria-label="수량 줄이기">−</button>
+              <input id="tradeQty" type="number" inputmode="numeric" min="0" step="1" value="1" aria-label="매수·매도 수량">
+              <button type="button" id="qtyPlus" aria-label="수량 늘리기">+</button>
+            </div>
+          </div>
+          <div class="trade-field">
+            <label class="trade-label" for="paperAmountInput">주문 금액 <span class="trade-hint">(금액 입력 시 수량 자동 계산)</span></label>
+            <div class="trade-price-row">
+              <input id="paperAmountInput" type="number" inputmode="decimal" min="0" step="any" value="" aria-label="주문 금액">
+              <span id="paperAmountUnit" class="trade-unit">원</span>
+            </div>
+            <div class="trade-quick" id="tradeQuickRow" role="group" aria-label="빠른 주문 금액 (매수 가능 현금 기준)">
+              <button type="button" class="trade-quick-btn" id="btnQuick10" data-quick-pct="10">10%</button>
+              <button type="button" class="trade-quick-btn" id="btnQuick25" data-quick-pct="25">25%</button>
+              <button type="button" class="trade-quick-btn" id="btnQuick50" data-quick-pct="50">50%</button>
+              <button type="button" class="trade-quick-btn" id="btnQuickMax" data-quick-pct="max">최대</button>
+              <button type="button" class="trade-quick-btn held" id="btnTradeHeldAll" aria-label="보유 전량">보유 전량</button>
+            </div>
+          </div>
+          <div id="tradeCost" class="trade-cost"></div>
+          <div class="trade-btns">
+            <button type="button" id="btnPaperBuy" class="trade-buy">매수</button>
+            <button type="button" id="btnPaperSell" class="trade-sell">매도</button>
+          </div>
+          <div id="tradeMsg" class="trade-msg"></div>
+          <!-- ⏳ v1.8.0: 이 종목의 미체결 예약 주문 목록 (취소 가능) -->
+          <div id="tradePendingOrders" class="pending-orders-wrap"></div>
+        </div>
+      </section>
+
+      <div class="source-note">시세·차트: 네이버 금융 · 실시간 시세는 약 70초 지연될 수 있음 · 모든 신호와 타점은 기술적 지표 기반 참고값입니다.</div>
+    </main>
+  </section>
+
+  <!-- ============ 왼쪽 슬라이드 드로어 메뉴 ============ -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="sideDrawer" class="side-drawer hidden" role="dialog" aria-label="메뉴" aria-modal="true">
+    <div class="drawer-head">
+      <span class="drawer-title">메뉴</span>
+      <!-- v1.6.2: 🌊 실시간 한강 수온 배지 (실측 X.X°C / 서울 기온 기반 추정) -->
+      <span id="drawerHangangTemp" class="drawer-hangang-temp unknown" aria-live="polite" aria-label="실시간 한강 수온" title="실시간 한강 수온">🌊 한강물 --°C (추정)</span>
+      <button type="button" id="btnDrawerClose" class="drawer-close" aria-label="메뉴 닫기">✕</button>
+    </div>
+    <div class="drawer-body">
+      <!-- 1. 🇰🇷 국장 (v2.0.2: 큰 글씨 국장 · 작은 글씨 한국 주식/KRW) -->
+      <button type="button" id="btnDrawerKR" class="drawer-item drawer-market" data-drawer-market="KR">
+        <span class="drawer-item-ico">🇰🇷</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">국장</span>
+          <span class="drawer-item-sub">한국 주식/KRW</span>
+        </span>
+        <span class="drawer-item-check">✓</span>
+      </button>
+      <!-- 2. 🇺🇸 미장 (v2.0.2: 큰 글씨 미장 · 작은 글씨 미국 주식/USD) -->
+      <button type="button" id="btnDrawerUS" class="drawer-item drawer-market" data-drawer-market="US">
+        <span class="drawer-item-ico">🇺🇸</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">미장</span>
+          <span class="drawer-item-sub">미국 주식/USD</span>
+        </span>
+        <span class="drawer-item-check">✓</span>
+      </button>
+      <div class="drawer-sep"></div>
+<!-- 🐜 v2.0.0 · v2.0.1 · v2.0.5: 내 개미 정보 (왼쪽 ☰ 메뉴 · 미국 주식 아래 구분선 바로 뒤 · 자유게시판 바로 위 · Lv.N 배지) → #antProfileModal -->
+      <button type="button" id="btnDrawerAntProfile" class="drawer-item drawer-item-ant">
+        <span class="drawer-item-ico">🐜</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title-row"><span class="drawer-item-title">내 개미 정보</span><span id="drawerAntLevelBadge" class="ant-lv-badge">Lv.1</span></span>
+          <span id="drawerAntProfileSummary" class="drawer-item-sub">일개미 · 업적 0/30 달성</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 3. 💼 모의투자 -->
+      <button type="button" id="btnDrawerPaper" class="drawer-item drawer-item-paper">
+        <span class="drawer-item-ico">💼</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">모의투자</span>
+          <span id="drawerPaperSummary" class="drawer-item-sub">총 자산 — · 손익 —</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 📅 v1.10.2: 수익률 캘린더 (월별 일별 실현손익 달력 · #pnlCalendarModal 전용 모달) -->
+      <button type="button" id="btnDrawerPnlCalendar" class="drawer-item drawer-item-pnlcal">
+        <span class="drawer-item-ico">📅</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">수익률 캘린더</span>
+          <span id="drawerPnlCalSummary" class="drawer-item-sub">일별 실현손익 달력</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 📊 v1.9.0 · v2.0.1 · v2.0.5: 매매 성과 리포트 전용 화면 (드로어 순서: 내 개미 정보 → 모의투자 → 수익률 캘린더 → 매매 성과 리포트 → 공모주 일정 → 물타기 계산기 → 모의투자 수수료·세금 반영 → (구분선) → 자유게시판 → (구분선) → 다크모드 · #paperReportModal 상세 리포트 표시 · #paperTab 에는 두지 않음) -->
+      <button type="button" id="btnDrawerReport" class="drawer-item drawer-item-report">
+        <span class="drawer-item-ico">📊</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">매매 성과 리포트</span>
+          <span id="drawerReportSummary" class="drawer-item-sub">승률 · 실현손익 · 손익비 상세</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 🗓️ v2.0.1: 공모주 일정 (왼쪽 ☰ 드로어 · `📅 수익률 캘린더` 바로 아래 · 오늘 청약/상장 있으면 `오늘 N건` 배지) → #ipoScheduleModal -->
+      <button type="button" id="btnDrawerIpoSchedule" class="drawer-item drawer-item-iposched">
+        <span class="drawer-item-ico">🗓️</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title-row"><span class="drawer-item-title">공모주 일정</span><span id="drawerIpoTodayBadge" class="ipo-today-badge hidden">오늘 0건</span></span>
+          <span id="drawerIpoSummary" class="drawer-item-sub">공모주 청약 · 상장 일정</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 💧 v1.10.2: 물타기 계산기 (아무 때나 직접 입력해 평단가 계산 · #avgDownModal) -->
+      <button type="button" id="btnDrawerAvgDown" class="drawer-item drawer-item-avgdown">
+        <span class="drawer-item-ico">💧</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">물타기 계산기</span>
+          <span class="drawer-item-sub">보유·추가 수량으로 새 평단가 계산</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 💸 v2.0.8: `💸 모의투자 수수료·세금 반영` 행·토글(#btnDrawerPaperFee) 제거 — 수수료·세금은 항상 ON 고정으로 항상 반영 -->
+      <div class="drawer-sep"></div>
+      <!-- 💬 v2.0.4 · v2.0.5: 자유게시판 (별도 그룹 · 위 구분선 뒤 · 다크모드 바로 위) -->
+      <!-- 💬 v2.0.4: 자유게시판 (Supabase 커뮤니티 · 말머리 · 좋아요 · 댓글 · 삭제 비번 · 사칭/비속어 필터) → #boardModal -->
+      <button type="button" id="btnDrawerBoard" class="drawer-item drawer-item-board">
+        <span class="drawer-item-ico">💬</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title-row"><span class="drawer-item-title">자유게시판</span></span>
+          <span class="drawer-item-sub">개미굴 유저 실시간 소통 공간</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- ⚔️ v2.0.9: 주간 모의투자 리그 (커뮤니티 영역 · 자유게시판 바로 밑 · 수익률 랭킹 위) → #weeklyLeagueModal -->
+      <button type="button" id="btnDrawerWeekly" class="drawer-item drawer-item-weekly">
+        <span class="drawer-item-ico">⚔️</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">주간 모의투자 리그</span>
+          <span class="drawer-item-sub">이번 주 실현손익·수익률 TOP 10</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 🏆 v2.0.6: 수익률 랭킹 (커뮤니티 영역 · 자유게시판 바로 아래 · 다크모드 위 구분선 안) → #rankModal -->
+      <button type="button" id="btnDrawerRank" class="drawer-item drawer-item-rank">
+        <span class="drawer-item-ico">🏆</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">수익률 랭킹</span>
+          <span class="drawer-item-sub">모의투자 수익률 명예의 전당 TOP 10</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <div class="drawer-sep"></div>
+      <!-- 4. 🌙 다크모드 (ON/OFF) -->
+      <button type="button" id="btnDrawerTheme" class="drawer-item drawer-item-theme" role="switch" aria-checked="true" aria-label="다크모드">
+        <span class="drawer-item-ico">🌙</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">다크모드</span>
+          <span id="drawerThemeSummary" class="drawer-item-sub">어두운 화면 · 끄면 화이트 모드</span>
+        </span>
+        <span id="drawerThemeBadge" class="drawer-theme-badge on">ON</span>
+      </button>
+      <div class="drawer-sep"></div>
+      <!-- 5. 🔔 알림 설정 (v1.6.4: 오른쪽 🔔 은 독립 음소거 토글 버튼 #btnGlobalMute — e.stopPropagation 으로 패널 열림/닫힘과 분리) -->
+      <div id="btnDrawerAlerts" class="drawer-item drawer-item-alerts" role="button" tabindex="0" aria-expanded="false" aria-controls="alertPanel">
+        <span class="drawer-item-ico">🔔</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">알림 설정</span>
+          <span id="drawerAlertsSummary" class="drawer-item-sub">국장·미장 장 시작/마감 알림</span>
+        </span>
+        <button type="button" id="btnGlobalMute" class="drawer-mute-btn" aria-pressed="false" aria-label="전체 음소거" title="전체 음소거"><span id="drawerAlertsBadge" class="drawer-item-badge">🔔</span></button>
+      </div>
+      <!-- 국장/미장 장 알림 토글 패널 (🔔 알림 설정 누르면 펼침 · APK 네이티브 브리지 필요) -->
+      <div id="alertPanel" class="alert-panel hidden" role="dialog" aria-label="장 알림 설정">
+        <div class="alert-panel-head">
+          <span>장 알림 설정</span>
+          <button type="button" id="btnAlertsClose" class="alert-close" aria-label="알림 설정 닫기">✕</button>
+        </div>
+        <div id="alertRows">
+          <div class="alert-row">
+            <div class="alert-info"><b>국장 알림</b><small>평일 08:50 · 09:00 · 15:30 (KST)</small></div>
+            <button type="button" id="btnAlertKR" class="alert-switch on" role="switch" aria-checked="true">ON</button>
+          </div>
+          <div class="alert-row">
+            <div class="alert-info"><b>미장 알림</b><small>미국 동부시간 09:20 · 09:30 · 16:00</small></div>
+            <button type="button" id="btnAlertUS" class="alert-switch on" role="switch" aria-checked="true">ON</button>
+          </div>
+          <div id="alertPermRow" class="alert-perm hidden">
+            <span>휴대폰 알림 권한이 필요해요.</span>
+            <button type="button" id="btnAlertPerm" class="alert-perm-btn">권한 허용</button>
+          </div>
+        </div>
+        <!-- 📈📉 v1.8.0: 관심종목 급등락(±5%) 알림 토글 (기본 ON · localStorage stockchart.alert_surge.v1) -->
+        <div id="alertSurgeRow" class="alert-row alert-surge-row">
+          <div class="alert-info"><b>관심종목 급등락(±5%) 알림</b><small>관심 종목이 하루 ±5% 이상 움직이면 알려줘요</small></div>
+          <button type="button" id="btnAlertSurge" class="alert-switch on" role="switch" aria-checked="true">ON</button>
+        </div>
+        <!-- 🔔 v1.9.0: 백그라운드 시세 감시 — 앱이 꺼져 있어도 JobScheduler(약 15분 주기)가 목표가·±5% 급등락을 확인 (기본 ON · localStorage stockchart.bg_watch.v1) -->
+        <div id="alertBgWatchRow" class="alert-row alert-bgwatch-row">
+          <div class="alert-info"><b>백그라운드 시세 감시</b><small>앱이 꺼져 있어도 약 15분마다 목표가 · ±5% 급등락을 확인해요</small></div>
+          <button type="button" id="btnAlertBgWatch" class="alert-switch on" role="switch" aria-checked="true">ON</button>
+        </div>
+        <!-- 🔔 알림 목소리 선택 (v1.5.9 — 👩 여자 기본 / 👨 남자 · v1.6.4: 버튼 문구에서 괄호 이름 제거) -->
+        <div id="alertVoiceRow" class="alert-row alert-voice-row">
+          <div class="alert-info"><b>알림 목소리</b><small>체결 · 충전 · 초기화 안내 음성</small></div>
+          <div id="voiceGenderToggle" class="voice-gender-toggle" role="group" aria-label="알림 목소리 선택">
+            <button type="button" id="btnVoiceFemale" class="voice-gender-btn active" data-voice-gender="female" aria-pressed="true">👩 여자</button>
+            <button type="button" id="btnVoiceMale" class="voice-gender-btn" data-voice-gender="male" aria-pressed="false">👨 남자</button>
+          </div>
+        </div>
+        <!-- 🔊🌕 알림음 · 배경음악 볼륨 (v1.6.3 — 0~100% · 기본값 알림음 100% · 배경음악 30%) -->
+        <div id="alertVolumeRow" class="alert-row alert-volume-row">
+          <div class="alert-info"><b>🔊 알림음 볼륨</b><small>체결 · 충전 · 초기화 안내 음성 크기</small></div>
+          <div class="alert-volume-ctl">
+            <input type="range" id="alertVolumeRange" class="alert-volume-range" min="0" max="100" step="5" value="100" aria-label="알림음 볼륨">
+            <span id="alertVolumeVal" class="alert-volume-val">100%</span>
+          </div>
+        </div>
+        <div id="bgmVolumeRow" class="alert-row alert-volume-row">
+          <div class="alert-info"><b>🎵 배경음악 볼륨</b><small>배경음악 · 안내 음성 중 자동으로 낮아져요</small></div>
+          <div class="alert-volume-ctl">
+            <input type="range" id="bgmVolumeRange" class="alert-volume-range" min="0" max="100" step="5" value="30" aria-label="배경음악 볼륨">
+            <span id="bgmVolumeVal" class="alert-volume-val">30%</span>
+          </div>
+        </div>
+        <div id="alertNoBridge" class="alert-no-bridge hidden">장 알림은 APK 앱에서만 설정할 수 있어요.</div>
+        <div class="alert-panel-note">알림을 누르면 앱이 열려요. 주말에는 울리지 않아요. (미장은 서머타임 자동 반영)</div>
+      </div>
+      <div class="drawer-sep"></div>
+      <!-- 🔄 v1.7.3: 인앱 업데이트 수동 확인 버튼 (누르면 GitHub 릴리즈 version.json 확인) -->
+      <button type="button" id="btnDrawerUpdate" class="drawer-item drawer-item-update">
+        <span class="drawer-item-ico">🔄</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">앱 업데이트 확인</span>
+          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.0 · 최신 버전 확인</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+      <!-- 📢 v1.8.0: 업데이트 공지 버튼 (누르면 최신 버전 주요 변경사항 + 최근 버전 이력 모달 #releaseNotesModal) -->
+      <button type="button" id="btnDrawerReleaseNotes" class="drawer-item drawer-item-release-notes">
+        <span class="drawer-item-ico">📢</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title">업데이트 공지</span>
+          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.0 주요 변경사항 보기</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
+    </div>
+    <!-- 드로어 맨 아래 왼쪽: 개미굴 도우미 버튼 (v1.6.0 — 안경 쓴 개미 머리 + ? 인라인 SVG) -->
+    <div class="drawer-foot">
+      <button type="button" id="btnDrawerHelper" class="drawer-helper-btn" aria-label="개미굴 도우미" title="개미굴 도우미">
+        <svg class="helper-icon" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
+          <text class="hi-q" x="32.5" y="11.5" text-anchor="middle" font-size="15" font-weight="900" font-family="Arial, Helvetica, sans-serif">?</text>
+          <path class="hi-antenna" d="M13 15 C11 9.5, 8.5 7.2, 6 5.5" fill="none" stroke-width="2" stroke-linecap="round"/>
+          <path class="hi-antenna" d="M21.5 14.6 C23.5 9.8, 25.5 8, 27.5 6.4" fill="none" stroke-width="2" stroke-linecap="round"/>
+          <circle class="hi-antenna-dot" cx="6" cy="5.5" r="1.9"/>
+          <circle class="hi-antenna-dot" cx="27.5" cy="6.4" r="1.9"/>
+          <ellipse class="hi-head" cx="17.5" cy="24" rx="11.5" ry="10" stroke-width="2"/>
+          <circle class="hi-glass" cx="12.8" cy="23.6" r="4.1" fill="none" stroke-width="2"/>
+          <circle class="hi-glass" cx="22.2" cy="23.6" r="4.1" fill="none" stroke-width="2"/>
+          <path class="hi-glass" d="M16.9 23.6 H18.1 M8.7 23.6 H5.9 M26.3 23.6 H29.1" fill="none" stroke-width="2" stroke-linecap="round"/>
+          <circle class="hi-eye" cx="12.8" cy="23.9" r="1.25"/>
+          <circle class="hi-eye" cx="22.2" cy="23.9" r="1.25"/>
+          <path class="hi-mouth" d="M14.8 29.6 Q17.5 31.5 20.2 29.6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="drawer-helper-label">도우미</span>
+      </button>
+      <!-- 👑 v2.0.6: 관리자 전용 대시보드 버튼 — admin3240 로그인일 때만 표시(hidden) · 도우미 버튼 오른쪽 옆 → #adminDashboardModal -->
+      <button type="button" id="btnDrawerAdmin" class="drawer-helper-btn drawer-admin-btn" aria-label="관리자 대시보드" title="관리자 대시보드" hidden>
+        <span class="drawer-admin-ico" aria-hidden="true">👑</span>
+        <span class="drawer-helper-label">관리자</span>
+      </button>
+    </div>
+  </aside>
+
+</div>
+
+<footer id="disclaimer">투자 판단의 참고용이며, 투자 손실의 책임은 본인에게 있습니다.</footer>
+
+<!-- 확인 모달 -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div id="modalMsg" class="modal-msg"></div>
+    <!-- 🔒 v2.0.9: 위험 동작(모의투자 초기화) 실수 방지 입력 잠금 — requireText 일 때만 표시 -->
+    <div id="modalInputWrap" class="modal-input-wrap hidden">
+      <div id="modalInputHint" class="modal-input-hint"></div>
+      <input id="modalInput" class="modal-input" type="text" autocomplete="off" spellcheck="false" placeholder="초기화" aria-label="확인 입력">
+    </div>
+    <div class="modal-btns">
+      <button id="modalCancel" class="modal-btn">취소</button>
+      <button id="modalOk" class="modal-btn danger">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 💬 모의투자 주문 확인 모달 (매수·매도 버튼 → 확인을 눌러야 체결) -->
+<div id="orderConfirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ocmTitle">
+  <div class="modal-box order-confirm-box">
+    <div id="ocmTitle" class="ocm-title">매수 확인</div>
+    <div class="ocm-head">
+      <span id="ocmName" class="ocm-name"></span>
+      <span id="ocmSide" class="ocm-side buy">매수</span>
+    </div>
+    <div class="ocm-info">
+      <div class="ocm-line">
+        <span id="ocmPriceLabel" class="ocm-label">매수가</span>
+        <span id="ocmPrice" class="ocm-val"></span>
+      </div>
+      <div class="ocm-line">
+        <span class="ocm-label">주문 수량</span>
+        <span id="ocmQty" class="ocm-val"></span>
+      </div>
+      <div class="ocm-line ocm-total-line">
+        <span class="ocm-label">총 주문 금액</span>
+        <span id="ocmTotal" class="ocm-val ocm-total"></span>
+      </div>
+      <!-- 💸 v1.10.0: 수수료·세금 반영 ON 일 때만 표시 -->
+      <div id="ocmFeeLine" class="ocm-line ocm-fee-line hidden">
+        <span id="ocmFeeLabel" class="ocm-label">수수료</span>
+        <span id="ocmFee" class="ocm-val"></span>
+      </div>
+      <div id="ocmNetLine" class="ocm-line ocm-net-line hidden">
+        <span id="ocmNetLabel" class="ocm-label">총 결제 금액</span>
+        <span id="ocmNet" class="ocm-val ocm-total"></span>
+      </div>
+    </div>
+    <div id="ocmAsk" class="ocm-ask">매수 하시겠습니까?</div>
+    <div class="modal-btns">
+      <button type="button" id="ocmCancel" class="modal-btn">취소</button>
+      <button type="button" id="ocmOk" class="modal-btn ocm-ok buy">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📊 모의투자 손익 상세보기 모달 (총 투자 손익률 카드 클릭) -->
+<div id="paperDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="모의투자 손익 상세보기">
+  <div class="paper-detail-box">
+    <div class="pdm-head">
+      <span class="pdm-title">📊 모의투자 손익 상세</span>
+      <button type="button" id="btnPaperDetailClose" class="pdm-close" aria-label="상세보기 닫기">✕</button>
+    </div>
+    <div id="paperDetailSummary" class="pdm-summary"></div>
+    <div class="pdm-list-head">
+      <span>보유 투자 종목</span>
+      <span id="paperDetailCount" class="pdm-count"></span>
+    </div>
+    <div id="paperDetailList" class="pdm-list"></div>
+  </div>
+</div>
+
+<!-- 📜 주식 거래내역 상세보기 모달 (거래내역 카드 클릭 · 1개월씩 ◀ ▶ 달 이동 · 전체/매수/매도 필터) -->
+<div id="tradeHistoryModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="주식 거래내역 상세보기">
+  <div class="paper-detail-box trade-history-box">
+    <div class="pdm-head">
+      <span class="pdm-title">📜 주식 거래내역</span>
+      <button type="button" id="btnTradeHistoryClose" class="pdm-close" aria-label="거래내역 닫기">✕</button>
+    </div>
+    <!-- 월 이동 네비게이션 (◀ 2026년 12월 ▶ · 1개월씩) -->
+    <div id="thMonthNav" class="th-month-nav" aria-label="거래내역 월 이동">
+      <button type="button" id="btnThPrevMonth" class="th-month-btn" aria-label="이전 달">◀</button>
+      <span id="thMonthLabel" class="th-month-label">—</span>
+      <button type="button" id="btnThNextMonth" class="th-month-btn" aria-label="다음 달">▶</button>
+    </div>
+    <div id="tradeHistorySummary" class="pdm-summary th-summary"></div>
+    <div class="th-filter-row" role="group" aria-label="거래 구분 필터">
+      <button type="button" id="btnThFilterAll" class="th-filter active" data-th-filter="all" aria-pressed="true">전체</button>
+      <button type="button" id="btnThFilterBuy" class="th-filter" data-th-filter="buy" aria-pressed="false">매수</button>
+      <button type="button" id="btnThFilterSell" class="th-filter" data-th-filter="sell" aria-pressed="false">매도</button>
+    </div>
+    <div class="pdm-list-head">
+      <span id="thListHead">거래 내역</span>
+      <span id="tradeHistoryCount" class="pdm-count"></span>
+    </div>
+    <div id="tradeHistoryList" class="pdm-list th-list"></div>
+  </div>
+</div>
+
+<!-- 📊 v1.9.0: 매매 성과 리포트 (왼쪽 ☰ 드로어 `📊 매매 성과 리포트` 버튼 → 전체화면급 상세 모달)
+     기간(전체/이번 달/최근 7일) · 시장(전체/국내/미국) 필터 · 핵심 지표 카드 · 실현손익 추이 SVG 그래프 ·
+     최고 수익/최대 손실 종목 · 종목별 상세 성과 · 최근 실현손익 체결 내역 -->
+<div id="paperReportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="paperReportTitle">
+  <div class="paper-report-box">
+    <div class="pdm-head pr-head">
+      <span id="paperReportTitle" class="pdm-title">📊 매매 성과 리포트</span>
+      <button type="button" id="btnPaperReportClose" class="pdm-close" aria-label="매매 성과 리포트 닫기">✕</button>
+    </div>
+    <div class="pr-filters">
+      <div class="pr-filter-row" role="group" aria-label="기간 필터">
+        <span class="pr-filter-label">기간</span>
+        <div class="pr-filter-chips" id="prPeriodFilter">
+          <button type="button" id="prPeriodAll" class="pr-chip active" data-pr-period="all" aria-pressed="true">전체</button>
+          <button type="button" id="prPeriodMonth" class="pr-chip" data-pr-period="month" aria-pressed="false">이번 달</button>
+          <button type="button" id="prPeriod7d" class="pr-chip" data-pr-period="7d" aria-pressed="false">최근 7일</button>
+        </div>
+      </div>
+      <div class="pr-filter-row" role="group" aria-label="시장 필터">
+        <span class="pr-filter-label">시장</span>
+        <div class="pr-filter-chips" id="prMarketFilter">
+          <button type="button" id="prMarketAll" class="pr-chip active" data-pr-market="all" aria-pressed="true">전체</button>
+          <button type="button" id="prMarketKr" class="pr-chip" data-pr-market="kr" aria-pressed="false">🇰🇷 국내</button>
+          <button type="button" id="prMarketUs" class="pr-chip" data-pr-market="us" aria-pressed="false">🇺🇸 미국</button>
+        </div>
+      </div>
+    </div>
+    <div id="paperReportBody" class="pr-body"></div>
+  </div>
+</div>
+
+<!-- 📅 v1.10.2: 수익률 캘린더 (왼쪽 ☰ 드로어 `📅 수익률 캘린더` → #pnlCalendarModal 전용 모달)
+     상단 월 이동(◀ YYYY년 M월 ▶) + 월간 실현손익·월간 승률 · 7열 달력(일~토, 일요일 빨강·토요일 파랑 · 매도 실현손익이 있는 날은 연한 빨강/파랑 배경)
+     · 날짜를 누르면 선택 테두리 강조 + 아래 카드에 `M월 D일 (요일) 매매 내역` · 일별 합계 · 그날 거래 목록 -->
+<div id="pnlCalendarModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pnlCalTitle">
+  <div class="paper-detail-box pnl-cal-box">
+    <div class="pdm-head">
+      <span id="pnlCalTitle" class="pdm-title">📅 수익률 캘린더</span>
+      <button type="button" id="btnPnlCalClose" class="pdm-close" aria-label="수익률 캘린더 닫기">✕</button>
+    </div>
+    <div class="pnl-cal-top">
+      <div class="pnl-cal-nav">
+        <button type="button" id="btnPnlCalPrevMonth" class="th-month-btn" aria-label="이전 달">◀</button>
+        <span id="pnlCalMonthLabel" class="th-month-label">—</span>
+        <button type="button" id="btnPnlCalNextMonth" class="th-month-btn" aria-label="다음 달">▶</button>
+      </div>
+      <div class="pnl-cal-sum">
+        <span class="pnl-cal-sum-label">월간 실현손익</span>
+        <span id="pnlCalMonthPnl" class="pnl-cal-sum-val flat">0원</span>
+        <span id="pnlCalMonthWin" class="pnl-cal-sum-win">승률 —</span>
+      </div>
+    </div>
+    <div class="pnl-cal-dow" aria-hidden="true">
+      <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+    </div>
+    <div id="pnlCalendarGrid" class="pnl-cal-grid" role="grid" aria-label="월별 수익률 달력"></div>
+    <div id="pnlCalDayDetail" class="pnl-cal-detail"></div>
+  </div>
+</div>
+
+<!-- 🗓️ v2.0.1: 공모주 일정 (#ipoScheduleModal) — 왼쪽 ☰ 드로어 `🗓️ 공모주 일정` (📅 수익률 캘린더 바로 아래)
+     상단 헤더 `공모주 일정` + 부제 `매일 오전 8:00 자동 업데이트 · 확정 정보 기준` + 마지막 업데이트 시각(updatedAt) + 새로고침 버튼
+     섹션 1 `오늘 청약 · 상장` (청약 중 빨강 배지 / 오늘 상장 파랑 배지) · 섹션 2 `예정 공모주` — data: GitHub ipo.json -->
+<div id="ipoScheduleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ipoScheduleTitle">
+  <div class="paper-detail-box ipo-sched-box">
+    <div class="pdm-head">
+      <span id="ipoScheduleTitle" class="pdm-title">공모주 일정</span>
+      <button type="button" id="btnIpoScheduleClose" class="pdm-close" aria-label="공모주 일정 닫기">✕</button>
+    </div>
+    <div class="ipo-sched-sub-row">
+      <div class="ipo-sched-sub">
+        <span class="ipo-sched-sub-main">매일 오전 8:00 자동 업데이트 · 확정 정보 기준</span>
+        <span id="ipoScheduleUpdatedAt" class="ipo-sched-updated">업데이트 시각 —</span>
+      </div>
+      <button type="button" id="btnIpoScheduleRefresh" class="ipo-refresh-btn" aria-label="공모주 일정 새로고침">↻ 새로고침</button>
+    </div>
+    <div id="ipoScheduleBody" class="ipo-sched-body">
+      <div class="ipo-sched-state" id="ipoSchedLoading">공모주 일정을 불러오는 중이에요…</div>
+    </div>
+    <div class="ipo-sched-note">※ 확정 공시·증권신고서 기준 참고 정보이며, 일정과 공모가는 변경될 수 있어요.</div>
+    <div class="ipo-sched-note ipo-sched-ai-note" id="ipoAiDisclaimer">※ 공개된 공모 조건·수요예측 정보 기반 AI 참고용 분석이며, 청약 여부와 투자 판단의 책임은 본인에게 있습니다.</div>
+  </div>
+</div>
+
+<!-- 🎶 v2.0.7: 배경음악 곡 선택 모달 (#bgmPickerModal) — 상단 통합 알약 왼쪽 #btnBgmPicker 로 열림
+     헤더 `🎶 배경음악 (6곡)` + ✕ · `🔁 6곡 자동 릴레이` 스위치(기본 ON) + `⏭ 다음 곡` · 6곡 리스트(현재 곡 하이라이트 · 누르면 즉시 전환 재생) -->
+<div id="bgmPickerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bgmPickerTitle">
+  <div class="paper-detail-box bgm-picker-box">
+    <div class="pdm-head">
+      <span id="bgmPickerTitle" class="pdm-title">🎶 배경음악 (6곡)</span>
+      <button type="button" id="btnBgmPickerClose" class="pdm-close" aria-label="배경음악 곡 선택 닫기">✕</button>
+    </div>
+    <div class="bgm-picker-ctrl">
+      <div class="bgm-relay-row">
+        <span class="bgm-relay-label">🔁 6곡 자동 릴레이</span>
+        <button type="button" id="btnBgmRelay" class="bgm-switch on" role="switch" aria-checked="true" aria-label="6곡 자동 릴레이"><span id="btnBgmRelayText">ON</span></button>
+      </div>
+      <button type="button" id="btnBgmNext" class="bgm-next-btn">⏭ 다음 곡</button>
+    </div>
+    <div id="bgmTrackList" class="bgm-track-list"></div>
+    <div class="bgm-picker-note">곡을 누르면 바로 그 곡으로 바뀌어 재생돼요. BGM이 꺼져 있으면 자동으로 켜져요.</div>
+  </div>
+</div>
+
+<!-- 💧 v1.10.2: 물타기 · 평단가 계산기 (#avgDownModal) — 종목 상세 주문 카드 `💧 물타기 계산` 또는 드로어 `💧 물타기 계산기` -->
+<div id="avgDownModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="avgDownTitle">
+  <div class="paper-detail-box avgdown-box">
+    <div class="pdm-head">
+      <span id="avgDownTitle" class="pdm-title">💧 물타기 · 평단가 계산기</span>
+      <button type="button" id="btnAvgDownClose" class="pdm-close" aria-label="물타기 계산기 닫기">✕</button>
+    </div>
+    <!-- 보유 종목 선택 (드로어에서 직접 열 때만 표시) -->
+    <div id="avgDownPickRow" class="avgdown-pick-row hidden">
+      <label for="avgDownHoldingSelect" class="avgdown-label">보유 종목 선택</label>
+      <select id="avgDownHoldingSelect" class="avgdown-select" aria-label="보유 종목 선택"></select>
+    </div>
+    <div class="avgdown-stock" id="avgDownStockHead">
+      <div class="avgdown-stock-top">
+        <span id="avgDownStockName" class="avgdown-stock-name">직접 입력</span>
+        <span id="avgDownCurPrice" class="avgdown-cur-price flat">현재가 —</span>
+      </div>
+      <div class="avgdown-stock-sub">
+        <span id="avgDownHeldSummary" class="avgdown-held-sum">현재 보유: 0주 · 내 평단: —</span>
+        <span id="avgDownHeldRoi" class="avgdown-held-roi flat">—</span>
+      </div>
+    </div>
+    <div class="avgdown-form">
+      <div class="avgdown-mode-toggle" role="group" aria-label="계산 방식">
+        <button type="button" id="btnAvgDownModeQty" class="avgdown-mode-btn active" data-avg-mode="qty" aria-pressed="true">수량으로 계산</button>
+        <button type="button" id="btnAvgDownModeAmt" class="avgdown-mode-btn" data-avg-mode="amount" aria-pressed="false">금액으로 계산</button>
+      </div>
+      <div class="avgdown-field">
+        <label class="avgdown-label" for="avgDownPrice">추가 매수 단가 <span class="avgdown-hint">(현재가 자동 입력 · 수정 가능)</span></label>
+        <div class="avgdown-input-row">
+          <input id="avgDownPrice" type="number" inputmode="decimal" min="0" step="any" value="" placeholder="추가 매수 단가" aria-label="추가 매수 단가">
+          <span id="avgDownPriceUnit" class="avgdown-unit">원</span>
+        </div>
+      </div>
+      <div class="avgdown-field" id="avgDownHeldFields">
+        <div class="avgdown-two-col">
+          <div>
+            <label class="avgdown-label" for="avgDownQty">보유 수량</label>
+            <input id="avgDownQty" type="number" inputmode="numeric" min="0" step="1" value="0" placeholder="0" aria-label="현재 보유 수량">
+          </div>
+          <div>
+            <label class="avgdown-label" for="avgDownAvg">내 평단가</label>
+            <input id="avgDownAvg" type="number" inputmode="decimal" min="0" step="any" value="" placeholder="0" aria-label="현재 내 평단가">
+          </div>
+        </div>
+      </div>
+      <div class="avgdown-field" id="avgDownQtyField">
+        <label class="avgdown-label" for="avgDownAddQty">추가 매수 수량</label>
+        <div class="avgdown-add-row">
+          <div class="avgdown-add-box">
+            <input id="avgDownAddQty" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="추가 매수 수량">
+            <span id="avgDownAddQtySub" class="avgdown-add-sub">주 (0원)</span>
+          </div>
+          <div class="avgdown-quick" id="avgDownQuickQty" role="group" aria-label="빠른 추가 수량">
+            <button type="button" class="avgdown-quick-btn" data-avg-qty="10">+10주</button>
+            <button type="button" class="avgdown-quick-btn" data-avg-qty="50">+50주</button>
+            <button type="button" class="avgdown-quick-btn" data-avg-qty="100">+100주</button>
+          </div>
+        </div>
+      </div>
+      <div class="avgdown-field hidden" id="avgDownAmtField">
+        <label class="avgdown-label" for="avgDownAddAmt">추가 매수 금액</label>
+        <div class="avgdown-add-row">
+          <div class="avgdown-add-box">
+            <input id="avgDownAddAmt" type="number" inputmode="decimal" min="0" step="any" value="0" aria-label="추가 매수 금액">
+            <span id="avgDownAddAmtUnit" class="avgdown-add-sub">원</span>
+          </div>
+          <div class="avgdown-quick" id="avgDownQuickAmt" role="group" aria-label="빠른 추가 금액"></div>
+        </div>
+      </div>
+    </div>
+    <div class="avgdown-result" id="avgDownResult">
+      <div class="avgdown-res-title">물타기 예상 결과</div>
+      <div class="avgdown-res-row">
+        <span class="avgdown-res-label">예상 새 평단가</span>
+        <span class="avgdown-res-val" id="avgDownNewAvg">— → —</span>
+      </div>
+      <div class="avgdown-res-badge flat" id="avgDownAvgDiff">—</div>
+      <div class="avgdown-res-sep"></div>
+      <div class="avgdown-res-row">
+        <span class="avgdown-res-label">본전까지 필요 상승률</span>
+        <span class="avgdown-res-val" id="avgDownBreakEven">— → —</span>
+      </div>
+      <div class="avgdown-res-row">
+        <span class="avgdown-res-label">합산 보유 수량 / 총 투자금</span>
+        <span class="avgdown-res-val" id="avgDownTotal">—</span>
+      </div>
+    </div>
+    <button type="button" id="btnAvgDownApply" class="avgdown-apply-btn" disabled>이 수량(0주)으로 바로 매수 주문하기</button>
+  </div>
+</div>
+
+<!-- 🐜 v2.0.0: 내 개미 정보 모달 (#antProfileModal) — 왼쪽 ☰ 메뉴 `내 개미 정보` (Lv.N 배지) 버튼으로 열림
+     개미 등급 5단계 진행 바 · 남은 조건 + 업적 배지 도감 34종 (2열 그리드 · 달성 금색 / 미달성 회색) -->
+<div id="antProfileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="antProfileTitle">
+  <div class="paper-detail-box ant-profile-box">
+    <div class="pdm-head">
+      <span id="antProfileTitle" class="pdm-title">🐜 내 개미 정보</span>
+      <button type="button" id="btnAntProfileClose" class="pdm-close" aria-label="내 개미 정보 닫기">✕</button>
+    </div>
+    <div id="antProfileBody" class="ant-profile-body"></div>
+  </div>
+</div>
+
+<!-- 💬 v2.0.4: 자유게시판 모달 (#boardModal) — 왼쪽 ☰ 메뉴 `자유게시판` 버튼으로 열림
+     말머리 탭(전체·자유·국장·미장·수익인증) · 목록/상세/글쓰기 · 좋아요 · 댓글 · 삭제 비밀번호(4자리 SHA-256) -->
+<div id="boardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+  <div class="board-box">
+    <div class="board-head">
+      <div class="board-head-t">
+        <span id="boardTitle" class="board-title">자유게시판</span>
+        <span class="board-sub">개미굴 유저 실시간 소통 공간</span>
+      </div>
+      <div class="board-head-actions">
+        <button type="button" id="btnBoardWrite" class="board-write-btn">+ 글쓰기</button>
+        <button type="button" id="btnBoardClose" class="board-close" aria-label="자유게시판 닫기">✕</button>
+      </div>
+    </div>
+    <div id="boardTabs" class="board-tabs" role="tablist" aria-label="말머리"></div>
+    <div id="boardBody" class="board-body"></div>
+    <div id="boardToast" class="board-toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- 📷 v2.0.9: 자유게시판 사진 크게 보기 라이트박스(#boardPhotoViewer) — 글 상세 사진 탭 → 전체 화면 -->
+<div id="boardPhotoViewer" class="board-photo-viewer hidden" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button type="button" id="btnBoardPhotoViewerClose" class="board-photo-viewer-close" aria-label="사진 닫기">✕</button>
+  <img id="boardPhotoViewerImg" class="board-photo-viewer-img" src="" alt="첨부 사진 크게 보기">
+</div>
+
+<!-- 🏆 v2.0.6: 모의투자 수익률 랭킹 모달 (#rankModal) — 왼쪽 ☰ 메뉴 `🏆 수익률 랭킹` 버튼으로 열림
+     gaemigul_users.app_data 기반 (금지·원금 0원 제외) 수익률(%) 상위 TOP 10 · 행 탭 → #antUserProfileModal -->
+<div id="rankModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+  <div class="board-box rank-box">
+    <div class="board-head">
+      <div class="board-head-t">
+        <span id="rankTitle" class="board-title">수익률 랭킹</span>
+        <span class="board-sub">모의투자 수익률 명예의 전당 · TOP 10</span>
+      </div>
+      <div class="board-head-actions">
+        <button type="button" id="btnRankRefresh" class="rank-refresh-btn">↻ 새로고침</button>
+        <button type="button" id="btnRankClose" class="board-close" aria-label="수익률 랭킹 닫기">✕</button>
+      </div>
+    </div>
+    <div id="rankBody" class="board-body rank-body"></div>
+    <div id="rankToast" class="board-toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ⚔️ v2.0.9: 주간 모의투자 리그 모달 (#weeklyLeagueModal) — 왼쪽 ☰ 메뉴 `⚔️ 주간 모의투자 리그` 버튼으로 열림
+     이번 주 월요일 00:00 KST 이후 매도 거래의 실현손익 합계·실현수익률 TOP 10 · 행 탭 → #antUserProfileModal -->
+<div id="weeklyLeagueModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="weeklyLeagueTitle">
+  <div class="board-box rank-box">
+    <div class="board-head">
+      <div class="board-head-t">
+        <span id="weeklyLeagueTitle" class="board-title">⚔️ 주간 모의투자 리그</span>
+        <span class="board-sub">이번 주 매도 실현손익·실현수익률 순위 · TOP 10</span>
+      </div>
+      <div class="board-head-actions">
+        <button type="button" id="btnWeeklyLeagueRefresh" class="rank-refresh-btn">↻ 새로고침</button>
+        <button type="button" id="btnWeeklyLeagueClose" class="board-close" aria-label="주간 모의투자 리그 닫기">✕</button>
+      </div>
+    </div>
+    <div id="weeklyLeagueBody" class="board-body rank-body"></div>
+  </div>
+</div>
+
+<!-- 🐜 v2.0.6: 다른 개미 프로필 구경 모달 (#antUserProfileModal) — 자유게시판 글·댓글 작성자 닉네임 또는 수익률 랭킹 행 탭으로 열림 -->
+<div id="antUserProfileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="antUserProfileTitle">
+  <div class="paper-detail-box ant-user-profile-box">
+    <div class="pdm-head">
+      <span id="antUserProfileTitle" class="pdm-title">🐜 개미 프로필</span>
+      <button type="button" id="btnAntUserProfileClose" class="pdm-close" aria-label="개미 프로필 닫기">✕</button>
+    </div>
+    <div id="antUserProfileBody" class="ant-profile-body"></div>
+  </div>
+</div>
+
+<!-- 👑 v2.0.6: 관리자 대시보드 전용 모달 (#adminDashboardModal) — 드로어 맨 아래 `👑 관리자` 버튼(admin3240 전용)으로 열림
+     기존 v2.0.5 대시보드(접속자 · 전체 회원 목록 · 벤/해제 · 임시 비번 초기화)를 내 개미 정보에서 분리 -->
+<div id="adminDashboardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminDashboardTitle">
+  <div class="paper-detail-box ant-profile-box admin-dash-box">
+    <div class="pdm-head">
+      <span id="adminDashboardTitle" class="pdm-title">👑 관리자 대시보드</span>
+      <button type="button" id="btnAdminDashClose" class="pdm-close" aria-label="관리자 대시보드 닫기">✕</button>
+    </div>
+    <div id="adminDashboardBody" class="ant-profile-body"></div>
+  </div>
+</div>
+
+<!-- 🤖 v2.0.0: AI 매매 가이드라인 모달 (#aiTradeGuideModal) — 종목 상세 `🤖 AI 매매 가이드라인` 버튼으로 열림
+     Gemini API 키가 등록된 경우에만 추세 요약 · 3개 가격 구간(분할 매수 / 목표 익절 / 손절) · 핵심 체크 포인트 3가지 표시
+     → 각 구간의 `매수 예약` / `매도 예약` / `알림 설정` 원터치 연결 · `🤖 가이드라인대로 모의투자 자동 세팅`(#btnAiAutoSetup) -->
+<div id="aiTradeGuideModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aiGuideTitle">
+  <div class="paper-detail-box ai-guide-box">
+    <div class="pdm-head ai-guide-head">
+      <span id="aiGuideTitle" class="pdm-title ai-guide-title">🤖 AI 매매 가이드라인</span>
+      <button type="button" id="btnAiGuideClose" class="pdm-close" aria-label="AI 매매 가이드라인 닫기">✕</button>
+    </div>
+    <div class="ai-guide-top">
+      <div id="aiGuideStock" class="ai-guide-stock">종목 정보를 불러오는 중…</div>
+      <button type="button" id="btnAiGuideRefresh" class="ai-guide-refresh-btn">다시 분석</button>
+    </div>
+    <div id="aiGuideNotice" class="ai-guide-notice hidden"></div>
+    <div id="aiGuideBody" class="ai-guide-body"></div>
+    <button type="button" id="btnAiAutoSetup" class="ai-guide-auto-btn hidden">🤖 가이드라인대로 모의투자 자동 세팅</button>
+    <div id="aiAutoSetupBox" class="ai-auto-box hidden"></div>
+    <div class="ai-guide-disclaimer">※ 차트·지표 기반 참고용 시나리오이며, 투자 판단과 책임은 본인에게 있습니다.</div>
+  </div>
+</div>
+
+<!-- 🐜 개미굴 도우미 모달 (v1.6.0 — 드로어 맨 아래 도우미 버튼으로 열림 · 빠른 질문 + 키워드 응답) -->
+<!-- 🔑 v1.6.1: 헤더에 AI 상태 배지(#helperModeBadge) + `🔑 AI 설정` 토글(#btnHelperKeyToggle) + Gemini API 키 패널(#helperKeyBox) -->
+<div id="helperModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helperTitle">
+  <div class="helper-box helper-card">
+    <div class="pdm-head helper-head">
+      <span id="helperTitle" class="pdm-title">🐜 개미굴 도우미</span>
+      <div class="helper-head-right">
+        <span id="helperModeBadge" class="helper-mode-badge builtin" aria-live="polite">내장 모드</span>
+        <button type="button" id="btnHelperTts" class="helper-tts-toggle on" aria-pressed="true" aria-label="답변 음성 읽기 켜기/끄기">🔊 음성 ON</button>
+        <button type="button" id="btnHelperKeyToggle" class="helper-key-toggle" aria-expanded="false" aria-controls="helperKeyBox" aria-label="Gemini AI 설정 열기/닫기">🔑 AI 설정</button>
+        <button type="button" id="btnHelperClose" class="pdm-close" aria-label="도우미 닫기">✕</button>
+      </div>
+    </div>
+    <div id="helperKeyBox" class="helper-key-box hidden" role="region" aria-label="Gemini API 키 설정">
+      <p class="helper-key-desc">Google AI Studio (aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 넣으면 AI 모드로 동작해요. 키는 내 폰에만 저장됩니다. <code>AIza...</code> 또는 <code>AQ....</code> 로 시작하는 키를 모두 지원해요.</p>
+      <ol class="helper-key-steps">
+        <li><a id="helperKeyLink" class="helper-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">https://aistudio.google.com/apikey</a> 접속 후 구글 계정으로 로그인</li>
+        <li><b>"API 키 만들기 (Create API key)"</b> 버튼 클릭</li>
+        <li>생성된 <code>AIza...</code> 또는 <code>AQ....</code> 로 시작하는 키를 복사해 아래 입력칸에 붙여넣고 <b>저장</b></li>
+      </ol>
+      <div class="helper-key-row">
+        <input id="helperApiKeyInput" class="helper-key-input" type="password" placeholder="AIza... 또는 AQ.... Gemini API 키 입력" aria-label="Gemini API 키 입력 (AIza... 또는 AQ....)" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </div>
+      <div class="helper-key-actions">
+        <button type="button" id="btnHelperKeySave" class="helper-key-save">저장</button>
+        <button type="button" id="btnHelperKeyClear" class="helper-key-clear">삭제</button>
+      </div>
+      <div id="helperKeySaved" class="helper-key-saved"></div>
+      <div id="helperKeyMsg" class="helper-key-msg" aria-live="polite"></div>
+    </div>
+    <div id="helperQuick" class="helper-quick" role="group" aria-label="빠른 질문">
+      <button type="button" id="btnHelperChipSummary" class="helper-chip" data-helper-q="summary">💼 내 모의투자 요약</button>
+      <button type="button" id="btnHelperChipRsi" class="helper-chip" data-helper-q="rsi">📈 RSI·과열 주의란?</button>
+      <button type="button" id="btnHelperChipLevels" class="helper-chip" data-helper-q="levels">📊 지지선·저항선 보는 법</button>
+      <button type="button" id="btnHelperChipHistory" class="helper-chip" data-helper-q="history">📜 거래내역·초기화 방법</button>
+      <button type="button" id="btnHelperChipBgm" class="helper-chip" data-helper-q="bgm">🎵 BGM·목소리 변경</button>
+    </div>
+    <div id="helperMessages" class="helper-messages" aria-live="polite"></div>
+    <div id="helperForm" class="helper-input-row">
+      <input id="helperInput" class="helper-input" type="text" placeholder="궁금한 걸 물어보세요 (예: 내 수익 얼마야?)" aria-label="도우미에게 질문 입력" autocomplete="off" />
+      <button type="button" id="btnHelperMic" class="helper-mic" aria-label="음성으로 질문하기" title="음성으로 질문하기">🎤</button>
+      <button type="button" id="btnHelperSend" class="helper-send" aria-label="질문 보내기">전송</button>
+    </div>
+  </div>
+</div>
+
+<!-- ⚙️ v1.6.8: 차트 설정 모달 (상단지표 · 하단지표 · 설정 · 초기화/확인) -->
+<div id="chartSettingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="chartSettingsTitle">
+  <div class="chart-settings-box">
+    <div class="pdm-head cs-head">
+      <span id="chartSettingsTitle" class="pdm-title">차트 설정</span>
+      <button type="button" id="btnChartSettingsClose" class="pdm-close" aria-label="차트 설정 닫기">✕</button>
+    </div>
+    <div class="cs-tabs" id="chartSettingsTabs" role="tablist">
+      <button type="button" class="cs-tab active" data-cs-tab="top" role="tab" aria-selected="true">상단지표</button>
+      <button type="button" class="cs-tab" data-cs-tab="bottom" role="tab" aria-selected="false">하단지표</button>
+      <button type="button" class="cs-tab" data-cs-tab="general" role="tab" aria-selected="false">설정</button>
+    </div>
+    <div id="chartSettingsBody" class="cs-body" role="tabpanel"></div>
+    <div class="cs-footer">
+      <button type="button" id="btnChartSettingsReset" class="cs-btn cs-reset">초기화</button>
+      <button type="button" id="btnChartSettingsOk" class="cs-btn cs-ok">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔄 v1.7.3: 인앱 업데이트 모달 (새 버전이면 자동 표시 · 드로어 수동 확인 · [나중에]/[지금 업데이트]) -->
+<div id="updateModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+  <div class="modal-box update-box">
+    <div class="update-head">
+      <span class="update-ico" aria-hidden="true">🔄</span>
+      <div class="update-head-txt">
+        <div id="updateModalTitle" class="update-title">새 버전이 나왔어요!</div>
+        <div id="updateModalSub" class="update-sub"></div>
+      </div>
+    </div>
+    <div id="updateModalNotes" class="update-notes"></div>
+    <div id="updateProgressWrap" class="update-progress-wrap hidden">
+      <div class="update-progress-track"><div id="updateProgressBar" class="update-progress-bar"></div></div>
+      <div class="update-progress-row">
+        <span id="updateProgressMsg" class="update-progress-msg">다운로드를 준비하고 있어요…</span>
+        <span id="updateProgressPct" class="update-progress-pct">0%</span>
+      </div>
+    </div>
+    <div id="updateModalMsg" class="update-modal-msg" aria-live="polite"></div>
+    <div class="modal-btns">
+      <button type="button" id="btnUpdateLater" class="modal-btn">나중에</button>
+      <button type="button" id="btnUpdateNow" class="modal-btn update-now">지금 업데이트</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📢 v1.8.0: 업데이트 공지 모달 (드로어 `업데이트 공지` 버튼 → 현재 버전 주요 변경사항 + 최근 버전 이력) -->
+<div id="releaseNotesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="releaseNotesTitle">
+  <div class="paper-detail-box release-notes-box">
+    <div class="pdm-head">
+      <span id="releaseNotesTitle" class="pdm-title">📢 업데이트 공지</span>
+      <button type="button" id="btnReleaseNotesClose" class="pdm-close" aria-label="업데이트 공지 닫기">✕</button>
+    </div>
+    <div id="releaseNotesBody" class="release-notes-body"></div>
+  </div>
+</div>
+
+<!-- 🔐 v2.0.5: 로그인 · 회원가입 화면 (#authScreen) — 오프닝 스플래시 다음, 로그인 전까지 앱 전체를 덮는 화면
+     로그인: 아이디 · 비밀번호(type=password · inputmode 없음) · 자동 로그인 유지(기본 ON) · 로그인 · 회원가입하기
+     회원가입: 사용할 아이디(영문·숫자 4~16자) · 비밀번호(6자 이상) · 비밀번호 확인 · 초기 닉네임(2~12자) · 가입 완료 · 로그인으로 돌아가기 -->
+<div id="authScreen" class="auth-screen hidden" role="dialog" aria-modal="true" aria-labelledby="authLoginTitle">
+  <div class="auth-wrap">
+    <section id="authLoginPanel" class="auth-card" aria-labelledby="authLoginTitle">
+      <div class="auth-brand">
+        <div class="auth-logo">개미굴</div>
+        <div class="auth-by">By KSH</div>
+        <div class="auth-tagline">실시간 투자 · 모의투자</div>
+      </div>
+      <h2 id="authLoginTitle" class="auth-title">로그인</h2>
+      <label class="auth-label" for="authLoginId">아이디</label>
+      <input id="authLoginId" class="auth-input" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아이디를 입력하세요" aria-label="아이디">
+      <label class="auth-label" for="authLoginPw">비밀번호</label>
+      <input id="authLoginPw" class="auth-input" type="password" autocomplete="current-password" placeholder="비밀번호 입력" aria-label="비밀번호">
+      <label class="auth-check" for="authRemember"><input id="authRemember" type="checkbox" checked> 자동 로그인 유지</label>
+      <div id="authLoginMsg" class="auth-msg" role="alert" aria-live="polite"></div>
+      <button type="button" id="btnAuthLogin" class="auth-primary">로그인</button>
+      <div class="auth-divider"><span>아직 계정이 없으신가요?</span></div>
+      <button type="button" id="btnAuthGoSignup" class="auth-secondary">회원가입하기</button>
+    </section>
+    <section id="authSignupPanel" class="auth-card auth-card-signup hidden" aria-labelledby="authSignupTitle">
+      <h2 id="authSignupTitle" class="auth-title">회원가입</h2>
+      <p class="auth-sub">내 투자내역 · 관심종목이 계정에 자동 저장돼요</p>
+      <label class="auth-label" for="authSignupId">사용할 아이디 (영문·숫자 4~16자)</label>
+      <input id="authSignupId" class="auth-input" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="예: gaemi77 (admin/gm 등 금지)" aria-label="사용할 아이디">
+      <label class="auth-label" for="authSignupPw">비밀번호 (6자 이상)</label>
+      <input id="authSignupPw" class="auth-input" type="password" autocomplete="new-password" placeholder="비밀번호 입력" aria-label="비밀번호">
+      <label class="auth-label" for="authSignupPw2">비밀번호 확인</label>
+      <input id="authSignupPw2" class="auth-input" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더 입력" aria-label="비밀번호 확인">
+      <label class="auth-label" for="authSignupNick">초기 닉네임 (개미 정보에서 변경 가능)</label>
+      <input id="authSignupNick" class="auth-input" type="text" maxlength="12" placeholder="예: 속초개미 (2~12자)" aria-label="초기 닉네임">
+      <!-- 🎟️ v2.0.6: 회원가입 초대 코드 (관리자가 admin3240 app_data.inviteCode 를 설정한 경우 필수) -->
+      <label class="auth-label" for="authSignupInvite">초대 코드 (관리자가 설정한 경우 필수)</label>
+      <input id="authSignupInvite" class="auth-input" type="text" maxlength="16" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="관리자가 알려 준 초대 코드" aria-label="초대 코드">
+      <div id="authSignupHint" class="auth-hint">관리자가 초대 코드를 설정하지 않았다면 비워 두어도 가입할 수 있어요.</div>
+      <div id="authSignupMsg" class="auth-msg" role="alert" aria-live="polite"></div>
+      <button type="button" id="btnAuthSignup" class="auth-primary">가입 완료</button>
+      <button type="button" id="btnAuthGoLogin" class="auth-secondary">로그인으로 돌아가기</button>
+    </section>
+  </div>
+</div>
+
+<!-- v1.6.4: 상단 알림 배너 (전체 음소거 중에도 항상 표시 · showTopAlertBanner) -->
+<div id="topAlertBanner" class="top-alert-banner hidden" role="status" aria-live="polite"></div>
+
+<!-- ⚡ v2.1.0: OTA 준비 완료 상단 배너 — [지금 적용] → webView.reload() 즉시 반영 · ✕ → 다음 실행 시 자동 적용 -->
+<div id="otaReadyBanner" class="ota-ready-banner hidden" role="status" aria-live="polite">
+  <span id="otaReadyBannerText" class="ota-ready-text">⚡ 새 버전 준비 완료!</span>
+  <button type="button" id="btnOtaApplyNow" class="ota-ready-apply">지금 적용</button>
+  <button type="button" id="btnOtaApplyLater" class="ota-ready-close" aria-label="나중에 적용">✕</button>
+</div>
+
+<!-- 토스트 -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- v1.8.0: 오프닝 스플래시 — 화면 중앙 금색 기하학 개미 아이콘(ant-face.png = 새 아이콘 icon-corp-1.png 에서 배경 제거해 추출)만 작게(92px) 서서히 페이드인 (개미굴 글자 없음) -->
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash-stage">
+    <div id="splashWrap" class="splash-face-wrap">
+      <img id="splashFace" class="splash-face" src="ant-face.png" alt="" aria-hidden="true">
+    </div>
+    <div id="splashByline" class="splash-byline" aria-hidden="true">By KSH</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

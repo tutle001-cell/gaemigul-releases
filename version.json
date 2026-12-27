@@ -1,11 +1,31 @@
 {
-  "versionCode": 48,
-  "versionName": "2.0.10",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.0.10/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.0.10",
+  "versionCode": 49,
+  "versionName": "2.1.0",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.0/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.0",
   "notes": [
-    "🏆 고난도 업적 조건 상향 — 👑 전설의 개미 2억 원 · 🔥 무패의 승부사 20연속 익절",
-    "📢 업데이트 공지 부제가 항상 현재 버전을 표시하도록 수정"
+    "⚡ 새 버전이 나오면 앱을 다시 설치하지 않아도 화면·기능이 자동으로 업데이트돼요",
+    "🔄 앱을 켜면 새 버전을 자동 확인하고, 준비되면 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너가 떠요",
+    "📥 [지금 적용]을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요",
+    "☰ 메뉴 `앱 업데이트 확인`을 누르면 새 버전이 있을 때 바로 받아 적용할 수 있어요",
+    "💾 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요"
   ],
-  "publishedAt": "2026-12-27T14:40:00Z"
+  "otaVersion": "2.1.0",
+  "otaCode": 4900,
+  "otaMinVersionCode": 49,
+  "otaFiles": {
+    "index.html": {
+      "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
+      "sha256": "e89c52b6c2223ff0ad73bcfc8c124fcad514d2ea2f7b0e666675a3035e14f1be"
+    },
+    "style.css": {
+      "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
+      "sha256": "44eb1d97b18df03b541ce7df03b82528994b15193373eceb64c066e441be3fd0"
+    },
+    "app.js": {
+      "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
+      "sha256": "be84606cf77fe4d8775154996a2f67121b6b35a8e60a266dfeb922a99b6f49f9"
+    }
+  },
+  "publishedAt": "2026-12-27T14:55:00Z"
 }
