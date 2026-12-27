@@ -1,15 +1,13 @@
 {
-  "versionCode": 33,
-  "versionName": "1.8.0",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.8.0/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.8.0",
+  "versionCode": 34,
+  "versionName": "1.9.0",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.9.0/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.9.0",
   "notes": [
-    "⏳ 예약 주문 — 지정가 매수 · 자동 익절/손절 매도",
-    "🔔 관심종목 급등락(±5%) · 목표가 알림",
-    "🔄 앱 업데이트 즉시 감지 개선 (releases/latest + version.json)",
-    "📅 지수 카드 주말 휴장 통일",
-    "📢 업데이트 공지 모달 추가",
-    "🎨 대기업 마크 스타일 앱 아이콘 적용"
+    "📈 차트 분봉 4종 — 1분 · 5분 · 15분 · 60분봉 (국내·미국 주식)",
+    "📌 내 평단가선 — 모의투자 보유 종목 차트 위 내 평균 매수가 점선 · 라벨",
+    "📊 매매 성과 리포트 — 왼쪽 ☰ 메뉴 전용 화면 (승률 · 실현손익 · 손익비 · 추이 그래프 · 종목별 성과)",
+    "🔔 백그라운드 시세 감시 — 앱이 꺼져 있어도 약 15분마다 목표가 · ±5% 급등락 알림"
   ],
-  "publishedAt": "2026-12-27T06:45:00Z"
+  "publishedAt": "2026-12-27T07:50:00Z"
 }
