@@ -1,14 +1,12 @@
 {
-  "versionCode": 35,
-  "versionName": "1.10.0",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.10.0/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.10.0",
+  "versionCode": 36,
+  "versionName": "1.10.1",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.10.1/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.10.1",
   "notes": [
-    "📱 홈 화면 위젯 — 코스피·코스닥·나스닥 지수 3칸 + 내 모의투자 손익 + 관심종목 최대 3개 (4×2 통합형)",
-    "💸 모의투자 수수료·세금 반영 ON/OFF — 국내 매수 0.015% · 매도 0.195% (거래세 포함) / 미국 0.25%",
-    "💵 미국 주식 화면 상단 실시간 USD/KRW 환율 배지 — 1달러 = 1,340.2원 + 전일 대비 등락폭·등락률",
-    "💰 종목 상세 배당 정보 — 배당수익률 · 주당 배당금 · 배당락일·배당 지급일 (무배당은 배당 없음)",
-    "↻ 위젯 새로고침 버튼 — 누르면 네이버 금융 시세를 바로 다시 받아 갱신 · 약 30분마다 자동 갱신"
+    "📱 홈 화면 위젯이 4×2 칸 전체를 꽉 채워요 — 아래쪽 절반이 비어 있던 빈 공간을 없애고 지수 3칸·내 모의투자·관심종목 줄이 위젯 높이에 맞춰 늘어나요",
+    "🔎 위젯 글씨 확대 — 헤더 개미굴 15sp 굵게 · 지수 수치 14sp 굵게 · 내 모의투자 손익 18sp 굵게(수익률 배지는 금액 바로 아래 줄 11.5sp) · 관심종목 종목명·현재가 12.5sp",
+    "📈 나스닥 지수가 —로 보이던 문제 수정 — 국내 주식 화면을 보고 있어도 나스닥 지수를 함께 받아 위젯에 표시하고, 잠시 비어 있으면 저장된 값을 유지해요"
   ],
-  "publishedAt": "2026-12-27T09:30:00Z"
+  "publishedAt": "2026-12-27T09:28:00Z"
 }
