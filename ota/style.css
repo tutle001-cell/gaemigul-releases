@@ -5071,6 +5071,16 @@ html.light .app-byline { color: #7A5A12; }
   font-size: 10px; font-weight: 800; line-height: 1.5; white-space: nowrap;
 }
 .ipo-today-badge.hidden { display: none !important; }
+/* 📌 v2.1.3: 📌 공지사항 안 읽은 새 공지 개수 배지 (#drawerNoticeBadge) */
+.drawer-notice-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #EF4444; color: #FFFFFF;
+  font-size: 10.5px; font-weight: 800; line-height: 1; white-space: nowrap;
+}
+.drawer-notice-badge.hidden { display: none !important; }
+.ant-admin-user-lock { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+html.light .drawer-notice-badge { background: #D2202E; color: #FFFFFF; }
 html.light .ipo-card { background: #FFFFFF; border-color: #D6C69C; }
 html.light .ipo-card.today { background: #FBF7EC; border-color: #B8933A; }
 html.light .ipo-card.today.today-list { border-color: #B8933A; background: #F4F8FF; }

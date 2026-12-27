@@ -59,7 +59,7 @@
       <div class="title-wrap">
         <div class="title-row">
           <h1 class="app-title">개미굴</h1>
-          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.2</span>
+          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.3</span>
           <!-- 🎶 v2.0.7: 상단 통합 알약 [ 🎶 1/6  ON ] — 왼쪽 #btnBgmPicker(6곡 선택 모달) · 오른쪽 #btnTopBgm(ON/OFF 토글)
                🎶 v2.0.8: 가운데 세로 구분선 제거 — gap 여백만으로 분리 -->
           <div id="bgmPillGroup" class="bgm-pill-group" role="group" aria-label="배경음악">
@@ -666,6 +666,15 @@
       <!-- 💸 v2.0.8: `💸 모의투자 수수료·세금 반영` 행·토글(#btnDrawerPaperFee) 제거 — 수수료·세금은 항상 ON 고정으로 항상 반영 -->
       <div class="drawer-sep"></div>
       <!-- 💬 v2.0.4 · v2.0.5: 자유게시판 (별도 그룹 · 위 구분선 뒤 · 다크모드 바로 위) -->
+      <!-- 📌 v2.1.3: 공지사항 (커뮤니티 영역 맨 위 · 자유게시판과 완전 분리 · 안 읽은 새 공지 개수 배지 #drawerNoticeBadge) → #noticeBoardModal -->
+      <button type="button" id="btnDrawerNotice" class="drawer-item drawer-item-notice">
+        <span class="drawer-item-ico">📌</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title-row"><span class="drawer-item-title">공지사항</span><span id="drawerNoticeBadge" class="drawer-notice-badge hidden" aria-label="안 읽은 새 공지 없음" hidden></span></span>
+          <span class="drawer-item-sub">개미굴 필독 공지 · 운영 안내</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
       <!-- 💬 v2.0.4: 자유게시판 (Supabase 커뮤니티 · 말머리 · 좋아요 · 댓글 · 삭제 비번 · 사칭/비속어 필터) → #boardModal -->
       <button type="button" id="btnDrawerBoard" class="drawer-item drawer-item-board">
         <span class="drawer-item-ico">💬</span>
@@ -775,7 +784,7 @@
         <span class="drawer-item-ico">🔄</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">앱 업데이트 확인</span>
-          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.2 · 최신 버전 확인</span>
+          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.3 · 최신 버전 확인</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>
@@ -784,7 +793,7 @@
         <span class="drawer-item-ico">📢</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">업데이트 공지</span>
-          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.2 주요 변경사항 보기</span>
+          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.3 주요 변경사항 보기</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>
@@ -1126,8 +1135,28 @@
   </div>
 </div>
 
+<!-- 📌 v2.1.3: 공지사항 전용 모달 (#noticeBoardModal) — 왼쪽 ☰ 메뉴 `📌 공지사항` 버튼으로 열림
+     category === '공지' 글만 표시 · 관리자(authIsAdminSession)만 + 공지 작성 / 상세 ✏️ 수정 · 🗑 삭제 · 일반 계정 읽기 전용 -->
+<div id="noticeBoardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+  <div class="board-box notice-board-box">
+    <div class="board-head">
+      <div class="board-head-t">
+        <span id="noticeTitle" class="board-title">📌 공지사항</span>
+        <span id="noticeSub" class="board-sub">개미굴 필독 공지 · 운영 안내</span>
+      </div>
+      <div class="board-head-actions">
+        <button type="button" id="btnNoticeWrite" class="board-write-btn" style="display:none" aria-hidden="true">+ 공지 작성</button>
+        <button type="button" id="btnNoticeClose" class="board-close" aria-label="공지사항 닫기">✕</button>
+      </div>
+    </div>
+    <div id="noticeTabs" class="board-tabs" role="tablist" aria-label="공지사항" style="display:none"></div>
+    <div id="noticeBody" class="board-body"></div>
+    <div id="noticeToast" class="board-toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
 <!-- 💬 v2.0.4: 자유게시판 모달 (#boardModal) — 왼쪽 ☰ 메뉴 `자유게시판` 버튼으로 열림
-     말머리 탭(전체·자유·국장·미장·수익인증) · 목록/상세/글쓰기 · 좋아요 · 댓글 · 삭제 비밀번호(4자리 SHA-256) -->
+     말머리 탭(전체·자유·국장·미장·수익인증 · 📌 공지 탭 제거) · 목록/상세/글쓰기 · 좋아요 · 댓글 · 삭제 비밀번호(4자리 SHA-256) -->
 <div id="boardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
   <div class="board-box">
     <div class="board-head">

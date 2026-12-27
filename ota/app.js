@@ -11,13 +11,13 @@
   /* ============================================================
    * 1. 기본 데이터 / 상수
    * ============================================================ */
-  var APP_VERSION = '2.1.2';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 50;     // v2.1.2: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.2: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.2 → 5000).
+  var APP_VERSION = '2.1.3';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
+  var APP_VERSION_CODE = 51;     // v2.1.3: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.3: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.3 → 5100).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 5000;
+  var APP_OTA_CODE = 5100;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
@@ -363,6 +363,16 @@
   /* 📢 v1.8.0: 업데이트 공지 모달 (#releaseNotesModal) */
   var releaseNotesOpen = false;
   var APP_RELEASE_NOTES = [
+    {
+      version: '2.1.3',
+      title: '📌 공지사항 메뉴 분리 · 🔔 새 공지 알림 배지',
+      items: [
+        '📌 왼쪽 ☰ 메뉴 맨 위에 `📌 공지사항` 전용 메뉴가 추가돼 필독 공지·운영 안내만 모아 볼 수 있어요',
+        '💬 자유게시판에서는 공지글을 빼고 일반 글만 보여요 (공지 탭·공지 말머리 없음)',
+        '🔔 새 공지가 올라오면 `📌 공지사항` 옆에 안 읽은 공지 개수 배지가 떠요 — 공지사항을 한 번 열어 보면 사라져요',
+        '👑 공지 작성·수정·삭제는 관리자 계정 전용, 일반 계정은 읽기만 할 수 있어요'
+      ]
+    },
     {
       version: '2.1.2',
       title: '⚡ OTA 버전 표시 수정 · 📌 공지글 관리자 \'✏️ 수정\' 반영',
@@ -8107,7 +8117,7 @@
 
   // v1.6.2: 개미굴 앱 전체 기능 매뉴얼 — systemInstruction 에 함께 넣어 AI 가 메뉴·화면·버튼 이름·동작을 정확히 알게 한다.
   var HELPER_APP_MANUAL = [
-    '[개미굴 (v2.1.2) 앱 기능 매뉴얼]',
+    '[개미굴 (v2.1.3) 앱 기능 매뉴얼]',
     '1) 상단바: 맨 왼쪽 ☰ 메뉴 버튼 · 제목 `개미굴` 옆 APK 버전 배지(v2.0.4) · 제목 아래 `By KSH` · 장 상태 배지(장중 · 장 시작 전 · 장 마감 · 장 마감 · 시간외 · 휴장 — 주말은 휴장, 평일 마감 후는 장 마감, 시간외 거래가 열려 있을 때만 장 마감 · 시간외) · 오른쪽 `[ 🎶 1/6 | ON ]` 통합 알약 — 왼쪽 `🎶 1/6`(현재 곡 번호)을 누르면 6곡 BGM 곡 선택 모달(`#bgmPickerModal`: 6곡 목록 · 🔁 6곡 자동 릴레이 · ⏭ 다음 곡) · 오른쪽 `🎵 ON/OFF` 배경음악(BGM) 토글(기본 ON, 앱 시작 시 자동재생, 6곡 자동 릴레이 기본 ON, 체결·충전·초기화 목소리 알림이 나올 때 자동으로 볼륨을 줄였다가 복원 — 덕킹) · `새로고침` 버튼. 자동 갱신: 시세·지수 3초, 보유 종목 손익 5초, 추천·급등/급락주 15초, 뉴스 30초, 상세 화면 현재가·호가·분봉 3초.',
     '2) 왼쪽 ☰ 메뉴 순서: ① 🇰🇷 국장(한국 주식/KRW) ② 🇺🇸 미장(미국 주식/USD) — 모의투자 시장 버튼 라벨은 한국 주식/KOR · 미국 주식/USA ③ 🐜 내 개미 정보(모의투자 기록으로 계산한 개미 등급 Lv.N 배지 · 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더(월별 일별 실현손익 달력 · 월간 손익·승률, 날짜를 누르면 그날 매매 내역) → 📊 매매 성과 리포트(모의투자 승률·실현손익·손익비·추이 그래프·종목별 성과를 보여 주는 전용 상세 화면) → 🗓️ 공모주 일정(공모주 청약·상장 일정 — 오늘 청약·상장 종목이 있으면 옆에 `오늘 N건` 배지) → 💧 물타기 계산기(보유·추가 수량으로 새 평단가 계산) → 💸 모의투자 수수료·세금 반영 → (구분선) → 💬 자유게시판(개미굴 유저 실시간 소통 공간 · 내 개미 닉네임으로 글·댓글 작성 · 관리자 📌 공지 상단 고정 · 수익인증 카드) → 🏆 수익률 랭킹(모의투자 수익률 명예의 전당 TOP 10 · 행을 누르면 다른 개미 프로필) → (구분선) → 🌙 다크모드 ④ 🌙 다크모드 ON/OFF(끄면 화이트(라이트) 테마) ⑤ 🔔 알림 설정(국장 평일 08:50 · 09:00 · 15:30 KST / 미장 미국 동부 평일 09:20 · 09:30 · 16:00, 알림 목소리 여자 핑크 / 남자 파랑 — 선택 시 "안녕하세요." 샘플 재생 · 알림 설정 행 오른쪽 🔔 버튼을 누르면 전체 음소거/알림 차단 — 상단바 🔇 표시, BGM·안내 음성·TTS·장 알림 차단, 앱 안 상단 알림 배너는 계속 표시) ⑥ 🔄 앱 업데이트 확인(새 버전이 나오면 앱을 켤 때 자동으로 확인 — 화면·기능만 바뀌는 업데이트는 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` 배너로 바로 적용되고, 앱을 새로 설치해야 하는 업데이트는 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]를 누르면 APK 를 내려받아 설치 화면을 열어요 · 수동으로도 확인 가능) ⑦ 맨 아래 왼쪽: 안경 쓴 개미 `?` 도우미 버튼(누르면 이 도우미 창)',
     '3) 시장 화면(한국/미국 분리): 실시간 지수(코스피·코스닥 / S&P 500·나스닥·다우존스) · 🔥 오늘의 추천종목 TOP 5(RSI 70 이상 `과열 주의`, 60 이상 `단기 과열`) · 📰 관심 종목 실시간 뉴스(국장/미장 분리, 더보기·30초 자동 갱신) · 탭 4개: 관심 종목(사용자 카테고리 생성 · 테마 일괄/개별 추가 · 한국 주식은 카테고리 아래 `주목받는 테마` 카드에서 상승·하락·거래량 TOP 5 테마를 누르면 관련주 현재가·등락률 표시) · 오늘 급등주 · 오늘 급락주(급등주와 같은 UI로 하락률 상위) · 종목 검색',
@@ -8139,6 +8149,7 @@
     '5-24) v2.0.9 주간 모의투자 리그: 왼쪽 ☰ 메뉴 `💬 자유게시판` 바로 밑 `⚔️ 주간 모의투자 리그` 버튼을 누르면 이번 주 월요일 00:00 KST 이후의 매도 거래만 모아 주간 실현손익 합계와 실현수익률 순위 TOP 10을 보여 줘요. 이번 주 실현손익 0원 이상인 개미만 표시되고, 기간 배지와 `※ 순위는 투자 금액이 아닌 이번 주 매도 실현수익률(%) 기준으로 매겨집니다. (동점 시 수익 금액 → 매도 횟수 순)` 안내, 행 탭 → 개미 프로필을 지원해요.',
     '5-25) v2.0.9 모의투자 초기화 실수 방지 입력 잠금: 모의투자 지갑 `초기화` 확인 창에 입력칸(`placeholder="초기화"`)과 `진행하려면 아래에 \'초기화\'를 입력해 주세요.` 안내가 나와요. 입력칸에 정확히 `초기화`(앞뒤 공백 제외)를 입력해야 빨간 `초기화` 버튼이 활성화되고, 빈칸이거나 다른 글자면 비활성/차단돼요.',
     '5-28) v2.1.1 OTA 첫 핫 업데이트 테스트: APK 재설치 없이 웹 번들만 v2.1.1(otaCode 4901)로 올린 첫 OTA 업데이트예요. 적용되면 상단 버전 배지가 `v2.1.1`로 바로 바뀌고, 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요. `📌 공지` 글 상세에서는 관리자 계정으로 로그인했을 때만 `🗑 삭제` 옆에 `✏️ 수정` 버튼이 보이고, 누르면 기존 제목·본문·사진이 채워진 수정 화면에서 `수정 완료`로 공지글을 고칠 수 있어요(일반 계정에서는 보이지 않아요).',
+    '5-29) v2.1.3 공지사항 메뉴 분리·새 공지 알림 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 맨 위에 `📌 공지사항`(`#btnDrawerNotice`, 부제 `개미굴 필독 공지 · 운영 안내`) 메뉴가 추가돼요. 누르면 전용 공지사항 화면(`#noticeBoardModal`)이 열려 `공지` 말머리 글만 보여요 — 좋아요·댓글은 없고 `📌 공지글에는 좋아요와 댓글을 작성할 수 없어요.` 안내만 표시돼요. 관리자 계정(admin3240)으로 로그인했을 때만 `+ 공지 작성` 버튼과 글 상세의 `✏️ 수정` · `🗑 삭제` 버튼이 보이고, 일반 계정에서는 어느 버튼도 보이지 않는 읽기 전용이에요. `💬 자유게시판`에서는 공지글이 빠지고 일반 글만 보이며(말머리 탭 `전체` · `자유` · `국장` · `미장` · `수익인증`, 글쓰기에도 `📌 공지` 말머리 없음) 공지 작성은 `📌 공지사항` 화면에서만 할 수 있어요. `📌 공지사항` 버튼 옆 숫자 배지(`#drawerNoticeBadge`)는 안 읽은 새 공지 개수를 보여 주고(없으면 숨김), 공지사항을 한 번 열면 최신 공지까지 읽음 처리돼 0으로 사라져요.',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
     '6) 🐜 개미굴 도우미: 헤더 `🔑 AI 설정`에서 Google AI Studio(aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 저장하면 `AI 연결됨`(Gemini AI 모드, 내 모의투자 현황을 알고 답변), 없으면 `내장 모드`(키워드 내장 답변). `AIza...` 키와 `AQ....` 키를 모두 지원하며, 기본 모델은 gemini-3.5-flash-lite 이고, 모델을 찾지 못하면(HTTP 404) AI Studio(generativelanguage)에서 사용 가능한 Gemini 모델(gemini-3.5-flash-lite · gemini-3.5-flash 등)을 목록 조회와 무관하게 차례로 직접 시도하고, 키가 차단(401/403)일 때만 Vertex AI Express 경로로 자동 폴백합니다. 키는 내 폰에만 저장됩니다.',
@@ -8147,7 +8158,7 @@
 
   // v1.6.2: 내장 도우미 — 기능·어플·개미굴·사용법·메뉴·테마·카테고리·뉴스·추천 등 질문에 답하는 전체 구조 안내
   var HELPER_GUIDE_TEXT = [
-    '🐜 개미굴(v2.1.2) 기능 안내',
+    '🐜 개미굴(v2.1.3) 기능 안내',
     '',
     '■ 상단바',
     '· 맨 왼쪽 `☰` 메뉴 버튼 · 제목 `개미굴` 옆 버전 배지(v2.0.4) · `By KSH`',
@@ -8156,7 +8167,7 @@
     '· `새로고침` 버튼',
     '',
     '■ 왼쪽 ☰ 메뉴 (순서대로)',
-    '① 🇰🇷 국장(한국 주식/KRW)  ② 🇺🇸 미장(미국 주식/USD) (모의투자 시장 버튼은 한국 주식/KOR · 미국 주식/USA)  ③ 🐜 내 개미 정보(Lv.N 배지 · 개미 등급 5단계 & 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더 → 📊 매매 성과 리포트 → 🗓️ 공모주 일정 → 💧 물타기 계산기 → 💸 모의투자 수수료·세금 반영 ON/OFF  → 💬 자유게시판 → 🏆 수익률 랭킹  ④ 🌙 다크모드 ⑤ 🔔 알림 설정',
+    '① 🇰🇷 국장(한국 주식/KRW)  ② 🇺🇸 미장(미국 주식/USD) (모의투자 시장 버튼은 한국 주식/KOR · 미국 주식/USA)  ③ 🐜 내 개미 정보(Lv.N 배지 · 개미 등급 5단계 & 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더 → 📊 매매 성과 리포트 → 🗓️ 공모주 일정 → 💧 물타기 계산기 → 💸 모의투자 수수료·세금 반영 ON/OFF  → 📌 공지사항(필독 공지 · 운영 안내 · 안 읽은 공지 배지) → 💬 자유게시판 → ⚔️ 주간 모의투자 리그 → 🏆 수익률 랭킹  ④ 🌙 다크모드 ⑤ 🔔 알림 설정',
     '· 📊 매매 성과 리포트 — 기간(전체/이번 달/최근 7일)·시장(전체/🇰🇷 국내/🇺🇸 미국) 필터, 누적 실현손익, 매도 기준 승률(익절/손절/본전 횟수), 평균 수익 vs 평균 손실, 손익비(Profit Factor), 실현손익 추이 그래프, 최고 수익·최대 손실 종목, 종목별 상세 성과, 최근 실현손익 체결 내역',
     '· 📅 수익률 캘린더 — ◀ YYYY년 M월 ▶ 이동, 월간 실현손익·월간 승률, 7열 달력(일요일 빨강·토요일 파랑, 매도 실현손익이 있는 날은 수익=연한 빨강 배경 +XX만 / 손실=연한 파랑 배경 -XX만), 날짜를 누르면 선택 강조 + 아래에 `M월 D일 (요일) 매매 내역` · 일별 합계 · 그날 거래 목록(종목명 · 매수/매도 · 수량 · 실현손익 · 수익률)',
     '· 🗓️ 공모주 일정 — 공모주 청약·상장 일정 모달. 상단에 `매일 오전 8:00 자동 업데이트 · 확정 정보 기준` + 마지막 업데이트 시각 + `↻ 새로고침`, 섹션 1 `오늘 청약 · 상장`(청약 중 빨강 / 오늘 상장 파랑 배지 · 종목명 · 확정 공모가 · 청약일 · 상장일 · 주관 증권사 · 기관 경쟁률·의무보유 확약, 없으면 `오늘 청약·상장 종목이 없어요`), 섹션 2 `예정 공모주`(종목명 · 확정/희망 공모가 · 청약일 · 주관 증권사 · 기관 경쟁률, 다음 청약일 순). 오늘 청약·상장 종목이 있으면 드로어 버튼 옆에 `오늘 N건` 배지 표시',
@@ -9223,6 +9234,7 @@
     renderDrawerReportSummary();
     renderAntProfileUI();
     renderDrawerIpoScheduleBadge();
+    renderNoticeUnreadBadge();   // 🔔 v2.1.3: 안 읽은 새 공지사항 개수 배지
     /* 📢 v2.0.10: 업데이트 공지 부제를 현재 앱 버전에 맞춰 자동 동기화 (버전이 올라가도 어긋나지 않게) */
     var relSub = document.getElementById('drawerReleaseNotesSub');
     if (relSub) relSub.textContent = 'v' + APP_VERSION + ' 주요 변경사항 보기';
@@ -9241,6 +9253,7 @@
     renderDrawerState();
     refreshHangangTemp(false);   // 🌊 v1.6.2: 드로어를 열 때 한강 수온 갱신 (5분 캐시)
     maybeRefreshIpoSchedule();   // 🗓️ v2.0.1: 드로어를 열 때 공모주 일정 갱신 (5분 캐시 · 오늘 N건 배지)
+    refreshNoticeUnreadCount(false);   // 🔔 v2.1.3: 드로어를 열 때 안 읽은 새 공지사항 개수 조회
   }
 
   function closeDrawer() {
@@ -14381,6 +14394,24 @@
     });
     var adminDashBodyEl = document.getElementById('adminDashboardBody');
     if (adminDashBodyEl) adminDashBodyEl.addEventListener('click', onAdminDashClick);
+    // 📌 v2.1.3: 📌 공지사항 — 드로어 버튼 → #noticeBoardModal · 닫기/배경 · 공지 작성(관리자) · 본문 위임
+    var btnDrawerNotice = document.getElementById('btnDrawerNotice');
+    if (btnDrawerNotice) btnDrawerNotice.addEventListener('click', openNoticeBoard);
+    var btnNoticeClose = document.getElementById('btnNoticeClose');
+    if (btnNoticeClose) btnNoticeClose.addEventListener('click', closeBoard);
+    var btnNoticeWrite = document.getElementById('btnNoticeWrite');
+    if (btnNoticeWrite) btnNoticeWrite.addEventListener('click', openBoardWrite);
+    var noticeModalEl = document.getElementById('noticeBoardModal');
+    if (noticeModalEl) noticeModalEl.addEventListener('click', function (e) {
+      if (e.target === noticeModalEl) closeBoard();
+    });
+    var noticeTabsEl = document.getElementById('noticeTabs');
+    if (noticeTabsEl) noticeTabsEl.addEventListener('click', onBoardTabsClick);
+    var noticeBodyEl = document.getElementById('noticeBody');
+    if (noticeBodyEl) {
+      noticeBodyEl.addEventListener('click', onBoardBodyClick);
+      noticeBodyEl.addEventListener('change', onBoardBodyChange);
+    }
     // 💬 v2.0.4: 자유게시판 — 드로어 버튼 → #boardModal · 닫기/배경 · 글쓰기 · 말머리 탭 · 목록/상세/글쓰기 위임
     var btnDrawerBoard = document.getElementById('btnDrawerBoard');
     if (btnDrawerBoard) btnDrawerBoard.addEventListener('click', openBoard);
@@ -15417,6 +15448,116 @@
   }
 
   /* ============================================================
+   * 🔔 v2.1.3: 안 읽은 새 공지사항 개수 배지 (#drawerNoticeBadge)
+   *  - 앱 시작 / 로그인 / 드로어 열기 때 board_posts 에서 category=eq.공지 (id 목록)만 가볍게 조회
+   *  - localStorage `stockchart.notice_last_seen_id.v1` (숫자 id) 보다 큰 공지 글 개수를 숫자 배지로 표시 (0개면 숨김)
+   *  - 📌 공지사항을 열면 최신 공지 id 를 lastSeenNoticeId 에 저장하고 배지를 즉시 숨김(0)
+   * ============================================================ */
+  function noticeLastSeenId() {
+    var v = 0;
+    try { v = Number(localStorage.getItem(NOTICE_LAST_SEEN_KEY)); } catch (e) { v = 0; }
+    if (!isFinite(v) || v < 0) v = 0;
+    return Math.floor(v);
+  }
+  function noticeSetLastSeenId(id) {
+    var n = Number(id);
+    if (!isFinite(n) || n <= 0) return noticeLastSeenId();
+    n = Math.floor(n);
+    var cur = noticeLastSeenId();
+    if (n < cur) return cur;
+    try { localStorage.setItem(NOTICE_LAST_SEEN_KEY, String(n)); } catch (e) {}
+    noticeUnreadState.lastSeenId = n;
+    return n;
+  }
+  function renderNoticeUnreadBadge(count) {
+    var badge = document.getElementById('drawerNoticeBadge');
+    var c = (typeof count === 'number' && isFinite(count)) ? Math.floor(count) : Math.floor(Number(noticeUnreadState.count) || 0);
+    if (c < 0) c = 0;
+    noticeUnreadState.count = c;
+    if (!badge) return c;
+    if (c > 0) {
+      badge.textContent = String(c);
+      if (badge.classList) badge.classList.remove('hidden');
+      badge.hidden = false;
+      if (badge.setAttribute) badge.setAttribute('aria-label', '안 읽은 새 공지 ' + c + '개');
+    } else {
+      badge.textContent = '';
+      if (badge.classList) badge.classList.add('hidden');
+      badge.hidden = true;
+      if (badge.setAttribute) badge.setAttribute('aria-label', '안 읽은 새 공지 없음');
+    }
+    return c;
+  }
+  /* 조회 결과(공지 행 목록: { id, category } 또는 id 목록)에서 안 읽은 공지 개수 계산 */
+  function noticeUnreadCountFromRows(rows) {
+    var lastSeen = noticeLastSeenId();
+    var n = 0, maxId = 0;
+    if (Array.isArray(rows)) {
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r == null) continue;
+        if (typeof r === 'object') {
+          if (r.category != null && String(r.category) !== BOARD_NOTICE_CAT) continue;   // 미리보기 프록시가 전체 글을 돌려줘도 공지만
+          var id = Number(r.id);
+          if (!isFinite(id) || id <= 0) continue;
+          if (id > maxId) maxId = id;
+          if (id > lastSeen) n += 1;
+        } else {
+          var nid = Number(r);
+          if (!isFinite(nid) || nid <= 0) continue;
+          if (nid > maxId) maxId = nid;
+          if (nid > lastSeen) n += 1;
+        }
+      }
+    }
+    return { count: n, maxId: maxId, lastSeen: lastSeen };
+  }
+  function refreshNoticeUnreadCount(force) {
+    /* 🔔 v2.1.3: 로그인한 계정이 있을 때만 조회 (로그인 화면에서는 배지를 숨김) */
+    if (!authState.username) { renderNoticeUnreadBadge(0); return Promise.resolve(0); }
+    if (noticeUnreadState.loading && !force && noticeUnreadState.promise) return noticeUnreadState.promise;
+    noticeUnreadState.loading = true;
+    var path = 'board_posts?select=id,category&category=eq.' + encodeURIComponent(BOARD_NOTICE_CAT) + '&order=id.asc&limit=200';
+    noticeUnreadState.promise = boardApi('GET', path, null).then(function (rows) {
+      noticeUnreadState.loading = false;
+      noticeUnreadState.promise = null;
+      var info = noticeUnreadCountFromRows(Array.isArray(rows) ? rows : []);
+      noticeUnreadState.maxId = Math.max(Number(noticeUnreadState.maxId) || 0, info.maxId);
+      noticeUnreadState.lastSeenId = noticeLastSeenId();
+      noticeUnreadState.loadedAt = Date.now();
+      if (boardState.open && boardIsNoticeMode()) {
+        noticeSetLastSeenId(info.maxId);
+        renderNoticeUnreadBadge(0);   // 공지사항을 보고 있는 동안에는 읽음 처리
+      } else {
+        renderNoticeUnreadBadge(info.count);
+      }
+      return info.count;
+    }, function () {
+      noticeUnreadState.loading = false;
+      noticeUnreadState.promise = null;
+      renderNoticeUnreadBadge(noticeUnreadState.count);   // 실패 시 기존 배지 유지
+      return noticeUnreadState.count;
+    });
+    return noticeUnreadState.promise;
+  }
+  function markNoticesSeen() {
+    /* 📌 v2.1.3: 📌 공지사항을 열면 최신 공지 id 를 lastSeenNoticeId 에 저장하고 배지를 즉시 숨김(0) */
+    var maxId = 0;
+    for (var i = 0; i < boardState.posts.length; i++) {
+      var p = boardState.posts[i];
+      if (p && boardIsNotice(p)) {
+        var id = Number(p.id);
+        if (isFinite(id) && id > maxId) maxId = id;
+      }
+    }
+    if ((Number(noticeUnreadState.maxId) || 0) > maxId) maxId = Number(noticeUnreadState.maxId) || 0;
+    if (maxId > 0) noticeSetLastSeenId(maxId);
+    noticeUnreadState.lastSeenId = noticeLastSeenId();
+    renderNoticeUnreadBadge(0);
+    return noticeUnreadState.lastSeenId;
+  }
+
+  /* ============================================================
    * 💬 v2.0.4: 자유게시판 (Supabase board_posts · board_comments) + 내 개미 닉네임
    *  - 왼쪽 ☰ 드로어 `자유게시판` → #boardModal
    *  - 말머리: 전체 · 자유 · 국장 · 미장 · 수익인증
@@ -15428,11 +15569,13 @@
   var BOARD_API_KEY = 'sb_publishable_MMRO4xqdhaxyui987Cq-cw_8Frm5x4O';
   var BOARD_ADMIN_HASH = '2df14b5dea8068afca014e500e854af7724ee9c271779b16b00eb262b3fb1743';
   var BOARD_CATS = ['자유', '국장', '미장', '수익인증'];
-  /* 📌 v2.0.6: 관리자(admin3240 로그인)만 글쓰기에서 `공지` 말머리를 고를 수 있다 */
-  var BOARD_ADMIN_CATS = ['공지', '자유', '국장', '미장', '수익인증'];
-  /* 📌 v2.0.6: 말머리 필터 탭 — 전체 · 공지 · 자유 · 국장 · 미장 · 수익인증 */
-  var BOARD_TABS = ['전체', '공지', '자유', '국장', '미장', '수익인증'];
+  /* 📌 v2.1.3: 공지사항은 `📌 공지사항` 전용 화면(#noticeBoardModal)에서만 — 자유게시판 글쓰기 말머리에는 공지 없음 */
+  var BOARD_NOTICE_CATS = ['공지'];
+  /* 📌 v2.1.3: 자유게시판 말머리 필터 탭 — 전체 · 자유 · 국장 · 미장 · 수익인증 (📌 공지 탭 제거) */
+  var BOARD_TABS = ['전체', '자유', '국장', '미장', '수익인증'];
   var BOARD_NOTICE_CAT = '공지';
+  /* 🔔 v2.1.3: 안 읽은 새 공지사항 개수 배지 — 마지막으로 열어 본 공지 id (localStorage) */
+  var NOTICE_LAST_SEEN_KEY = 'stockchart.notice_last_seen_id.v1';
   /* 📊 v2.0.6: 수익인증 글 첨부 카드 마커 (board_posts.content 맨 앞에 저장 · 추가 컬럼 없음) */
   var BOARD_PROFIT_PREFIX = '[[PROFIT_CARD:';
   var BOARD_PROFIT_MARKER_END = ']]';
@@ -15453,6 +15596,7 @@
   var BOARD_NOTICE_LOCK_MSG = '📌 공지글에는 좋아요와 댓글을 작성할 수 없어요.';
   var BOARD_NOTICE_DELETE_LOCK_MSG = '📌 공지글은 관리자만 삭제할 수 있어요.'; 
   var BOARD_NOTICE_EDIT_LOCK_MSG = '📌 공지글은 관리자만 수정할 수 있어요.';   // 📌 v2.1.1: 공지글 관리자 전용 수정
+  var BOARD_NOTICE_WRITE_LOCK_MSG = '📌 공지사항 작성은 관리자만 할 수 있어요.';   // 📌 v2.1.3: 공지사항 작성 관리자 전용 · 함수 레벨 차단
   var BOARD_NICK_KEY = 'stockchart.ant_nickname.v1';
   /* 🎖️ v2.0.9: 내 개미 대표 칭호 — 달성한 업적 배지 1개를 골라 장착 (app_data.antTitle) */
   var BOARD_TITLE_KEY = 'stockchart.ant_title.v1';
@@ -15477,7 +15621,7 @@
   var BOARD_PROFANITY_MSG = '부적절한 표현(비속어)이 포함되어 있어 등록할 수 없어요.';
 
   var boardState = {
-    open: false, view: 'list', cat: '전체', status: 'idle', error: '',
+    open: false, mode: 'board', view: 'list', cat: '전체', status: 'idle', error: '',
     posts: [], commentsByPost: {}, detailId: null,
     writeCat: '자유', writeError: '', writeBusy: false, commentBusy: false,
     pinPrompt: null, likeBusy: false, loadedAt: 0,
@@ -15486,6 +15630,8 @@
     editingPostId: null   // 📌 v2.1.1: 공지글 관리자 전용 수정 모드(수정 중인 글 id)
   };
   var boardLoadPromise = null;
+  /* 🔔 v2.1.3: 안 읽은 새 공지사항 개수 배지 상태 */
+  var noticeUnreadState = { count: 0, maxId: 0, lastSeenId: 0, loading: false, promise: null, loadedAt: 0 };
   var antNickname = '';
   var antTitle = '';   // 🎖️ v2.0.9: 장착 중인 대표 칭호 (예: '💎 다이아 손')
   /* 🏆 v2.0.6: 수익률 랭킹 모달 상태 · 🐜 v2.0.6: 다른 개미 프로필 모달 상태 */
@@ -15730,7 +15876,34 @@
   }
   function boardIsNotice(post) { return String((post && post.category) || '') === BOARD_NOTICE_CAT; }
   function boardCatLabel(cat) { return String(cat || '') === BOARD_NOTICE_CAT ? '📌 공지' : String(cat || ''); }
-  function boardWriteCats() { return authIsAdminSession() ? BOARD_ADMIN_CATS : BOARD_CATS; }
+  /* 📌 v2.1.3: 공지사항 전용 모드(#noticeBoardModal) · 자유게시판 모드(#boardModal) 구분 */
+  function boardIsNoticeMode() { return boardState.mode === 'notice'; }
+  function boardListName() { return boardIsNoticeMode() ? '공지사항' : '자유게시판'; }
+  /* 📌 v2.1.3: 현재 모드의 모달 안 요소를 찾는다 (공지사항 모드에서는 notice* 요소로 연결) */
+  function boardEl(id) {
+    if (boardIsNoticeMode()) {
+      if (id === 'boardModal') return document.getElementById('noticeBoardModal');
+      if (id === 'boardTabs') return document.getElementById('noticeTabs');
+      if (id === 'boardBody') return document.getElementById('noticeBody');
+      if (id === 'btnBoardWrite') return document.getElementById('btnNoticeWrite');
+      if (id === 'btnBoardClose') return document.getElementById('btnNoticeClose');
+    }
+    return document.getElementById(id);
+  }
+  function boardActiveModalEl() {
+    return document.getElementById(boardIsNoticeMode() ? 'noticeBoardModal' : 'boardModal');
+  }
+  /* 📌 v2.1.3: 자유게시판 글쓰기 말머리는 항상 자유·국장·미장·수익인증(공지 없음).
+   * 공지사항 화면 글쓰기는 관리자만 + `공지` 말머리 고정 */
+  function boardWriteCats() {
+    if (boardIsNoticeMode()) return BOARD_NOTICE_CATS.slice();
+    return BOARD_CATS.slice();
+  }
+  /* 📌 v2.1.3 (steering): noticeCat(공지) 글 작성은 관리자 계정(authIsAdminSession)만 허용 — 함수 레벨 방어 */
+  function boardCanWriteNoticeCategory(cat) {
+    if (String(cat || '') !== BOARD_NOTICE_CAT) return true;
+    return !!authIsAdminSession();
+  }
   /* 📌 v2.0.6: 공지 글은 항상 최상단 · 그 아래 일반 글은 최신순(같으면 id 큰 순) */
   function boardSortPosts(list) {
     return list.slice().sort(function (a, b) {
@@ -16139,10 +16312,15 @@
     return null;
   }
   function boardVisiblePosts() {
-    var list = (boardState.cat === '전체')
-      ? boardState.posts.slice()
-      : boardState.posts.filter(function (p) { return String(p.category || '') === boardState.cat; });
-    return boardSortPosts(list);   // 📌 v2.0.6: 공지 글은 항상 최상단 · 그 아래 최신순
+    /* 📌 v2.1.3: 공지사항 화면은 category === '공지' 글만, 자유게시판은 공지 글을 제외한 일반 글만 */
+    if (boardIsNoticeMode()) {
+      return boardSortPosts(boardState.posts.filter(boardIsNotice));
+    }
+    var base = boardState.posts.filter(function (p) { return !boardIsNotice(p); });
+    var list = (boardState.cat === '전체' || BOARD_TABS.indexOf(boardState.cat) < 0)
+      ? base
+      : base.filter(function (p) { return String(p.category || '') === boardState.cat; });
+    return boardSortPosts(list);   // 📌 v2.0.6: 최신순(같으면 id 큰 순)
   }
   /* 🐜 v2.0.6: 작성자 닉네임 링크 (탭 → 다른 개미 프로필 모달) */
   function boardAuthorLinkHtml(nick, level) {
@@ -16226,14 +16404,25 @@
   }
   function boardListViewHtml() {
     if (boardState.status === 'loading' || boardState.status === 'idle') {
-      return '<div class="board-state" id="boardStateLoading">자유게시판을 불러오는 중…</div>';
+      return '<div class="board-state" id="boardStateLoading">' + esc(boardListName()) + '을 불러오는 중…</div>';
     }
     if (boardState.status === 'error') {
       return '<div class="board-state board-state-error" id="boardStateError">' +
-        '<div class="board-state-title">자유게시판을 불러오지 못했어요</div>' +
+        '<div class="board-state-title">' + esc(boardListName()) + '을 불러오지 못했어요</div>' +
         '<div class="board-state-sub">' + esc(boardState.error || '네트워크 연결을 확인해 주세요.') + '</div>' +
         '<button type="button" class="board-retry-btn" id="btnBoardRetry">↻ 다시 시도</button>' +
       '</div>';
+    }
+    if (boardIsNoticeMode()) {
+      /* 📌 v2.1.3: 공지사항 전용 목록 — category === '공지' 글만 */
+      var nlist = boardVisiblePosts();
+      if (!nlist.length) {
+        return '<div class="board-state" id="boardStateEmpty">' +
+          '<div class="board-state-title">아직 올라온 공지가 없어요</div>' +
+          '<div class="board-state-sub">관리자가 공지를 올리면 여기에 보여요.</div>' +
+        '</div>';
+      }
+      return nlist.map(boardCardHtml).join('');
     }
     if (!boardState.posts.length) {
       return '<div class="board-state" id="boardStateEmpty">' +
@@ -16314,20 +16503,29 @@
     var editPost = editing ? findBoardPost(boardState.editingPostId) : null;
     if (editing && (!editPost || !boardIsNotice(editPost))) { editing = false; boardState.editingPostId = null; editPost = null; }
     var editParsed = editPost ? boardParseContent(editPost.content || '') : null;
+    var noticeMode = boardIsNoticeMode();
+    var headTitle = editing ? '✏️ 공지 수정' : (noticeMode ? '📌 공지 작성' : '✏️ 글쓰기');
     var head = '<button type="button" class="board-back" data-board-back="' + (editing ? 'detail' : 'list') + '">← ' + (editing ? '상세' : '목록') + '</button>' +
-      '<div class="board-write-head" id="boardWriteHead">' + (editing ? '✏️ 공지 수정' : '✏️ 글쓰기') + '</div>';
+      '<div class="board-write-head" id="boardWriteHead">' + headTitle + '</div>';
+    /* 📌 v2.1.3 (steering): 공지사항 작성은 관리자 계정만 — 화면에서도 폼 대신 차단 안내 */
+    if (!editing && noticeMode && !authIsAdminSession()) {
+      return head + '<div class="board-state" id="boardNoticeWriteLock">' +
+        '<div class="board-state-title">공지사항 작성은 관리자만 할 수 있어요</div>' +
+        '<div class="board-state-sub">' + esc(BOARD_NOTICE_WRITE_LOCK_MSG) + '</div>' +
+      '</div>';
+    }
     var nick = getAntNickname();
     if (!nick) return head + boardNickLockHtml();
     var p = computeAntProfile();
     var lv = (p && p.levelText) ? p.levelText : 'Lv.1';
     var allowed = boardWriteCats();
-    if (editing) {
-      /* 📌 v2.1.1: 공지글 수정 모드 — 말머리는 `📌 공지` 로 고정 */
+    if (editing || noticeMode) {
+      /* 📌 v2.1.3: 공지사항 화면·공지 수정 모드 — 말머리는 `📌 공지` 로 고정 */
       boardState.writeCat = BOARD_NOTICE_CAT;
     } else if (allowed.indexOf(boardState.writeCat) < 0) {
       boardState.writeCat = '자유';
     }
-    var cats = editing
+    var cats = (editing || noticeMode)
       ? '<button type="button" class="board-wcat wcat-notice active" disabled>' + esc(boardCatLabel(BOARD_NOTICE_CAT)) + '</button>'
       : allowed.map(function (c) {
           var extra = (c === BOARD_NOTICE_CAT) ? ' wcat-notice' : '';
@@ -16357,23 +16555,38 @@
       '</div>';
   }
   function renderBoardTabs() {
-    var tabsEl = document.getElementById('boardTabs');
+    var tabsEl = boardEl('boardTabs');
     if (!tabsEl) return;
+    if (boardIsNoticeMode()) {
+      /* 📌 v2.1.3: 공지사항 화면에는 말머리 탭이 없다 (공지 글만 모아 보여줌) */
+      tabsEl.innerHTML = '';
+      tabsEl.style.display = 'none';
+      return;
+    }
+    tabsEl.style.display = '';
     tabsEl.innerHTML = BOARD_TABS.map(function (c) {
       return '<button type="button" class="board-tab' + (boardState.cat === c ? ' active' : '') + '" data-board-cat="' + esc(c) + '" role="tab" aria-selected="' + (boardState.cat === c ? 'true' : 'false') + '">' + esc(boardCatLabel(c)) + '</button>';
     }).join('');
   }
   function renderBoard() {
     renderBoardTabs();
-    var body = document.getElementById('boardBody');
+    var body = boardEl('boardBody');
     if (!body) return;
     if (boardState.view === 'detail') body.innerHTML = boardDetailHtml();
     else if (boardState.view === 'write') body.innerHTML = boardWriteHtml();
     else body.innerHTML = boardListViewHtml();
-    var wb = document.getElementById('btnBoardWrite');
+    var wb = boardEl('btnBoardWrite');
     if (wb) {
-      var showWrite = boardState.view === 'list';
+      var noticeMode = boardIsNoticeMode();
+      var admin = !!authIsAdminSession();
+      var showWrite = boardState.view === 'list' && (!noticeMode || admin);
       wb.style.display = showWrite ? '' : 'none';
+      if (noticeMode) {
+        /* 📌 v2.1.3 (steering): 일반 회원은 공지사항 작성 버튼 자체가 보이지 않는다 */
+        wb.textContent = '+ 공지 작성';
+        wb.disabled = !showWrite;
+        if (wb.setAttribute) wb.setAttribute('aria-hidden', showWrite ? 'false' : 'true');
+      }
     }
   }
 
@@ -16407,11 +16620,12 @@
       boardState.commentsByPost = map;
       boardState.status = 'ready';
       boardState.loadedAt = Date.now();
+      if (boardState.open && boardIsNoticeMode()) markNoticesSeen();
       renderBoard();
       return posts;
     }, function () {
       boardState.status = 'error';
-      boardState.error = '자유게시판을 불러오지 못했어요. 네트워크 연결을 확인해 주세요.';
+      boardState.error = boardListName() + '을 불러오지 못했어요. 네트워크 연결을 확인해 주세요.';
       renderBoard();
       return null;
     });
@@ -16420,8 +16634,10 @@
 
   function openBoard() {
     boardCloseDrawerSafe();
+    boardState.mode = 'board';   // 📌 v2.1.3: 자유게시판 모드 (공지 글 제외)
     boardState.open = true;
     boardState.view = 'list';
+    if (BOARD_TABS.indexOf(boardState.cat) < 0) boardState.cat = '전체';
     boardState.pinPrompt = null;
     boardState.writeError = '';
     boardState.editingPostId = null;   // 📌 v2.1.1: 수정 모드 초기화
@@ -16429,11 +16645,42 @@
     boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';   // 📷 v2.0.9: 사진 첨부 초기화
     closeBoardPhotoViewer();
     boardResetBoardInputs();
+    var otherBody = document.getElementById('noticeBody');
+    if (otherBody) otherBody.innerHTML = '';   // 공지사항 모달 본문 비움 (동적 id 중복 방지)
+    var nmodal = document.getElementById('noticeBoardModal');
+    if (nmodal && boardModalShown(nmodal)) boardHideModal(nmodal);   // 📌 v2.1.3: 공지사항 모달이 열려 있으면 닫는다
     var modal = document.getElementById('boardModal');
     if (modal) boardShowModal(modal);
     renderBoard();
     return loadBoardPosts(true);
   }
+  /* 📌 v2.1.3: 📌 공지사항 전용 화면 (#noticeBoardModal) — category === '공지' 글만 표시 */
+  function openNoticeBoard() {
+    boardCloseDrawerSafe();
+    boardState.mode = 'notice';
+    boardState.open = true;
+    boardState.view = 'list';
+    boardState.cat = '전체';
+    boardState.pinPrompt = null;
+    boardState.writeError = '';
+    boardState.editingPostId = null;
+    boardState.profitAttach = null;
+    boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';
+    closeBoardPhotoViewer();
+    boardResetBoardInputs();
+    var otherBody = document.getElementById('boardBody');
+    if (otherBody) otherBody.innerHTML = '';   // 자유게시판 모달 본문 비움 (동적 id 중복 방지)
+    var bmodal = document.getElementById('boardModal');
+    if (bmodal && boardModalShown(bmodal)) boardHideModal(bmodal);   // 📌 v2.1.3: 자유게시판 모달이 열려 있으면 닫는다
+    var modal = document.getElementById('noticeBoardModal');
+    if (modal) boardShowModal(modal);
+    markNoticesSeen();   // 공지사항을 열면 안 읽은 배지 즉시 숨김(0)
+    renderBoard();
+    var p = loadBoardPosts(true);
+    refreshNoticeUnreadCount(true);
+    return p;
+  }
+  function closeNoticeBoard() { return closeBoard(); }
   function boardResetBoardInputs() {
     try {
       var t = document.getElementById('boardWriteTitle'); if (t) t.value = '';
@@ -16442,18 +16689,27 @@
     } catch (e) {}
   }
   function closeBoard() {
+    var wasNotice = boardIsNoticeMode();
     boardState.open = false;
     boardState.pinPrompt = null;
     closeBoardPhotoViewer();
-    var modal = document.getElementById('boardModal');
+    var modal = boardActiveModalEl();
     if (modal) boardHideModal(modal);
+    if (wasNotice) {
+      var nb = document.getElementById('noticeBody');
+      if (nb) nb.innerHTML = '';
+    }
+    boardState.mode = 'board';
     return true;
   }
   function isBoardOpen() {
     if (!boardState.open) return false;
-    var modal = document.getElementById('boardModal');
+    var modal = boardActiveModalEl();
     if (!modal) return boardState.open;
     return boardModalShown(modal);
+  }
+  function isNoticeBoardOpen() {
+    return !!(boardState.open && boardIsNoticeMode() && isBoardOpen());
   }
   function boardGoList() {
     boardState.view = 'list';
@@ -16466,6 +16722,8 @@
   function openBoardDetail(id) {
     var post = findBoardPost(id);
     if (!post) return false;
+    /* 📌 v2.1.3: 공지 글은 공지사항 화면에서만, 일반 글은 자유게시판에서만 연다 */
+    if (boardIsNotice(post) !== boardIsNoticeMode()) return false;
     boardState.detailId = Number(id);
     boardState.view = 'detail';
     boardState.pinPrompt = null;
@@ -16474,15 +16732,24 @@
     return true;
   }
   function openBoardWrite() {
+    /* 📌 v2.1.3 (steering): 공지사항 작성은 관리자 계정(authIsAdminSession)만 — 함수 레벨에서도 무조건 차단 */
+    if (boardIsNoticeMode() && !authIsAdminSession()) {
+      boardState.writeError = BOARD_NOTICE_WRITE_LOCK_MSG;
+      boardSetMsg('boardWriteMsg', boardState.writeError, true);
+      boardToast(BOARD_NOTICE_WRITE_LOCK_MSG);
+      return false;
+    }
     boardState.view = 'write';
     boardState.pinPrompt = null;
     boardState.writeError = '';
     boardState.editingPostId = null;   // 📌 v2.1.1: 새 글쓰기(수정 모드 아님)
     boardState.profitAttach = null;   // 📊 v2.0.6
     boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';   // 📷 v2.0.9
-    if (boardWriteCats().indexOf(boardState.writeCat) < 0) boardState.writeCat = '자유';
+    if (boardIsNoticeMode()) boardState.writeCat = BOARD_NOTICE_CAT;
+    else if (boardWriteCats().indexOf(boardState.writeCat) < 0) boardState.writeCat = '자유';
     boardResetBoardInputs();
     renderBoard();
+    return true;
   }
   /* 📌 v2.1.1: 공지글 관리자 전용 수정 — 상세 화면의 `✏️ 수정` → 글쓰기 화면을 수정 모드(editingPostId)로 열어
    * 기존 제목 · 본문 · 첨부 사진(미리보기 유지/교체/제거)을 채운다. 관리자 계정이 아니면 차단. */
@@ -16493,9 +16760,16 @@
       boardSetMsg('boardDetailMsg', '공지글만 수정할 수 있어요.', true);
       return false;
     }
+    /* 📌 v2.1.3 (steering): 공지사항 수정은 관리자 계정만 · 공지사항 화면에서만 */
     if (!authIsAdminSession()) {
       boardSetMsg('boardDetailMsg', BOARD_NOTICE_EDIT_LOCK_MSG, true);
       boardToast(BOARD_NOTICE_EDIT_LOCK_MSG);
+      return false;
+    }
+    if (!boardIsNoticeMode()) {
+      var editModeMsg = '공지사항은 📌 공지사항 메뉴에서만 수정할 수 있어요.';
+      boardSetMsg('boardDetailMsg', editModeMsg, true);
+      boardToast(editModeMsg);
       return false;
     }
     var parsed = boardParseContent(post.content || '');
@@ -16527,6 +16801,8 @@
     renderBoard();
   }
   function setBoardCat(cat) {
+    /* 📌 v2.1.3: 공지사항 화면에는 말머리 탭이 없고, 자유게시판 탭에도 `공지`가 없다 */
+    if (boardIsNoticeMode()) return;
     if (BOARD_TABS.indexOf(cat) < 0) return;
     boardState.cat = cat;
     if (boardState.view !== 'list') boardState.view = 'list';
@@ -16534,6 +16810,7 @@
   }
   function setBoardWriteCat(cat) {
     if (boardState.editingPostId != null) return;   // 📌 v2.1.1: 공지글 수정 중에는 말머리 변경 불가
+    if (boardIsNoticeMode()) return;   // 📌 v2.1.3: 공지사항 글쓰기는 `공지` 고정
     if (boardWriteCats().indexOf(cat) < 0) return;
     /* 📊 v2.0.6: 말머리에 따라 `📊 내 수익 종목 첨부` 영역을 켜고 끄므로 다시 그린다 — 입력 중인 값은 보존 */
     var tEl = document.getElementById('boardWriteTitle');
@@ -16568,6 +16845,15 @@
     if (boardState.writeBusy) return Promise.resolve(null);
     var editing = boardState.editingPostId != null;
     var editPost = editing ? findBoardPost(boardState.editingPostId) : null;
+    /* 📌 v2.1.3 (steering): category === '공지' 글은 관리자 계정(authIsAdminSession)이 아니면
+     * 작성·수정 모두 어떤 경로로 부르든 무조건 차단한다 (함수 레벨 방어). */
+    var postCategory = editing ? BOARD_NOTICE_CAT : (boardIsNoticeMode() ? BOARD_NOTICE_CAT : String(boardState.writeCat || '자유'));
+    if (postCategory === BOARD_NOTICE_CAT && !authIsAdminSession()) {
+      boardState.writeError = editing ? BOARD_NOTICE_EDIT_LOCK_MSG : BOARD_NOTICE_WRITE_LOCK_MSG;
+      boardSetMsg('boardWriteMsg', boardState.writeError, true);
+      boardToast(boardState.writeError);
+      return Promise.resolve(null);
+    }
     /* 📌 v2.1.1: 수정 모드 방어 — 관리자 계정 + 공지글만 수정 가능 */
     if (editing) {
       if (!authIsAdminSession()) {
@@ -16581,6 +16867,19 @@
         boardSetMsg('boardWriteMsg', boardState.writeError, true);
         return Promise.resolve(null);
       }
+      if (!boardIsNoticeMode()) {
+        boardState.writeError = '공지사항은 📌 공지사항 메뉴에서만 수정할 수 있어요.';
+        boardSetMsg('boardWriteMsg', boardState.writeError, true);
+        boardToast(boardState.writeError);
+        return Promise.resolve(null);
+      }
+    }
+    /* 📌 v2.1.3: 자유게시판에서는 `공지` 말머리로 글을 쓸 수 없다 (공지 작성은 📌 공지사항 화면에서만) */
+    if (!editing && !boardIsNoticeMode() && postCategory === BOARD_NOTICE_CAT) {
+      boardState.writeError = '공지사항은 📌 공지사항 메뉴에서만 작성할 수 있어요.';
+      boardSetMsg('boardWriteMsg', boardState.writeError, true);
+      boardToast(boardState.writeError);
+      return Promise.resolve(null);
     }
     var nick = getAntNickname();
     if (!nick) { boardState.writeError = '내 개미 정보에서 닉네임을 먼저 정해 주세요!'; boardSetMsg('boardWriteMsg', boardState.writeError, true); return Promise.resolve(null); }
@@ -16642,7 +16941,7 @@
         return null;
       });
     }
-    var payload = { nickname: boardAuthorValue(), category: boardState.writeCat || '자유', title: title, content: storedContent, likes: 0, pin_hash: sha256Hex(pin) };
+    var payload = { nickname: boardAuthorValue(), category: postCategory, title: title, content: storedContent, likes: 0, pin_hash: sha256Hex(pin) };
     boardState.writeBusy = true;
     boardState.writeError = '등록 중…';
     boardSetMsg('boardWriteMsg', '등록 중…', false);
@@ -16663,6 +16962,7 @@
       boardState.writeError = '';
       boardState.profitAttach = null;   // 📊 v2.0.6: 등록 후 첨부 초기화
       boardState.photoData = null; boardState.photoBusy = false; boardState.photoError = '';   // 📷 v2.0.9: 등록 후 사진 초기화
+      if (boardIsNotice(postCategory)) { markNoticesSeen(); noticeSetLastSeenId(row.id); renderNoticeUnreadBadge(0); }
       renderBoard();
       boardToast('글을 등록했어요.');
       return row;
@@ -16749,13 +17049,20 @@
   }
 
   function boardAskDelete(type, id) {
-    /* 📌 v2.0.9: 공지글 삭제는 관리자 계정(authIsAdminSession)으로 로그인했을 때만 가능 */
+    /* 📌 v2.0.9 · v2.1.3 (steering): 공지글 삭제는 관리자 계정(authIsAdminSession)만 · 공지사항 화면에서만 */
     if (type === 'post') {
       var delPost = findBoardPost(id);
-      if (delPost && boardIsNotice(delPost) && !authIsAdminSession()) {
-        boardSetMsg('boardDetailMsg', BOARD_NOTICE_DELETE_LOCK_MSG, true);
-        boardToast(BOARD_NOTICE_DELETE_LOCK_MSG);
-        return Promise.resolve(null);
+      if (delPost && boardIsNotice(delPost)) {
+        if (!authIsAdminSession()) {
+          boardSetMsg('boardDetailMsg', BOARD_NOTICE_DELETE_LOCK_MSG, true);
+          boardToast(BOARD_NOTICE_DELETE_LOCK_MSG);
+          return Promise.resolve(null);
+        }
+        if (!boardIsNoticeMode()) {
+          boardSetMsg('boardDetailMsg', '공지사항은 📌 공지사항 메뉴에서만 삭제할 수 있어요.', true);
+          boardToast('공지사항은 📌 공지사항 메뉴에서만 삭제할 수 있어요.');
+          return Promise.resolve(null);
+        }
       }
     }
     if (authIsAdminSession()) {
@@ -16795,11 +17102,18 @@
       if (pr) { pr.error = '대상을 찾을 수 없어요.'; boardUpdateDeleteMsg(); }
       return Promise.resolve(false);
     }
-    /* 📌 v2.0.9: 공지글은 관리자 계정이 아니면 삭제 차단 (직접 호출 방어) */
-    if (type === 'post' && boardIsNotice(target) && !authIsAdminSession()) {
-      if (pr) { pr.error = BOARD_NOTICE_DELETE_LOCK_MSG; boardUpdateDeleteMsg(); }
-      else boardToast(BOARD_NOTICE_DELETE_LOCK_MSG);
-      return Promise.resolve(false);
+    /* 📌 v2.0.9 · v2.1.3: 공지글은 관리자 계정이 아니거나 공지사항 화면이 아니면 삭제 차단 (직접 호출 방어) */
+    if (type === 'post' && boardIsNotice(target)) {
+      if (!authIsAdminSession()) {
+        if (pr) { pr.error = BOARD_NOTICE_DELETE_LOCK_MSG; boardUpdateDeleteMsg(); }
+        else boardToast(BOARD_NOTICE_DELETE_LOCK_MSG);
+        return Promise.resolve(false);
+      }
+      if (!boardIsNoticeMode()) {
+        if (pr) { pr.error = '공지사항은 📌 공지사항 메뉴에서만 삭제할 수 있어요.'; boardUpdateDeleteMsg(); }
+        else boardToast('공지사항은 📌 공지사항 메뉴에서만 삭제할 수 있어요.');
+        return Promise.resolve(false);
+      }
     }
     if (!asAdmin) {
       if (hash !== String(target.pin_hash || '').toLowerCase() && hash !== String(boardAdminHash()).toLowerCase()) {
@@ -18057,6 +18371,7 @@
     authHideScreen();
     startAuthHeartbeat();
     authTouchNow();
+    refreshNoticeUnreadCount(true);   // 🔔 v2.1.3: 로그인하면 안 읽은 새 공지사항 개수 조회
     return { ok: true, username: authState.username, isAdmin: authState.isAdmin };
   }
 
@@ -18164,6 +18479,7 @@
       authHideScreen();
       startAuthHeartbeat();
       authTouchNow();
+      refreshNoticeUnreadCount(true);   // 🔔 v2.1.3: 자동 로그인(앱 시작) → 안 읽은 새 공지사항 개수 조회
       return row;
     }, function () {
       authState.username = '';
@@ -18246,9 +18562,23 @@
     });
   }
 
+  /* 🐜 v2.1.3: 보호 계정 — 관리자 대시보드에서도 실수로 벤(차단)·비밀번호 초기화가 실행되지 않게 막는다.
+   * 일반 사용자 화면(랭킹·게시판·프로필 등)에는 아무 표시도 하지 않는 조용한 보호. */
+  var PROTECTED_ACCOUNT_USERNAMES = ['antbot_01'];
+  function isProtectedAccount(username) {
+    var u = String(username || '').trim().toLowerCase();
+    return PROTECTED_ACCOUNT_USERNAMES.indexOf(u) >= 0;
+  }
+  function protectedAccountBlockMsg(action) {
+    /* 🐜 v2.1.3 (steering): 어떤 단어로도 특정하지 않고 조용히 변경 불가 안내만 */
+    return '이 계정은 변경할 수 없습니다.';
+  }
+
   function authToggleBan(username) {
     var u = String(username || '');
     if (!u) return Promise.resolve(null);
+    /* 🐜 v2.1.3: 보호 계정(antbot_01)은 벤/해제 불가 */
+    if (isProtectedAccount(u)) { toast(protectedAccountBlockMsg('ban')); return Promise.resolve({ ok: false, blocked: true, protected: true, username: u }); }
     if (u === authState.username) { toast('본인 계정은 정지할 수 없어요.'); return Promise.resolve(null); }
     var target = authFindUser(u);
     var prev = (target && target.app_data && typeof target.app_data === 'object') ? target.app_data : {};
@@ -18276,6 +18606,8 @@
   function authResetUserPassword(username) {
     var u = String(username || '');
     if (!u) return Promise.resolve(null);
+    /* 🐜 v2.1.3: 보호 계정(antbot_01)은 비밀번호 초기화 불가 */
+    if (isProtectedAccount(u)) { toast(protectedAccountBlockMsg('reset')); return Promise.resolve({ ok: false, blocked: true, protected: true, username: u }); }
     var pw = authGenerateTempPassword();
     var hash = sha256Hex(pw);
     return authApi('PATCH', AUTH_USERS_TABLE + '?username=eq.' + encodeURIComponent(u), { password_hash: hash }, 'return=representation').then(function () {
@@ -18368,6 +18700,7 @@
     var banned = antAdminIsBanned(u);
     var grade = antAdminGradeText(u);
     var self = (un === authState.username);
+    var protectedAcct = isProtectedAccount(un);   // 🐜 v2.1.3: 보호 계정은 벤·비밀번호 초기화 버튼 비활성화
     return '<div class="ant-admin-user-row' + (banned ? ' banned' : '') + '" data-admin-user="' + esc(un) + '">' +
       '<div class="ant-admin-user-top">' +
         '<span class="ant-admin-user-id"><b>' + esc(un) + '</b> <span class="ant-admin-user-nick">' + esc(antAdminNickOf(u)) + '</span></span>' +
@@ -18376,8 +18709,10 @@
       '</div>' +
       '<div class="ant-admin-user-meta">마지막 접속: ' + esc(authFormatTime(Date.parse(String(u.updated_at || '')))) + ' (' + esc(authRelTime(u.updated_at)) + ')</div>' +
       '<div class="ant-admin-user-actions">' +
-        '<button type="button" class="ant-admin-act ' + (banned ? 'unban' : 'ban') + '" data-admin-ban="' + esc(un) + '"' + (self ? ' disabled' : '') + '>' + (banned ? '✅ 해제' : '🚫 벤') + '</button>' +
-        '<button type="button" class="ant-admin-act pw" data-admin-resetpw="' + esc(un) + '">🔑 임시 비번 초기화</button>' +
+        (protectedAcct
+          ? '<span class="ant-admin-user-lock">이 계정은 변경할 수 없습니다.</span>'
+          : '<button type="button" class="ant-admin-act ' + (banned ? 'unban' : 'ban') + '" data-admin-ban="' + esc(un) + '"' + (self ? ' disabled' : '') + '>' + (banned ? '✅ 해제' : '🚫 벤') + '</button>' +
+            '<button type="button" class="ant-admin-act pw" data-admin-resetpw="' + esc(un) + '">🔑 임시 비번 초기화</button>') +
       '</div>' +
     '</div>';
   }
@@ -18608,6 +18943,8 @@
     renderDrawerIpoScheduleBadge();  // 🗓️ v2.0.1: 드로어 공모주 일정 배지 · 요약
     refreshHangangTemp(false);   // 🌊 v1.6.2: 앱 시작 시 한강 수온 배지 갱신 (5분 캐시)
     authInit();                  // 🔐 v2.0.5: 로그인·회원가입 화면 이벤트 연결
+    renderNoticeUnreadBadge();   // 🔔 v2.1.3: 안 읽은 새 공지사항 개수 배지 초기 렌더
+    refreshNoticeUnreadCount(false);   // 🔔 v2.1.3: 앱 시작 시 새 공지사항 개수 조회
     startSplash();
   }
 
@@ -18723,7 +19060,8 @@
     BOARD_TITLE_KEY: BOARD_TITLE_KEY, antBadgeTitleText: antBadgeTitleText, antTitleIsValid: antTitleIsValid,
     loadAntTitle: loadAntTitle, getAntTitle: getAntTitle, setAntTitle: setAntTitle, toggleAntTitle: toggleAntTitle,
     boardTitleBadgeHtml: boardTitleBadgeHtml,
-    BOARD_CATS: BOARD_CATS, BOARD_TABS: BOARD_TABS,
+    BOARD_CATS: BOARD_CATS, BOARD_TABS: BOARD_TABS, BOARD_NOTICE_CATS: BOARD_NOTICE_CATS,
+    BOARD_NOTICE_WRITE_LOCK_MSG: BOARD_NOTICE_WRITE_LOCK_MSG, NOTICE_LAST_SEEN_KEY: NOTICE_LAST_SEEN_KEY,
     BOARD_IMPERSONATION_WORDS: BOARD_IMPERSONATION_WORDS, BOARD_PROFANITY_WORDS: BOARD_PROFANITY_WORDS,
     BOARD_IMPERSONATION_MSG: BOARD_IMPERSONATION_MSG, BOARD_PROFANITY_MSG: BOARD_PROFANITY_MSG,
     boardNormText: boardNormText, boardContainsImpersonation: boardContainsImpersonation, boardContainsProfanity: boardContainsProfanity,
@@ -18734,6 +19072,13 @@
     boardAuthorValue: boardAuthorValue, boardParseAuthor: boardParseAuthor, boardAuthorBadgeHtml: boardAuthorBadgeHtml,
     boardTimeText: boardTimeText, boardDateTimeText: boardDateTimeText, boardCatKey: boardCatKey,
     openBoard: openBoard, closeBoard: closeBoard, isBoardOpen: isBoardOpen, boardHandleBack: boardHandleBack,
+    openNoticeBoard: openNoticeBoard, closeNoticeBoard: closeNoticeBoard, isNoticeBoardOpen: isNoticeBoardOpen,
+    boardIsNoticeMode: boardIsNoticeMode, boardEl: boardEl, boardActiveModalEl: boardActiveModalEl,
+    boardCanWriteNoticeCategory: boardCanWriteNoticeCategory,
+    noticeLastSeenId: noticeLastSeenId, noticeSetLastSeenId: noticeSetLastSeenId,
+    renderNoticeUnreadBadge: renderNoticeUnreadBadge, refreshNoticeUnreadCount: refreshNoticeUnreadCount,
+    markNoticesSeen: markNoticesSeen, noticeUnreadCountFromRows: noticeUnreadCountFromRows,
+    getNoticeUnreadState: function () { return JSON.parse(JSON.stringify({ count: noticeUnreadState.count, maxId: noticeUnreadState.maxId, lastSeenId: noticeUnreadState.lastSeenId, loading: !!noticeUnreadState.loading, loadedAt: noticeUnreadState.loadedAt })); },
     loadBoardPosts: loadBoardPosts, openBoardDetail: openBoardDetail, openBoardWrite: openBoardWrite, boardGoList: boardGoList,
     openBoardEditPost: openBoardEditPost, boardCancelEdit: boardCancelEdit,
     setBoardCat: setBoardCat, setBoardWriteCat: setBoardWriteCat, submitBoardPost: submitBoardPost, submitBoardComment: submitBoardComment,
@@ -18771,7 +19116,7 @@
     getRankState: function () { return rankState; },
     boardCancelDelete: boardCancelDelete, boardGoNickname: boardGoNickname, onBoardBodyClick: onBoardBodyClick, onBoardTabsClick: onBoardTabsClick,
     SEED_MAX_CHARGE: SEED_MAX_CHARGE, SEED_MAX_MSG: SEED_MAX_MSG,   // 💰 v2.0.9: 시드머니 최대 충전 3천만 원
-    getBoardState: function () { return JSON.parse(JSON.stringify({ open: boardState.open, view: boardState.view, cat: boardState.cat, status: boardState.status, error: boardState.error, detailId: boardState.detailId, writeCat: boardState.writeCat, writeError: boardState.writeError, pinPrompt: boardState.pinPrompt, profitAttach: boardState.profitAttach, profitItems: boardState.profitItems, photoAttached: !!boardState.photoData, photoData: boardState.photoData, photoBusy: !!boardState.photoBusy, photoError: boardState.photoError, photoViewerOpen: !!boardState.photoViewerOpen, editingPostId: boardState.editingPostId })); },
+    getBoardState: function () { return JSON.parse(JSON.stringify({ open: boardState.open, mode: boardState.mode, view: boardState.view, cat: boardState.cat, status: boardState.status, error: boardState.error, detailId: boardState.detailId, writeCat: boardState.writeCat, writeError: boardState.writeError, pinPrompt: boardState.pinPrompt, profitAttach: boardState.profitAttach, profitItems: boardState.profitItems, photoAttached: !!boardState.photoData, photoData: boardState.photoData, photoBusy: !!boardState.photoBusy, photoError: boardState.photoError, photoViewerOpen: !!boardState.photoViewerOpen, editingPostId: boardState.editingPostId })); },
     getBoardPosts: function () { return JSON.parse(JSON.stringify(boardState.posts)); },
     getBoardComments: function (id) { return JSON.parse(JSON.stringify(boardCommentsFor(id))); },
     getBoardHtml: function (elId) { var el = document.getElementById(elId); return el ? el.innerHTML : ''; },
@@ -18792,8 +19137,9 @@
     authVerifySession: authVerifySession, authGateAfterSplash: authGateAfterSplash, authLogout: authLogout,
     authShowScreen: authShowScreen, authHideScreen: authHideScreen, authSetLoginMsg: authSetLoginMsg, authSetSignupMsg: authSetSignupMsg,
     authFetchUsers: authFetchUsers, authToggleBan: authToggleBan, authGenerateTempPassword: authGenerateTempPassword,
+    PROTECTED_ACCOUNT_USERNAMES: PROTECTED_ACCOUNT_USERNAMES, isProtectedAccount: isProtectedAccount, protectedAccountBlockMsg: protectedAccountBlockMsg,
     authResetUserPassword: authResetUserPassword, authFindUser: authFindUser,
-    antAdminHeaderHtml: antAdminHeaderHtml, antAccountCardHtml: antAccountCardHtml, antAdminDashboardHtml: antAdminDashboardHtml,
+    antAdminHeaderHtml: antAdminHeaderHtml, antAccountCardHtml: antAccountCardHtml, antAdminDashboardHtml: antAdminDashboardHtml, antAdminUserRowHtml: antAdminUserRowHtml,
     // 👑 v2.0.6: 관리자 대시보드 전용 모달
     openAdminDashboard: openAdminDashboard, closeAdminDashboard: closeAdminDashboard, isAdminDashboardOpen: isAdminDashboardOpen,
     renderAdminDashboardUI: renderAdminDashboardUI, onAdminDashClick: onAdminDashClick,
