@@ -18564,7 +18564,7 @@
 
   /* 🐜 v2.1.3: 보호 계정 — 관리자 대시보드에서도 실수로 벤(차단)·비밀번호 초기화가 실행되지 않게 막는다.
    * 일반 사용자 화면(랭킹·게시판·프로필 등)에는 아무 표시도 하지 않는 조용한 보호. */
-  var PROTECTED_ACCOUNT_USERNAMES = ['antbot_01'];
+  var PROTECTED_ACCOUNT_USERNAMES = ['bokkeumbap98'];
   function isProtectedAccount(username) {
     var u = String(username || '').trim().toLowerCase();
     return PROTECTED_ACCOUNT_USERNAMES.indexOf(u) >= 0;
@@ -18577,7 +18577,7 @@
   function authToggleBan(username) {
     var u = String(username || '');
     if (!u) return Promise.resolve(null);
-    /* 🐜 v2.1.3: 보호 계정(antbot_01)은 벤/해제 불가 */
+    /* 🐜 v2.1.3: 보호 계정은 벤/해제 불가 */
     if (isProtectedAccount(u)) { toast(protectedAccountBlockMsg('ban')); return Promise.resolve({ ok: false, blocked: true, protected: true, username: u }); }
     if (u === authState.username) { toast('본인 계정은 정지할 수 없어요.'); return Promise.resolve(null); }
     var target = authFindUser(u);
@@ -18606,7 +18606,7 @@
   function authResetUserPassword(username) {
     var u = String(username || '');
     if (!u) return Promise.resolve(null);
-    /* 🐜 v2.1.3: 보호 계정(antbot_01)은 비밀번호 초기화 불가 */
+    /* 🐜 v2.1.3: 보호 계정은 비밀번호 초기화 불가 */
     if (isProtectedAccount(u)) { toast(protectedAccountBlockMsg('reset')); return Promise.resolve({ ok: false, blocked: true, protected: true, username: u }); }
     var pw = authGenerateTempPassword();
     var hash = sha256Hex(pw);
