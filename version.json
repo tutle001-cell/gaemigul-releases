@@ -1,13 +1,11 @@
 {
-  "versionCode": 31,
-  "versionName": "1.7.3",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.7.3/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.7.3",
+  "versionCode": 32,
+  "versionName": "1.7.4",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.7.4/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.7.4",
   "notes": [
-    "🔄 GitHub 원터치 인앱 업데이트 지원",
-    "새 버전이 나오면 앱을 켤 때 자동으로 '새 버전이 나왔어요!' 창이 떠요",
-    "[지금 업데이트]를 누르면 APK 다운로드 → 진행률 → 설치 화면까지 자동으로 진행돼요",
-    "왼쪽 ☰ 메뉴 → 🔄 앱 업데이트 확인에서 언제든 수동으로 확인할 수 있어요"
+    "GitHub 원터치 인앱 업데이트 테스트 릴리즈",
+    "최신 버전 v1.7.4 적용 확인용"
   ],
-  "publishedAt": "2026-12-27T05:55:00Z"
+  "publishedAt": "2026-12-27T05:58:00Z"
 }
