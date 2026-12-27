@@ -1,19 +1,22 @@
 {
-  "versionCode": 51,
-  "versionName": "2.1.3",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.3/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.3",
+  "versionCode": 52,
+  "versionName": "2.1.4",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.4/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.4",
   "notes": [
-    "📌 공지사항 메뉴 완전 분리 · 🔔 새 공지 알림 배지 추가",
-    "🔄 정식 APK 업데이트(v2.1.3) 반영"
+    "🛡️ 운영 보호 계정 추가 (v2.1.4)"
   ],
-  "otaVersion": "2.1.3",
-  "otaCode": 5100,
-  "otaMinVersionCode": 51,
+  "protectedAccounts": [
+    "bokkeumbap98",
+    "burgerkim02"
+  ],
+  "otaVersion": "2.1.4",
+  "otaCode": 5200,
+  "otaMinVersionCode": 52,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "56eabdd70d4b2373835fece1cd4dc72f259c79e3b047ccfca2b5ecb3f0b087fa"
+      "sha256": "f8484207397216f0d11eddc623910a06ef28f297479d9bf5003f89163f4ce04e"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
@@ -21,8 +24,8 @@
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "6fb153cf9d312af1a12ab89ab8437c9e3bc99bdeb222d5c635ca8b7a094b16c8"
+      "sha256": "537c094d91fb1b1f671e886cd9ac7a6d34b9a833382c323c24682a1b20fbaddc"
     }
   },
-  "publishedAt": "2026-12-27T16:01:35Z"
+  "publishedAt": "2026-12-27T16:39:00Z"
 }

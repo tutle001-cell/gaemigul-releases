@@ -11,13 +11,13 @@
   /* ============================================================
    * 1. 기본 데이터 / 상수
    * ============================================================ */
-  var APP_VERSION = '2.1.3';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 51;     // v2.1.3: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.3: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.3 → 5100).
+  var APP_VERSION = '2.1.4';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
+  var APP_VERSION_CODE = 52;     // v2.1.4: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.4 → 5200).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 5100;
+  var APP_OTA_CODE = 5200;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
@@ -363,6 +363,14 @@
   /* 📢 v1.8.0: 업데이트 공지 모달 (#releaseNotesModal) */
   var releaseNotesOpen = false;
   var APP_RELEASE_NOTES = [
+    {
+      version: '2.1.4',
+      title: '🛡️ 운영 보호 계정 추가',
+      items: [
+        '🛡️ 운영 보호 계정 추가 (v2.1.4)',
+        '새로 추가된 보호 계정도 앱을 새로 설치하지 않고 자동으로 인식해요'
+      ]
+    },
     {
       version: '2.1.3',
       title: '📌 공지사항 메뉴 분리 · 🔔 새 공지 알림 배지',
@@ -8117,7 +8125,7 @@
 
   // v1.6.2: 개미굴 앱 전체 기능 매뉴얼 — systemInstruction 에 함께 넣어 AI 가 메뉴·화면·버튼 이름·동작을 정확히 알게 한다.
   var HELPER_APP_MANUAL = [
-    '[개미굴 (v2.1.3) 앱 기능 매뉴얼]',
+    '[개미굴 (v2.1.4) 앱 기능 매뉴얼]',
     '1) 상단바: 맨 왼쪽 ☰ 메뉴 버튼 · 제목 `개미굴` 옆 APK 버전 배지(v2.0.4) · 제목 아래 `By KSH` · 장 상태 배지(장중 · 장 시작 전 · 장 마감 · 장 마감 · 시간외 · 휴장 — 주말은 휴장, 평일 마감 후는 장 마감, 시간외 거래가 열려 있을 때만 장 마감 · 시간외) · 오른쪽 `[ 🎶 1/6 | ON ]` 통합 알약 — 왼쪽 `🎶 1/6`(현재 곡 번호)을 누르면 6곡 BGM 곡 선택 모달(`#bgmPickerModal`: 6곡 목록 · 🔁 6곡 자동 릴레이 · ⏭ 다음 곡) · 오른쪽 `🎵 ON/OFF` 배경음악(BGM) 토글(기본 ON, 앱 시작 시 자동재생, 6곡 자동 릴레이 기본 ON, 체결·충전·초기화 목소리 알림이 나올 때 자동으로 볼륨을 줄였다가 복원 — 덕킹) · `새로고침` 버튼. 자동 갱신: 시세·지수 3초, 보유 종목 손익 5초, 추천·급등/급락주 15초, 뉴스 30초, 상세 화면 현재가·호가·분봉 3초.',
     '2) 왼쪽 ☰ 메뉴 순서: ① 🇰🇷 국장(한국 주식/KRW) ② 🇺🇸 미장(미국 주식/USD) — 모의투자 시장 버튼 라벨은 한국 주식/KOR · 미국 주식/USA ③ 🐜 내 개미 정보(모의투자 기록으로 계산한 개미 등급 Lv.N 배지 · 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더(월별 일별 실현손익 달력 · 월간 손익·승률, 날짜를 누르면 그날 매매 내역) → 📊 매매 성과 리포트(모의투자 승률·실현손익·손익비·추이 그래프·종목별 성과를 보여 주는 전용 상세 화면) → 🗓️ 공모주 일정(공모주 청약·상장 일정 — 오늘 청약·상장 종목이 있으면 옆에 `오늘 N건` 배지) → 💧 물타기 계산기(보유·추가 수량으로 새 평단가 계산) → 💸 모의투자 수수료·세금 반영 → (구분선) → 💬 자유게시판(개미굴 유저 실시간 소통 공간 · 내 개미 닉네임으로 글·댓글 작성 · 관리자 📌 공지 상단 고정 · 수익인증 카드) → 🏆 수익률 랭킹(모의투자 수익률 명예의 전당 TOP 10 · 행을 누르면 다른 개미 프로필) → (구분선) → 🌙 다크모드 ④ 🌙 다크모드 ON/OFF(끄면 화이트(라이트) 테마) ⑤ 🔔 알림 설정(국장 평일 08:50 · 09:00 · 15:30 KST / 미장 미국 동부 평일 09:20 · 09:30 · 16:00, 알림 목소리 여자 핑크 / 남자 파랑 — 선택 시 "안녕하세요." 샘플 재생 · 알림 설정 행 오른쪽 🔔 버튼을 누르면 전체 음소거/알림 차단 — 상단바 🔇 표시, BGM·안내 음성·TTS·장 알림 차단, 앱 안 상단 알림 배너는 계속 표시) ⑥ 🔄 앱 업데이트 확인(새 버전이 나오면 앱을 켤 때 자동으로 확인 — 화면·기능만 바뀌는 업데이트는 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` 배너로 바로 적용되고, 앱을 새로 설치해야 하는 업데이트는 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]를 누르면 APK 를 내려받아 설치 화면을 열어요 · 수동으로도 확인 가능) ⑦ 맨 아래 왼쪽: 안경 쓴 개미 `?` 도우미 버튼(누르면 이 도우미 창)',
     '3) 시장 화면(한국/미국 분리): 실시간 지수(코스피·코스닥 / S&P 500·나스닥·다우존스) · 🔥 오늘의 추천종목 TOP 5(RSI 70 이상 `과열 주의`, 60 이상 `단기 과열`) · 📰 관심 종목 실시간 뉴스(국장/미장 분리, 더보기·30초 자동 갱신) · 탭 4개: 관심 종목(사용자 카테고리 생성 · 테마 일괄/개별 추가 · 한국 주식은 카테고리 아래 `주목받는 테마` 카드에서 상승·하락·거래량 TOP 5 테마를 누르면 관련주 현재가·등락률 표시) · 오늘 급등주 · 오늘 급락주(급등주와 같은 UI로 하락률 상위) · 종목 검색',
@@ -8150,6 +8158,7 @@
     '5-25) v2.0.9 모의투자 초기화 실수 방지 입력 잠금: 모의투자 지갑 `초기화` 확인 창에 입력칸(`placeholder="초기화"`)과 `진행하려면 아래에 \'초기화\'를 입력해 주세요.` 안내가 나와요. 입력칸에 정확히 `초기화`(앞뒤 공백 제외)를 입력해야 빨간 `초기화` 버튼이 활성화되고, 빈칸이거나 다른 글자면 비활성/차단돼요.',
     '5-28) v2.1.1 OTA 첫 핫 업데이트 테스트: APK 재설치 없이 웹 번들만 v2.1.1(otaCode 4901)로 올린 첫 OTA 업데이트예요. 적용되면 상단 버전 배지가 `v2.1.1`로 바로 바뀌고, 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요. `📌 공지` 글 상세에서는 관리자 계정으로 로그인했을 때만 `🗑 삭제` 옆에 `✏️ 수정` 버튼이 보이고, 누르면 기존 제목·본문·사진이 채워진 수정 화면에서 `수정 완료`로 공지글을 고칠 수 있어요(일반 계정에서는 보이지 않아요).',
     '5-29) v2.1.3 공지사항 메뉴 분리·새 공지 알림 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 맨 위에 `📌 공지사항`(`#btnDrawerNotice`, 부제 `개미굴 필독 공지 · 운영 안내`) 메뉴가 추가돼요. 누르면 전용 공지사항 화면(`#noticeBoardModal`)이 열려 `공지` 말머리 글만 보여요 — 좋아요·댓글은 없고 `📌 공지글에는 좋아요와 댓글을 작성할 수 없어요.` 안내만 표시돼요. 관리자 계정(admin3240)으로 로그인했을 때만 `+ 공지 작성` 버튼과 글 상세의 `✏️ 수정` · `🗑 삭제` 버튼이 보이고, 일반 계정에서는 어느 버튼도 보이지 않는 읽기 전용이에요. `💬 자유게시판`에서는 공지글이 빠지고 일반 글만 보이며(말머리 탭 `전체` · `자유` · `국장` · `미장` · `수익인증`, 글쓰기에도 `📌 공지` 말머리 없음) 공지 작성은 `📌 공지사항` 화면에서만 할 수 있어요. `📌 공지사항` 버튼 옆 숫자 배지(`#drawerNoticeBadge`)는 안 읽은 새 공지 개수를 보여 주고(없으면 숨김), 공지사항을 한 번 열면 최신 공지까지 읽음 처리돼 0으로 사라져요.',
+    '5-30) v2.1.4 운영 보호 계정 추가: 관리자 대시보드에서 `개미볶음밥`·`개미버거` 계정은 벤(차단)·임시 비번 초기화 버튼이 보이지 않고 `이 계정은 변경할 수 없습니다.` 안내만 표시돼요. 보호 계정 목록은 앱 업데이트 확인 때 최신 목록을 자동으로 받아와 반영하므로, 새 보호 계정이 추가돼도 앱을 새로 설치하지 않아도 바로 보호돼요.',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
     '6) 🐜 개미굴 도우미: 헤더 `🔑 AI 설정`에서 Google AI Studio(aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 저장하면 `AI 연결됨`(Gemini AI 모드, 내 모의투자 현황을 알고 답변), 없으면 `내장 모드`(키워드 내장 답변). `AIza...` 키와 `AQ....` 키를 모두 지원하며, 기본 모델은 gemini-3.5-flash-lite 이고, 모델을 찾지 못하면(HTTP 404) AI Studio(generativelanguage)에서 사용 가능한 Gemini 모델(gemini-3.5-flash-lite · gemini-3.5-flash 등)을 목록 조회와 무관하게 차례로 직접 시도하고, 키가 차단(401/403)일 때만 Vertex AI Express 경로로 자동 폴백합니다. 키는 내 폰에만 저장됩니다.',
@@ -8158,7 +8167,7 @@
 
   // v1.6.2: 내장 도우미 — 기능·어플·개미굴·사용법·메뉴·테마·카테고리·뉴스·추천 등 질문에 답하는 전체 구조 안내
   var HELPER_GUIDE_TEXT = [
-    '🐜 개미굴(v2.1.3) 기능 안내',
+    '🐜 개미굴(v2.1.4) 기능 안내',
     '',
     '■ 상단바',
     '· 맨 왼쪽 `☰` 메뉴 버튼 · 제목 `개미굴` 옆 버전 배지(v2.0.4) · `By KSH`',
@@ -13722,6 +13731,14 @@
     var otaCode = (o.otaCode != null && o.otaCode !== '' && isFinite(Number(o.otaCode)) && Number(o.otaCode) > 0) ? Number(o.otaCode) : null;
     var otaMin = (o.otaMinVersionCode != null && o.otaMinVersionCode !== '' && isFinite(Number(o.otaMinVersionCode))) ? Number(o.otaMinVersionCode) : null;
     var otaVersion = String(o.otaVersion || '').replace(/^v/i, '').trim() || name;
+    /* 🐜 v2.1.4: protectedAccounts — 관리자 대시보드에서 벤·비밀번호 초기화를 막을 계정 목록 */
+    var protectedAccounts = [];
+    if (Array.isArray(o.protectedAccounts)) {
+      for (var pidx = 0; pidx < o.protectedAccounts.length; pidx++) {
+        var pname = normalizeProtectedUsername(o.protectedAccounts[pidx]);
+        if (pname && protectedAccounts.indexOf(pname) < 0) protectedAccounts.push(pname);
+      }
+    }
     return {
       versionCode: code,
       versionName: name,
@@ -13731,7 +13748,8 @@
       otaCode: otaCode,
       otaVersion: otaVersion,
       otaMinVersionCode: otaMin,
-      otaFiles: (o.otaFiles && typeof o.otaFiles === 'object') ? o.otaFiles : null
+      otaFiles: (o.otaFiles && typeof o.otaFiles === 'object') ? o.otaFiles : null,
+      protectedAccounts: protectedAccounts
     };
   }
 
@@ -13780,6 +13798,10 @@
     var versionP = nativeFetch(UPDATE_CHECK_URL + '?t=' + ts).then(function (text) {
       var parsed = parseUpdateVersionJson(text);
       lastVersionJsonCandidate = parsed;   // ⚡ v2.1.0: OTA 필드(otaCode · otaMinVersionCode · otaFiles) 포함 후보 보관
+      /* 🐜 v2.1.4: version.json protectedAccounts 를 보호 계정 목록에 합치고 localStorage 에 캐시 */
+      if (parsed && Array.isArray(parsed.protectedAccounts) && parsed.protectedAccounts.length) {
+        applyRemoteProtectedAccounts(parsed.protectedAccounts);
+      }
       return parsed;
     }).then(null, function () { lastVersionJsonCandidate = null; return null; });
     return Promise.all([latestP, versionP]).then(function (res) {
@@ -18563,16 +18585,56 @@
   }
 
   /* 🐜 v2.1.3: 보호 계정 — 관리자 대시보드에서도 실수로 벤(차단)·비밀번호 초기화가 실행되지 않게 막는다.
-   * 일반 사용자 화면(랭킹·게시판·프로필 등)에는 아무 표시도 하지 않는 조용한 보호. */
-  var PROTECTED_ACCOUNT_USERNAMES = ['bokkeumbap98'];
+   * 일반 사용자 화면(랭킹·게시판·프로필 등)에는 아무 표시도 하지 않는 조용한 보호.
+   * 🐜 v2.1.4: version.json 의 protectedAccounts 목록을 앱 시작·업데이트 확인 때 읽어와 합친다.
+   *  - 새로 추가된 계정도 APK 재설치 없이 자동으로 보호 대상이 된다.
+   *  - 마지막으로 받은 목록은 localStorage 에 캐시해 두었다가 다음 실행 때 바로 적용한다. */
+  var PROTECTED_ACCOUNT_USERNAMES = ['bokkeumbap98', 'burgerkim02'];
+  var PROTECTED_ACCOUNTS_CACHE_KEY = 'stockchart.protected_accounts.v1';
+  var remoteProtectedAccounts = [];
+  function normalizeProtectedUsername(username) {
+    return String(username || '').trim().toLowerCase();
+  }
+  function addRemoteProtectedAccount(username) {
+    var u = normalizeProtectedUsername(username);
+    if (!u) return false;
+    if (remoteProtectedAccounts.indexOf(u) < 0) remoteProtectedAccounts.push(u);
+    return true;
+  }
+  function loadCachedProtectedAccounts() {
+    var list = null;
+    try { list = JSON.parse(localStorage.getItem(PROTECTED_ACCOUNTS_CACHE_KEY) || '[]'); } catch (e) { list = null; }
+    if (Array.isArray(list)) {
+      for (var i = 0; i < list.length; i++) addRemoteProtectedAccount(list[i]);
+    }
+    return remoteProtectedAccounts.slice();
+  }
+  function applyRemoteProtectedAccounts(list) {
+    if (!Array.isArray(list)) return remoteProtectedAccounts.slice();
+    for (var i = 0; i < list.length; i++) addRemoteProtectedAccount(list[i]);
+    try { localStorage.setItem(PROTECTED_ACCOUNTS_CACHE_KEY, JSON.stringify(remoteProtectedAccounts)); } catch (e) {}
+    return remoteProtectedAccounts.slice();
+  }
+  function getRemoteProtectedAccounts() {
+    return remoteProtectedAccounts.slice();
+  }
+  function getProtectedAccountUsernames() {
+    var out = PROTECTED_ACCOUNT_USERNAMES.slice();
+    for (var i = 0; i < remoteProtectedAccounts.length; i++) {
+      if (out.indexOf(remoteProtectedAccounts[i]) < 0) out.push(remoteProtectedAccounts[i]);
+    }
+    return out;
+  }
   function isProtectedAccount(username) {
-    var u = String(username || '').trim().toLowerCase();
-    return PROTECTED_ACCOUNT_USERNAMES.indexOf(u) >= 0;
+    var u = normalizeProtectedUsername(username);
+    if (!u) return false;
+    return getProtectedAccountUsernames().indexOf(u) >= 0;
   }
   function protectedAccountBlockMsg(action) {
     /* 🐜 v2.1.3 (steering): 어떤 단어로도 특정하지 않고 조용히 변경 불가 안내만 */
     return '이 계정은 변경할 수 없습니다.';
   }
+  loadCachedProtectedAccounts();   // 🐜 v2.1.4: localStorage 캐시된 보호 계정 목록을 앱 시작 시 바로 적용
 
   function authToggleBan(username) {
     var u = String(username || '');
@@ -19137,7 +19199,10 @@
     authVerifySession: authVerifySession, authGateAfterSplash: authGateAfterSplash, authLogout: authLogout,
     authShowScreen: authShowScreen, authHideScreen: authHideScreen, authSetLoginMsg: authSetLoginMsg, authSetSignupMsg: authSetSignupMsg,
     authFetchUsers: authFetchUsers, authToggleBan: authToggleBan, authGenerateTempPassword: authGenerateTempPassword,
-    PROTECTED_ACCOUNT_USERNAMES: PROTECTED_ACCOUNT_USERNAMES, isProtectedAccount: isProtectedAccount, protectedAccountBlockMsg: protectedAccountBlockMsg,
+    PROTECTED_ACCOUNT_USERNAMES: PROTECTED_ACCOUNT_USERNAMES, PROTECTED_ACCOUNTS_CACHE_KEY: PROTECTED_ACCOUNTS_CACHE_KEY,
+    isProtectedAccount: isProtectedAccount, protectedAccountBlockMsg: protectedAccountBlockMsg,
+    applyRemoteProtectedAccounts: applyRemoteProtectedAccounts, loadCachedProtectedAccounts: loadCachedProtectedAccounts,
+    getRemoteProtectedAccounts: getRemoteProtectedAccounts, getProtectedAccountUsernames: getProtectedAccountUsernames,
     authResetUserPassword: authResetUserPassword, authFindUser: authFindUser,
     antAdminHeaderHtml: antAdminHeaderHtml, antAccountCardHtml: antAccountCardHtml, antAdminDashboardHtml: antAdminDashboardHtml, antAdminUserRowHtml: antAdminUserRowHtml,
     // 👑 v2.0.6: 관리자 대시보드 전용 모달
