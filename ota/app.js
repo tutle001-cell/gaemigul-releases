@@ -13635,6 +13635,10 @@
         }
       }
     } catch (e) {}
+    /* ⚡ v2.1.1: OTA 웹 번들 버전이 APK 매니페스트 버전보다 높으면 번들 버전을 표시·비교에 쓴다 */
+    try {
+      if (compareVersionNames(APP_VERSION, info.versionName) > 0) info.versionName = APP_VERSION;
+    } catch (e) {}
     return info;
   }
 
