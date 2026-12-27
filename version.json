@@ -1,12 +1,12 @@
 {
-  "versionCode": 36,
-  "versionName": "1.10.1",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.10.1/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.10.1",
+  "versionCode": 37,
+  "versionName": "1.10.2",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v1.10.2/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v1.10.2",
   "notes": [
-    "📱 홈 화면 위젯이 4×2 칸 전체를 꽉 채워요 — 아래쪽 절반이 비어 있던 빈 공간을 없애고 지수 3칸·내 모의투자·관심종목 줄이 위젯 높이에 맞춰 늘어나요",
-    "🔎 위젯 글씨 확대 — 헤더 개미굴 15sp 굵게 · 지수 수치 14sp 굵게 · 내 모의투자 손익 18sp 굵게(수익률 배지는 금액 바로 아래 줄 11.5sp) · 관심종목 종목명·현재가 12.5sp",
-    "📈 나스닥 지수가 —로 보이던 문제 수정 — 국내 주식 화면을 보고 있어도 나스닥 지수를 함께 받아 위젯에 표시하고, 잠시 비어 있으면 저장된 값을 유지해요"
+    "📊 포트폴리오 비중 도넛 차트 — 모의투자 화면의 보유 종목 카드가 도넛 차트 통합 카드로 바뀌었어요. 총 평가자산 · 국내/미국/현금 비중 · SVG 도넛(가운데 최대 비중 종목명·%) · 통합 리스트(색상 점 · 종목명 · 비중 % · N주 · 평단 · 평가액 · 수익률 · ›, 종목 줄을 누르면 해당 종목 상세로 이동, 맨 아래 현금 (예수금) 행)",
+    "📅 수익률 캘린더 — 왼쪽 ☰ 메뉴의 📅 수익률 캘린더에서 ◀ YYYY년 M월 ▶ 이동, 월간 실현손익·월간 승률, 7열 달력(수익은 연한 빨강 +XX만 / 손실은 연한 파랑 -XX만), 날짜를 누르면 아래에 그날 매매 내역(종목명 · 매수/매도 · 수량 · 실현손익 · 수익률 · 일별 합계) 표시",
+    "💧 물타기 · 평단가 계산기 — 종목 상세 모의투자 주문 카드의 💧 물타기 계산(또는 왼쪽 ☰ 💧 물타기 계산기) — 보유 수량·내 평단가·추가 매수 단가·수량(또는 금액)으로 예상 새 평단가, 본전까지 필요 상승률, 합산 보유 수량 / 총 투자금을 실시간 계산하고 이 수량(N주)으로 바로 매수 주문하기로 주문 수량 칸에 자동 입력"
   ],
-  "publishedAt": "2026-12-27T09:28:00Z"
+  "publishedAt": "2026-12-27T10:05:00Z"
 }
