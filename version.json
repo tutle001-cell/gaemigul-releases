@@ -1,31 +1,37 @@
 {
-  "versionCode": 52,
-  "versionName": "2.1.4",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.4/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.4",
+  "versionCode": 53,
+  "versionName": "2.1.5",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.5/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.5",
   "notes": [
-    "🛡️ 운영 보호 계정 추가 (v2.1.4)"
+    "💬 실시간 채팅 · 📷 사진 전송 · 🔔 안 읽은 채팅 배지 (v2.1.5)",
+    "📜 주식 거래내역에서 종목을 누르면 바로 차트·주문 상세로 이동",
+    "✏️ 예약 주문 수량·주문금액 수정 기능 추가",
+    "⚡ 추천종목 TOP 5 거래대금·변동폭 주도주 표시 추가",
+    "📌 실시간 채팅은 자유게시판·공지사항과 완전히 분리",
+    "⏱ 채팅방 2초 자동 갱신 · 안 읽은 채팅 99+ 배지",
+    "🗑 내 메시지는 내가, 관리자 계정은 모든 메시지 삭제"
   ],
   "protectedAccounts": [
     "bokkeumbap98",
     "burgerkim02"
   ],
-  "otaVersion": "2.1.4",
-  "otaCode": 5200,
-  "otaMinVersionCode": 52,
+  "otaVersion": "2.1.5",
+  "otaCode": 5300,
+  "otaMinVersionCode": 53,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "f8484207397216f0d11eddc623910a06ef28f297479d9bf5003f89163f4ce04e"
+      "sha256": "998a08d6fba4e39aaa6e7119f7643f78c15e5193615a94db41a64fc2c18b2cc9"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
-      "sha256": "7d1a85411167f808ccdfc5d4f66d8f6d50f5a5abc79274678cb12cb399368a46"
+      "sha256": "9e79a059807acba501e140a79f59484caa216b9bbe90b744d2932bee5aa751df"
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "537c094d91fb1b1f671e886cd9ac7a6d34b9a833382c323c24682a1b20fbaddc"
+      "sha256": "6a688c83db7a85fdc72dbcb3eb7ba1a3f3fcea242f03bb7e105766d8e066cbbf"
     }
   },
-  "publishedAt": "2026-12-27T16:39:00Z"
+  "publishedAt": "2026-12-28T13:30:00Z"
 }

@@ -59,7 +59,7 @@
       <div class="title-wrap">
         <div class="title-row">
           <h1 class="app-title">개미굴</h1>
-          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.4</span>
+          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.5</span>
           <!-- 🎶 v2.0.7: 상단 통합 알약 [ 🎶 1/6  ON ] — 왼쪽 #btnBgmPicker(6곡 선택 모달) · 오른쪽 #btnTopBgm(ON/OFF 토글)
                🎶 v2.0.8: 가운데 세로 구분선 제거 — gap 여백만으로 분리 -->
           <div id="bgmPillGroup" class="bgm-pill-group" role="group" aria-label="배경음악">
@@ -102,6 +102,7 @@
         <span class="picks-head-title">🔥 오늘의 추천종목 TOP 5</span>
         <span id="picksUpdated" class="picks-updated"></span>
       </div>
+      <div class="picks-mom-row"><span class="picks-mom-pill">⚡ 거래대금 · 일중 변동폭 상위 주도주 포함</span><span class="picks-mom-note">일중 (고가 − 저가) ÷ 전일 종가</span></div>
       <div id="picksList" class="picks-list"><div class="pick-empty">급등주를 살펴보는 중…</div></div>
     </section>
 
@@ -684,6 +685,15 @@
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>
+      <!-- 💬 v2.1.5: 실시간 채팅 (커뮤니티 영역 · 자유게시판 바로 아래 · 주간 모의투자 리그 위 · 안 읽은 메시지 배지 #drawerChatBadge) → #chatModal -->
+      <button type="button" id="btnDrawerChat" class="drawer-item drawer-item-chat">
+        <span class="drawer-item-ico">💬</span>
+        <span class="drawer-item-main">
+          <span class="drawer-item-title-row"><span class="drawer-item-title">실시간 채팅</span><span id="drawerChatBadge" class="drawer-notice-badge drawer-chat-badge hidden" aria-label="안 읽은 새 채팅 없음" hidden></span></span>
+          <span class="drawer-item-sub">개미굴 개미들과 실시간으로 이야기해요</span>
+        </span>
+        <span class="drawer-item-arrow">›</span>
+      </button>
       <!-- ⚔️ v2.0.9: 주간 모의투자 리그 (커뮤니티 영역 · 자유게시판 바로 밑 · 수익률 랭킹 위) → #weeklyLeagueModal -->
       <button type="button" id="btnDrawerWeekly" class="drawer-item drawer-item-weekly">
         <span class="drawer-item-ico">⚔️</span>
@@ -784,7 +794,7 @@
         <span class="drawer-item-ico">🔄</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">앱 업데이트 확인</span>
-          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.4 · 최신 버전 확인</span>
+          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.5 · 최신 버전 확인</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>
@@ -793,7 +803,7 @@
         <span class="drawer-item-ico">📢</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">업데이트 공지</span>
-          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.4 주요 변경사항 보기</span>
+          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.5 주요 변경사항 보기</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>
@@ -923,7 +933,20 @@
       <span id="thListHead">거래 내역</span>
       <span id="tradeHistoryCount" class="pdm-count"></span>
     </div>
+    <div class="th-open-tip">종목을 누르면 차트·주문 화면으로 바로 이동해요</div>
     <div id="tradeHistoryList" class="pdm-list th-list"></div>
+  </div>
+</div>
+
+<!-- ✏️ v2.1.5: 예약 주문 수정 모달 (#orderEditModal) — 예약 주문 목록의 `✏️ 수정` 버튼으로 열림
+     단가/목표가 · 수량 수정 → 주문금액 = price × qty × rate 자동 계산 · 현금/보유 수량 한도 검증 -->
+<div id="orderEditModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="orderEditTitle">
+  <div class="paper-detail-box order-edit-box">
+    <div class="pdm-head">
+      <span id="orderEditTitle" class="pdm-title">✏️ 예약 주문 수정</span>
+      <button type="button" id="btnOrderEditClose" class="pdm-close" aria-label="예약 주문 수정 닫기">✕</button>
+    </div>
+    <div id="orderEditBody" class="order-edit-body"></div>
   </div>
 </div>
 
@@ -1179,6 +1202,35 @@
 <div id="boardPhotoViewer" class="board-photo-viewer hidden" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <button type="button" id="btnBoardPhotoViewerClose" class="board-photo-viewer-close" aria-label="사진 닫기">✕</button>
   <img id="boardPhotoViewerImg" class="board-photo-viewer-img" src="" alt="첨부 사진 크게 보기">
+</div>
+
+<!-- 💬 v2.1.5: 실시간 채팅 모달 (#chatModal) — 왼쪽 ☰ 메뉴 `💬 실시간 채팅` 버튼으로 열림
+     Supabase board_posts.category = '실시간채팅' (자유게시판·공지사항과 완전 분리) · 사진 전송(800px JPEG 압축) · 2초 자동 갱신 · 본인/관리자 삭제 -->
+<div id="chatModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+  <div class="board-box chat-box">
+    <div class="board-head">
+      <div class="board-head-t">
+        <span id="chatTitle" class="board-title">💬 실시간 채팅</span>
+        <span id="chatSub" class="board-sub">개미굴 개미들과 실시간으로 이야기해요</span>
+      </div>
+      <div class="board-head-actions">
+        <button type="button" id="btnChatRefresh" class="rank-refresh-btn">↻ 새로고침</button>
+        <button type="button" id="btnChatClose" class="board-close" aria-label="실시간 채팅 닫기">✕</button>
+      </div>
+    </div>
+    <div id="chatBody" class="board-body chat-body"></div>
+    <div id="chatComposer" class="chat-composer">
+      <div id="chatPhotoWrap" class="chat-photo-wrap"></div>
+      <div class="chat-input-row">
+        <input type="file" id="chatPhotoInput" class="board-photo-input" accept="image/*" hidden>
+        <button type="button" id="btnChatPhotoPick" class="chat-photo-btn" aria-label="사진 보내기" title="사진 보내기">📷</button>
+        <input id="chatInput" class="chat-input" type="text" maxlength="500" placeholder="메시지를 입력하세요..." autocomplete="off">
+        <button type="button" id="chatSendBtn" class="chat-send-btn">전송</button>
+      </div>
+      <div class="board-msg" id="chatMsg"></div>
+    </div>
+    <div id="chatToast" class="board-toast" role="status" aria-live="polite"></div>
+  </div>
 </div>
 
 <!-- 🏆 v2.0.6: 모의투자 수익률 랭킹 모달 (#rankModal) — 왼쪽 ☰ 메뉴 `🏆 수익률 랭킹` 버튼으로 열림

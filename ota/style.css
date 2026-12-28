@@ -370,9 +370,7 @@ body {
 }
 .picks-list { display: flex; flex-direction: column; gap: 8px; }
 .pick-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -5654,3 +5652,125 @@ html.light .rank-weekly-note { color: #6B6250; }
 .modal-btn.locked, .modal-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 html.light .modal-input-hint { color: #6B6250; }
 html.light .modal-input { background: #F5F1E8; border-color: #D6C69C; color: #0E172A; }
+
+/* ============================================================
+ * 💬 v2.1.5: 실시간 채팅 (#chatModal · .chat-*)
+ *  - 말풍선: 내 메시지(오른쪽 · 골드) / 다른 개미(왼쪽 · 카드)
+ *  - 작성자 닉네임 · Lv.N · 대표 칭호 배지 · 사진(800px JPEG) · 2초 자동 갱신
+ * ============================================================ */
+.chat-box { height: 88vh; }
+.chat-body { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; }
+.chat-state { padding: 36px 14px; text-align: center; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.chat-state-title { font-size: 14px; font-weight: 800; color: var(--strong); }
+.chat-state-sub { margin-top: 5px; font-size: 12px; color: var(--muted); }
+.chat-retry-btn { margin-top: 12px; height: 36px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line2); background: var(--card2); color: var(--gold); font-family: inherit; font-size: 12.5px; font-weight: 800; }
+.chat-day { align-self: center; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card2); color: var(--muted); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.chat-msg { display: flex; flex-direction: column; max-width: 82%; align-items: flex-start; }
+.chat-msg.mine { align-self: flex-end; align-items: flex-end; }
+.chat-msg-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; font-size: 11px; color: var(--muted); }
+.chat-msg.mine .chat-msg-head { flex-direction: row-reverse; }
+.chat-msg-author { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-weight: 800; color: var(--gold); }
+.chat-msg-nick { font-size: 11.5px; font-weight: 800; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+.chat-msg-time { font-size: 10px; color: var(--muted2); white-space: nowrap; }
+.chat-msg-del { padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(240,68,82,.4); background: rgba(240,68,82,.12); color: #FF9AA2; font-family: inherit; font-size: 9.5px; font-weight: 800; }
+.chat-bubble { padding: 8px 11px; border-radius: 14px 14px 14px 4px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font-size: 13px; line-height: 1.5; word-break: break-word; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-msg.mine .chat-bubble { border-radius: 14px 14px 4px 14px; border-color: var(--gold2); background: rgba(245, 230, 163, 0.16); color: var(--strong); }
+.chat-bubble-img { display: block; max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--line); object-fit: cover; margin-bottom: 6px; }
+.chat-bubble-img.no-text { margin-bottom: 0; }
+.chat-bubble-tip { margin-top: 4px; font-size: 9.5px; color: var(--muted2); }
+.chat-composer { flex: none; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
+.chat-photo-wrap { margin-bottom: 6px; }
+.chat-photo-wrap:empty { display: none; }
+.chat-photo-preview { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card2); }
+.chat-photo-thumb { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; border: 1px solid var(--line); }
+.chat-photo-clear { flex: none; height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(240,68,82,.45); background: rgba(240,68,82,.12); color: #FF9AA2; font-family: inherit; font-size: 11px; font-weight: 800; }
+.chat-input-row { display: flex; align-items: center; gap: 6px; }
+.chat-photo-btn { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card2); color: var(--gold); font-size: 18px; font-family: inherit; }
+.chat-photo-btn[disabled] { opacity: .5; }
+.chat-input { flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 600; user-select: text; -webkit-user-select: text; }
+.chat-input::placeholder { color: var(--muted2); font-weight: 600; }
+.chat-send-btn { flex: none; height: 42px; padding: 0 14px; border-radius: 12px; background: var(--gold); color: var(--on-key); font-family: inherit; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.chat-send-btn[disabled] { opacity: .5; }
+.chat-composer .board-msg { margin-top: 4px; margin-bottom: 0; }
+.drawer-chat-badge { background: #EF4444; color: #FFFFFF; }
+.drawer-chat-badge.hidden { display: none !important; }
+html.light .drawer-chat-badge { background: #D2202E; color: #FFFFFF; }
+html.light .chat-bubble { background: #FBF7EC; border-color: #D6C69C; color: #1E2A3F; }
+html.light .chat-msg.mine .chat-bubble { background: #FBF3D6; border-color: #B8933A; color: #0E172A; }
+html.light .chat-msg-nick, html.light .chat-msg-author { color: #7A5A12; }
+html.light .chat-state-title { color: #0E172A; }
+html.light .chat-retry-btn { color: #7A5A12; border-color: #B8933A; background: #FBF7EC; }
+html.light .chat-photo-btn, html.light .chat-photo-preview { background: #FBF7EC; border-color: #D6C69C; color: #7A5A12; }
+html.light .chat-photo-clear, html.light .chat-msg-del { color: #B3261E; background: #FBE3E1; border-color: rgba(179,38,30,.35); }
+html.light .chat-input { background: #FFFFFF; border-color: #D6C69C; color: #0E172A; }
+html.light .chat-send-btn { background: #0E172A; color: #F5E6A3; }
+html.light .chat-day { background: #FBF7EC; border-color: #D6C69C; color: #6F6A5D; }
+
+/* ============================================================
+ * ✏️ v2.1.5: 예약 주문 수정 (#orderEditModal · .order-edit-*) · 거래내역 종목 탭(.th-open-btn) · 예약 수정 버튼(.po-edit)
+ * ============================================================ */
+.po-actions { flex: none; display: flex; align-items: center; gap: 5px; }
+.po-edit {
+  flex: none; height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid rgba(245, 230, 163, 0.55); background: rgba(245, 230, 163, 0.14);
+  color: var(--gold); font-family: inherit; font-size: 11px; font-weight: 800;
+}
+.th-open-btn {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 0; margin: 0;
+  border: 0; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer;
+}
+.th-open-btn:active .th-name { color: var(--gold); }
+.th-open-arrow { flex: none; font-size: 13px; font-weight: 800; color: var(--muted2); }
+.th-open-tip { margin: 2px 0 6px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.order-edit-box { max-width: 420px; }
+.order-edit-body { padding: 2px 2px 4px; }
+.order-edit-stock { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.order-edit-name { font-size: 16px; font-weight: 800; color: var(--strong); }
+.order-edit-cond { margin-top: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.45; color: var(--muted); }
+.order-edit-amount { margin-top: 10px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line2); background: var(--card2); font-size: 13px; font-weight: 800; color: var(--gold); }
+.order-edit-limit { margin-top: 5px; font-size: 11px; font-weight: 600; color: var(--muted); }
+html.light .po-edit { color: #7A5A12; background: #FBF3D6; border-color: rgba(184, 147, 58, 0.55); }
+html.light .order-edit-name { color: #0E172A; }
+html.light .order-edit-amount { background: #FBF7EC; border-color: #D6C69C; color: #7A5A12; }
+
+/* ============================================================
+ * ⚡ v2.1.5: 🔥 오늘의 추천종목 TOP 5 — 거래대금 · 일중 변동폭 주도주 (시안 반영)
+ * ============================================================ */
+.picks-mom-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 8px; }
+.picks-mom-pill {
+  flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid rgba(245, 230, 163, 0.28); background: rgba(245, 230, 163, 0.10);
+  color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: -0.1px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.picks-mom-note { margin-left: auto; flex: none; font-size: 9.5px; font-weight: 600; color: var(--muted2); white-space: nowrap; }
+.pick-top { display: flex; align-items: flex-start; gap: 8px; }
+.pick-code { flex: none; font-size: 10px; font-weight: 700; color: var(--muted2); letter-spacing: 0; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.pick-tag-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+.pick-mom-tag {
+  flex: none; display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -0.1px;
+}
+.pick-mom-tag.pick-tag-flow { color: #7EE2C8; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); }
+.pick-mom-tag.pick-tag-volatile { color: #FDBA74; background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.42); }
+.pick-mom-tag.pick-tag-value { color: var(--gold); background: rgba(245, 230, 163, 0.12); border: 1px solid rgba(245, 230, 163, 0.42); }
+.pick-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.pick-stat {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
+  padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg2);
+}
+.pick-stat-l { flex: none; font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.pick-stat-v { min-width: 0; font-size: 11px; font-weight: 800; color: var(--strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.pick-row .pick-meta { margin-top: 6px; }
+.pick-row .pick-px { padding-top: 1px; }
+.pick-row .pick-px .pp { font-size: 15px; }
+.pick-row .pick-px .pr { font-size: 11.5px; }
+html.light .picks-mom-pill { color: #7A5A12; background: #FBF3D6; border-color: rgba(184, 147, 58, 0.45); }
+html.light .picks-mom-note { color: #6F6A5D; }
+html.light .pick-code { color: #6F6A5D; }
+html.light .pick-mom-tag.pick-tag-flow { color: #15653A; background: #DCF5E6; border-color: rgba(21, 101, 58, 0.3); }
+html.light .pick-mom-tag.pick-tag-volatile { color: #B45309; background: #FDECD8; border-color: rgba(180, 83, 9, 0.35); }
+html.light .pick-mom-tag.pick-tag-value { color: #7A5A12; background: #FBF3D6; border-color: rgba(184, 147, 58, 0.45); }
+html.light .pick-stat { background: #FAF8F4; border-color: #EAE4D7; }
+html.light .pick-stat-l { color: #6F6A5D; }
+html.light .pick-stat-v { color: #0E172A; }

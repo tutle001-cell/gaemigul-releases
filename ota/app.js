@@ -11,13 +11,13 @@
   /* ============================================================
    * 1. 기본 데이터 / 상수
    * ============================================================ */
-  var APP_VERSION = '2.1.4';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 52;     // v2.1.4: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.4 → 5200).
+  var APP_VERSION = '2.1.5';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
+  var APP_VERSION_CODE = 53;     // v2.1.5: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.5 → 5300).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 5200;
+  var APP_OTA_CODE = 5300;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
@@ -363,6 +363,19 @@
   /* 📢 v1.8.0: 업데이트 공지 모달 (#releaseNotesModal) */
   var releaseNotesOpen = false;
   var APP_RELEASE_NOTES = [
+    {
+      version: '2.1.5',
+      title: '💬 실시간 채팅 · 📷 사진 전송 · 🔔 안 읽은 메시지 배지',
+      items: [
+        '💬 왼쪽 ☰ 메뉴 `💬 실시간 채팅`이 추가돼 개미들과 실시간으로 이야기할 수 있어요',
+        '📷 채팅방에서 사진도 보낼 수 있어요 (800px 자동 압축 · 누르면 크게 보기) · 🔔 안 읽은 채팅은 숫자 배지(99+)로 보여요',
+        '⏱ 채팅방을 열면 2초마다 새 메시지를 자동으로 불러오고, 내 메시지·관리자 계정은 삭제할 수 있어요',
+        '📌 실시간 채팅은 자유게시판·공지사항과 완전히 분리돼 있어요',
+        '📜 주식 거래내역에서 종목을 누르면 바로 차트·주문 상세로 이동해요',
+        '✏️ 예약 주문 수량·주문금액 수정 기능 추가 (단가/목표가·수량 수정, 현금·보유 수량 한도 검증)',
+        '⚡ 오늘의 추천종목 TOP 5 거래대금·변동폭 주도주 표시 추가 (태그 뱃지 + 거래대금·변동폭 스탯 박스)'
+      ]
+    },
     {
       version: '2.1.4',
       title: '🛡️ 운영 보호 계정 추가',
@@ -1842,10 +1855,75 @@
       rsi: rsi != null ? roundTo(rsi, 1) : null,
       volRatio: roundTo(volRatio, 2),
       chg: roundTo(chg, 1),
+      /* ⚡ v2.1.5: 일중 변동폭 = (고가 − 저가) ÷ 전일 종가 × 100 */
+      dayHigh: roundTo(highs[n - 1], 4), dayLow: roundTo(lows[n - 1], 4), prevClose: prev,
+      rangePct: prev ? roundTo((highs[n - 1] - lows[n - 1]) / prev * 100, 1) : null,
       buy: supCands[0],
       sell: resCands[0],
       reason: tags.slice(0, 3).join(' · ') || '추세 지표 혼조'
     };
+  }
+
+  /* ⚡ v2.1.5: 추천종목 TOP 5 — 거래대금 · 일중 변동폭 주도주 */
+  function pickIsUsMarket(p) {
+    var m = String((p && p.market) || '').trim();
+    var mu = m.toUpperCase();
+    if (mu === 'US' || mu === 'USA' || mu === 'USD') return true;
+    if (m === '코스피' || m === '코스닥' || mu === 'KR' || mu === 'KOSPI' || mu === 'KOSDAQ') return false;
+    return !!m;   // 그 외 거래소명(NASDAQ·NYSE 등)은 미국
+  }
+  /* 거래대금(원화) → `4조 1,800억` · `7,240억` · `4,320만` */
+  function fmtPickKrwValue(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n <= 0) return '—';
+    if (n >= 1e12) {
+      var jo = Math.floor(n / 1e12);
+      var eok = Math.floor((n - jo * 1e12) / 1e8);
+      return jo + '조 ' + fmtNum(eok) + '억';
+    }
+    if (n >= 1e8) return fmtNum(Math.round(n / 1e8)) + '억';
+    if (n >= 1e4) return fmtNum(Math.round(n / 1e4)) + '만';
+    return fmtNum(Math.round(n)) + '원';
+  }
+  /* 거래대금(달러) → `$12.3억` · `$24.5M` · `$980K` */
+  function fmtPickUsdValue(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n <= 0) return '—';
+    if (n >= 1e8) return '$' + (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + '억';
+    if (n >= 1e6) return '$' + (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e3) return '$' + (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return '$' + Math.round(n);
+  }
+  function fmtPickTradeValue(p) {
+    var v = (p && p.tradeValueLocal != null && isFinite(Number(p.tradeValueLocal))) ? Number(p.tradeValueLocal) : null;
+    if (v == null || !(v > 0)) return '—';
+    return pickIsUsMarket(p) ? fmtPickUsdValue(v) : fmtPickKrwValue(v);
+  }
+  function fmtPickRangeText(p) {
+    var r = (p && p.rangePct != null && isFinite(Number(p.rangePct))) ? Number(p.rangePct) : null;
+    if (r == null) return '—';
+    return r.toFixed(1) + '%';
+  }
+  /* 조건별 자동 태그 — 🔥 고변동 단타 · ⚡ 거래대금 폭발 · 📈 수급 주도 */
+  function pickMomentumTag(p) {
+    var range = (p && p.rangePct != null && isFinite(Number(p.rangePct))) ? Number(p.rangePct) : null;
+    var pct = Number(p && p.pct) || 0;
+    var volRatio = Number(p && p.volRatio) || 0;
+    var volRank = (p && p.valueRankPct != null && isFinite(Number(p.valueRankPct))) ? Number(p.valueRankPct) : null;
+    if (range != null && range >= 10) return { key: 'volatile', label: '🔥 고변동 단타' };
+    if (volRank != null && volRank >= 70) return { key: 'value', label: '⚡ 거래대금 폭발' };
+    if (pct > 0 && (volRatio >= 1.2 || pct >= 2)) return { key: 'flow', label: '📈 수급 주도' };
+    if (range != null && range >= 5) return { key: 'volatile', label: '🔥 고변동 단타' };
+    if (p && p.tradeValueLocal != null) return { key: 'value', label: '⚡ 거래대금 폭발' };
+    return { key: 'flow', label: '📈 수급 주도' };
+  }
+  function pickApplyMomentumMeta(p) {
+    var tag = pickMomentumTag(p);
+    p.momTag = tag.key;
+    p.momTagLabel = tag.label;
+    p.tradeValueText = fmtPickTradeValue(p);
+    p.rangeText = fmtPickRangeText(p);
+    return p;
   }
 
   function selectPicks(cands, metrics) {
@@ -1865,7 +1943,27 @@
       item.reason = rsiV ? (m.reason + ' · RSI ' + Math.round(rsiV)) : m.reason;
       item.pickScore = m.score + Math.min(m.volRatio, 3) * 0.2
         - (rsiV >= 70 ? 1.0 : 0) - (rsiV >= 78 ? 1.5 : 0);
+      item.rangePct = (m.rangePct != null) ? m.rangePct : ((p.rangePct != null) ? p.rangePct : null);
       picked.push(item);
+    });
+    /* ⚡ v2.1.5: 거래대금 · 일중 변동폭이 큰 주도주를 우선 반영 — 후보군 내 백분위(0~100)로 정규화해 가산 */
+    var valueList = picked.map(function (p) { return (p.tradeValueLocal != null && isFinite(Number(p.tradeValueLocal))) ? Number(p.tradeValueLocal) : -1; });
+    var rangeList = picked.map(function (p) { return (p.rangePct != null && isFinite(Number(p.rangePct))) ? Number(p.rangePct) : -1; });
+    function pickPercentile(list, v) {
+      if (!(v >= 0)) return null;
+      var total = 0, below = 0;
+      for (var i = 0; i < list.length; i++) { if (list[i] >= 0) { total += 1; if (list[i] <= v) below += 1; } }
+      if (total <= 1) return 100;
+      return Math.round((below - 1) / (total - 1) * 100);
+    }
+    picked.forEach(function (p, idx) {
+      p.valueRankPct = pickPercentile(valueList, valueList[idx]);
+      p.rangeRankPct = pickPercentile(rangeList, rangeList[idx]);
+      var leadership = 0;
+      if (p.valueRankPct != null) leadership += (p.valueRankPct / 100) * 1.2;   // 거래대금 비중
+      if (p.rangeRankPct != null) leadership += (p.rangeRankPct / 100) * 0.8;    // 일중 변동폭 비중
+      p.pickScore = (Number(p.pickScore) || 0) + leadership;
+      pickApplyMomentumMeta(p);
     });
     picked.sort(function (a, b) { return b.pickScore - a.pickScore; });
     var top = picked.filter(function (p) { return p.score >= 0.5 && (p.rsi || 0) < 72; }).slice(0, PICKS_LIMIT);
@@ -1895,6 +1993,7 @@
     return top.map(function (p) {
       var o = {};
       Object.keys(p).forEach(function (k) { if (k !== 'pickScore') o[k] = p[k]; });
+      if (!o.momTagLabel) pickApplyMomentumMeta(o);
       return o;
     });
   }
@@ -1910,12 +2009,20 @@
         if (!CODE_RE.test(code)) return;
         var pct = num(s.fluctuationsRatio);
         if (pct == null) pct = 0;
+        var vol = num(s.accumulatedTradingVolume);
+        var priceVal = num(s.closePrice);
+        /* ⚡ v2.1.5: 거래대금 = 거래량 × 현재가 (API 의 accumulatedTradingValue 는 백만원 단위) */
+        var tvMillions = num(s.accumulatedTradingValue);
+        var tradeValueLocal = (tvMillions != null && tvMillions > 0) ? tvMillions * 1000000 : ((priceVal != null && vol != null) ? priceVal * vol : null);
         arr.push({
           code: code,
           name: String(s.stockName || code),
-          price: num(s.closePrice),
+          price: priceVal,
           pct: pct,
-          market: label
+          market: label,
+          volume: vol,
+          tradeValueLocal: tradeValueLocal,
+          valueText: String(s.accumulatedTradingValueKrwHangeul || '')
         });
       });
       return arr;
@@ -1941,6 +2048,7 @@
       pct: pct, ratio: pct,
       change: change, dir: dir,
       volume: num(it.tradingVolume), marketCap: num(it.marketCap),
+      tradeValueLocal: (price != null && num(it.tradingVolume) != null) ? price * num(it.tradingVolume) : null,
       exchange: String(exchange || ''), market: String(exchange || '미국')
     };
   }
@@ -1984,9 +2092,11 @@
     Object.keys(p).forEach(function (k) { item[k] = p[k]; });
     item.score = 0; item.rsi = null; item.volRatio = 0; item.chg = 0;
     item.buy = null; item.sell = null;
+    item.rangePct = (p && p.rangePct != null) ? p.rangePct : null;
     item.label = '관찰';
     item.tone = 'flat';
     item.reason = '최근 일봉 데이터 부족 · 지표 보류';
+    pickApplyMomentumMeta(item);
     return item;
   }
 
@@ -2054,19 +2164,34 @@
 
   function pickRowHtml(p, i) {
     var cls = p.pct > 0 ? 'up' : p.pct < 0 ? 'down' : 'flat';
-    return '<button type="button" class="pick-row" data-pick-code="' + esc(p.code) +
+    var code = String(p.code || '');
+    var mom = p.momTagLabel ? { key: p.momTag || 'flow', label: p.momTagLabel } : pickMomentumTag(p);
+    var tvText = p.tradeValueText || fmtPickTradeValue(p);
+    var rgText = p.rangeText || fmtPickRangeText(p);
+    var meta = p.reason || '';
+    if (p.buy != null && p.sell != null) meta += (meta ? ' · ' : '') + '매수 ' + fmtMoney(p.buy) + ' / 목표 ' + fmtMoney(p.sell);
+    return '<button type="button" class="pick-row" data-pick-code="' + esc(code) +
         '" data-pick-name="' + esc(p.name) + '" data-pick-market="' + esc(p.market || '') + '">' +
-      '<span class="pick-rank' + (i < 3 ? ' top3' : '') + '">' + (i + 1) + '</span>' +
-      '<div class="pick-main">' +
-        '<div class="pick-name"><span class="pick-name-txt">' + esc(p.name) + '</span>' +
-          '<span class="pick-sig ' + esc(p.tone || 'flat') + '">' + esc(p.label || '관찰') + '</span></div>' +
-        '<div class="pick-meta">' + esc(p.reason || '') +
-          (p.buy != null && p.sell != null ? ' · 매수 ' + fmtMoney(p.buy) + ' / 목표 ' + fmtMoney(p.sell) : '') + '</div>' +
+      '<div class="pick-top">' +
+        '<span class="pick-rank' + (i < 3 ? ' top3' : '') + '">' + (i + 1) + '</span>' +
+        '<div class="pick-main">' +
+          '<div class="pick-name"><span class="pick-name-txt">' + esc(p.name) + '</span>' +
+            (code ? '<span class="pick-code">' + esc(code) + '</span>' : '') + '</div>' +
+          '<div class="pick-tag-row">' +
+            '<span class="pick-mom-tag pick-tag-' + esc(mom.key) + '">' + esc(mom.label) + '</span>' +
+            '<span class="pick-sig ' + esc(p.tone || 'flat') + '">' + esc(p.label || '관찰') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pick-px">' +
+          '<div class="pp ' + cls + '">' + fmtMoney(p.price) + '</div>' +
+          '<div class="pr ' + cls + '">' + signedPct(p.pct) + '</div>' +
+        '</div>' +
       '</div>' +
-      '<div class="pick-px">' +
-        '<div class="pp ' + cls + '">' + fmtMoney(p.price) + '</div>' +
-        '<div class="pr ' + cls + '">' + signedPct(p.pct) + '</div>' +
+      '<div class="pick-stats">' +
+        '<div class="pick-stat"><span class="pick-stat-l">거래대금</span><b class="pick-stat-v" data-pick-stat="value">' + esc(tvText) + '</b></div>' +
+        '<div class="pick-stat"><span class="pick-stat-l">변동폭</span><b class="pick-stat-v" data-pick-stat="range">' + esc(rgText) + '</b></div>' +
       '</div>' +
+      '<div class="pick-meta">' + esc(meta) + '</div>' +
     '</button>';
   }
 
@@ -6315,17 +6440,40 @@
         '<div class="th-line">매수가 ' + esc(priceTxt) + ' · ' + fmtNum(r.qty) + '주 · 총 ' +
           fmtNum(Math.round(r.totalKrw)) + '원' + (us ? ' (' + fmtUsd(r.totalLocal) + ')' : '') + ' 매수</div>' + feeLine;
     }
+    /* ✏️ v2.1.5: 종목명 영역을 누르면 해당 종목 상세(차트 + 매수/매도 주문 창)로 이동 */
     return '<div class="th-row ' + sideCls + '" data-th-ts="' + esc(r.ts) + '" data-th-side="' + sideCls + '">' +
       '<div class="th-row-head">' +
-        '<div class="th-name-row">' +
-          '<span class="th-name">' + esc(r.name) + '</span>' +
-          '<span class="pdm-badge' + (us ? ' us' : '') + '">' + esc(r.exchangeLabel) + '</span>' +
-          '<span class="th-side ' + sideCls + '">' + (isSell ? '매도' : '매수') + '</span>' +
-        '</div>' +
+        '<button type="button" class="th-open-btn" data-th-code="' + esc(r.code) + '" data-th-market="' + (us ? 'US' : 'KR') + '" data-th-name="' + esc(r.name) + '" aria-label="' + esc(r.name) + ' 종목 상세 보기">' +
+          '<span class="th-name-row">' +
+            '<span class="th-name">' + esc(r.name) + '</span>' +
+            '<span class="pdm-badge' + (us ? ' us' : '') + '">' + esc(r.exchangeLabel) + '</span>' +
+            '<span class="th-side ' + sideCls + '">' + (isSell ? '매도' : '매수') + '</span>' +
+            '<span class="th-open-arrow">›</span>' +
+          '</span>' +
+        '</button>' +
         '<span class="th-time">' + esc(fmtHistoryWhen(r.ts)) + '</span>' +
       '</div>' +
       '<div class="th-row-body">' + body + '</div>' +
     '</div>';
+  }
+
+  /* ✏️ v2.1.5: 거래내역 행 클릭 → 시장 맞추고 종목 상세(차트 · 매수/매도 주문 창) 열기 */
+  function openTradeHistoryStock(code, market, name) {
+    var c = String(code == null ? '' : code).trim().toUpperCase();
+    if (!c) return false;
+    var us = String(market == null ? '' : market).toUpperCase() === 'US';
+    var targetMarket = us ? 'US' : 'KR';
+    closeTradeHistoryModal();
+    if (targetMarket !== currentMarket) switchMarket(targetMarket);
+    setActiveTab('paper');
+    openDetail(c, name || c, us ? '미국' : '');
+    return true;
+  }
+  function onTradeHistoryListClick(e) {
+    var t = e && e.target;
+    var el = t && t.closest ? t.closest('[data-th-code]') : null;
+    if (!el) return;
+    openTradeHistoryStock(el.getAttribute('data-th-code'), el.getAttribute('data-th-market'), el.getAttribute('data-th-name'));
   }
 
   // #tradeHistoryModal — 1개월씩 보는 거래내역 상세보기 (◀ ▶ 달 이동 · 전체/매수/매도 필터)
@@ -7290,7 +7438,10 @@
         '</div>' +
         '<div class="po-cond">' + fmtNum(o.qty) + '주 · ' + esc(pendingOrderConditionText(o)) + '</div>' +
       '</div>' +
-      '<button type="button" class="po-cancel" data-cancel-order="' + esc(o.id) + '" aria-label="예약 주문 취소">취소</button>' +
+      '<div class="po-actions">' +
+        '<button type="button" class="po-edit" data-edit-order="' + esc(o.id) + '" aria-label="예약 주문 수정">✏️ 수정</button>' +
+        '<button type="button" class="po-cancel" data-cancel-order="' + esc(o.id) + '" aria-label="예약 주문 취소">취소</button>' +
+      '</div>' +
     '</div>';
   }
 
@@ -7369,6 +7520,198 @@
     updateTradeUI();
     showTopAlertBanner('예약 주문을 취소했어요 · ' + o.name + ' ' + fmtNum(o.qty) + '주');
     return true;
+  }
+
+  /* ============================================================
+   * ✏️ v2.1.5: 예약 주문 수정 (주문금액·수량)
+   *  - 예약 주문 목록(`#paperPendingOrdersList` · `#tradePendingOrders`)의 `✏️ 수정` 버튼 → #orderEditModal
+   *  - 단가/목표가(price) · 수량(qty) 을 수정하면 주문금액(amtKrw) = price × qty × rate 로 다시 계산
+   *  - 검증: 수량 > 0 정수 · 단가/목표가 > 0 · 매수는 (주문금액+수수료) ≤ 사용 가능 현금(다른 대기 매수 예약 제외)
+   *          · 매도는 수정 수량 ≤ 보유 수량 − 다른 대기 매도 예약 수량
+   *  - 저장: savePendingOrders()(localStorage + 클라우드 자동 저장) → 목록 즉시 갱신
+   * ============================================================ */
+  var orderEditState = { open: false, id: null, error: '', priceInput: '', qtyInput: '' };
+
+  function findPendingOrder(id) {
+    var sid = String(id == null ? '' : id);
+    for (var i = 0; i < pendingOrders.length; i++) {
+      if (String(pendingOrders[i].id) === sid) return pendingOrders[i];
+    }
+    return null;
+  }
+  function isOrderEditOpen() { return !!orderEditState.open; }
+  function orderEditRate(o) {
+    if (!o || o.market !== 'US') return 1;
+    var r = Number(fxCache.rate) || 0;
+    if (r > 0) return r;
+    var oldLocal = (Number(o.price) || 0) * (Number(o.qty) || 0);
+    var oldKrw = Number(o.amtKrw) || 0;
+    if (oldLocal > 0 && oldKrw > 0) return oldKrw / oldLocal;
+    return 1;
+  }
+  function orderEditNormalizePrice(o, rawPrice) {
+    var v = Number(String(rawPrice == null ? '' : rawPrice).replace(/,/g, '').trim());
+    if (!isFinite(v) || v <= 0) return null;
+    if (o && o.market === 'US') return Math.round(v * 100) / 100;
+    return Math.round(v);
+  }
+  function orderEditNormalizeQty(rawQty) {
+    var s = String(rawQty == null ? '' : rawQty).replace(/,/g, '').trim();
+    if (!s || !/^-?\d+(\.\d+)?$/.test(s)) return null;
+    var v = Number(s);
+    if (!isFinite(v) || v <= 0) return null;
+    if (Math.floor(v) !== v) return null;   // 정수만
+    return v;
+  }
+  /* 예약 주문 수정 값 검증 → { ok, error, price, qty, amtKrw, amtLocal, feeKrw, needKrw, availCash, freeQty } */
+  function validatePendingOrderEdit(o, rawPrice, rawQty) {
+    if (!o) return { ok: false, error: '예약 주문을 찾을 수 없어요.' };
+    var price = orderEditNormalizePrice(o, rawPrice);
+    if (price == null) return { ok: false, error: '단가(목표가)를 0보다 큰 값으로 입력해 주세요.' };
+    var qty = orderEditNormalizeQty(rawQty);
+    if (qty == null) return { ok: false, error: '수량은 1주 이상의 정수로 입력해 주세요.' };
+    var us = o.market === 'US';
+    var rate = orderEditRate(o);
+    var amtLocal = price * qty;
+    var amtKrw = amtLocal * rate;
+    if (!isFinite(amtKrw) || amtKrw <= 0) return { ok: false, error: '주문금액이 올바르지 않아요.' };
+    if (o.side === 'buy') {
+      var fee = calcPaperFee(us, 'buy', amtLocal, amtKrw, rate);
+      var needKrw = amtKrw + fee.totalKrw;
+      var availCash = Math.max(0, (Number(paper.cash) || 0) - reservedBuyCashKrw(o.id));
+      if (needKrw > availCash + 0.5) {
+        return { ok: false, error: '현금이 부족해요 (필요 ' + fmtNum(Math.round(needKrw)) + '원, 예약 주문 제외 사용 가능 ' + fmtNum(Math.round(availCash)) + '원)', price: price, qty: qty, amtKrw: amtKrw, amtLocal: amtLocal, feeKrw: fee.totalKrw, needKrw: needKrw, availCash: availCash };
+      }
+      return { ok: true, error: '', price: price, qty: qty, amtKrw: amtKrw, amtLocal: amtLocal, feeKrw: fee.totalKrw, needKrw: needKrw, availCash: availCash };
+    }
+    var h = findHolding(o.code);
+    var heldQty = h ? (Number(h.qty) || 0) : 0;
+    var freeQty = Math.max(0, heldQty - reservedSellQty(o.code, o.id));
+    if (qty > freeQty) {
+      return { ok: false, error: '매도할 수량이 부족해요 (보유 ' + fmtNum(heldQty) + '주, 기존 예약 매도 ' + fmtNum(reservedSellQty(o.code, o.id)) + '주)', price: price, qty: qty, amtKrw: amtKrw, amtLocal: amtLocal, heldQty: heldQty, freeQty: freeQty };
+    }
+    return { ok: true, error: '', price: price, qty: qty, amtKrw: amtKrw, amtLocal: amtLocal, feeKrw: 0, needKrw: 0, heldQty: heldQty, freeQty: freeQty };
+  }
+  /* 예약 주문 실제 수정 적용(검증 → 값 갱신 → 저장 · 목록 갱신) */
+  function updatePendingOrder(id, rawPrice, rawQty) {
+    var o = findPendingOrder(id);
+    if (!o) return { ok: false, error: '예약 주문을 찾을 수 없어요.' };
+    var v = validatePendingOrderEdit(o, rawPrice, rawQty);
+    if (!v.ok) return v;
+    o.price = v.price;
+    o.qty = v.qty;
+    o.amtKrw = v.amtKrw;
+    savePendingOrders();
+    renderPendingOrders();
+    updateTradeUI();
+    return { ok: true, error: '', order: o };
+  }
+  function orderEditBodyHtml() {
+    var o = findPendingOrder(orderEditState.id);
+    if (!o) return '<div class="board-state"><div class="board-state-title">예약 주문을 찾을 수 없어요</div></div>';
+    var us = o.market === 'US';
+    var buy = o.side === 'buy';
+    var badge = buy ? '예약 매수' : (o.kind === 'stopLoss' ? '예약 손절' : '예약 익절');
+    var priceLabel = buy ? '지정가 (주문 단가)' : (o.kind === 'stopLoss' ? '지정가 (손절가)' : '목표가 (익절가)');
+    var priceInp = (orderEditState.priceInput !== '' && orderEditState.priceInput != null) ? orderEditState.priceInput : String(o.price);
+    var qtyInp = (orderEditState.qtyInput !== '' && orderEditState.qtyInput != null) ? orderEditState.qtyInput : String(o.qty);
+    var lim = buy
+      ? ('주문 가능 현금 ' + fmtNum(Math.round(Math.max(0, (Number(paper.cash) || 0) - reservedBuyCashKrw(o.id)))) + '원')
+      : ('매도 가능 수량 ' + fmtNum(Math.max(0, (findHolding(o.code) ? Number(findHolding(o.code).qty) || 0 : 0) - reservedSellQty(o.code, o.id))) + '주');
+    return '<div class="order-edit-stock">' +
+        '<span class="order-edit-name">' + esc(o.name) + '</span>' +
+        '<span class="po-side ' + (buy ? 'buy' : 'sell') + '">' + badge + '</span>' +
+        '<span class="pdm-badge' + (us ? ' us' : '') + '">' + (us ? '미국' : '국내') + '</span>' +
+      '</div>' +
+      '<div class="order-edit-cond">' + esc(pendingOrderConditionText(o)) + '</div>' +
+      '<label class="board-write-label" for="orderEditPrice">' + esc(priceLabel) + (us ? ' (USD)' : ' (원)') + '</label>' +
+      '<input id="orderEditPrice" class="board-input" type="text" inputmode="decimal" placeholder="' + (us ? '예: 185.50' : '예: 65000') + '" value="' + esc(priceInp) + '">' +
+      '<label class="board-write-label" for="orderEditQty">수량 (주)</label>' +
+      '<input id="orderEditQty" class="board-input" type="text" inputmode="numeric" placeholder="1주 이상 정수" value="' + esc(qtyInp) + '">' +
+      '<div class="order-edit-amount" id="orderEditAmount">주문금액 ' + esc(orderEditAmountText(o)) + '</div>' +
+      '<div class="order-edit-limit" id="orderEditLimit">' + esc(lim) + '</div>' +
+      '<div class="board-msg' + (orderEditState.error ? ' err' : '') + '" id="orderEditMsg">' + esc(orderEditState.error || '') + '</div>' +
+      '<div class="board-write-actions">' +
+        '<button type="button" class="board-submit" id="btnOrderEditSave">저장</button>' +
+        '<button type="button" class="board-mini-btn cancel" id="btnOrderEditCancel">취소</button>' +
+      '</div>';
+  }
+  function orderEditAmountText(o) {
+    if (!o) return '';
+    var us = o.market === 'US';
+    var price = orderEditNormalizePrice(o, orderEditState.priceInput !== '' && orderEditState.priceInput != null ? orderEditState.priceInput : o.price);
+    var qty = orderEditNormalizeQty(orderEditState.qtyInput !== '' && orderEditState.qtyInput != null ? orderEditState.qtyInput : o.qty);
+    if (price == null || qty == null) return '단가·수량을 확인해 주세요';
+    var rate = orderEditRate(o);
+    var amtLocal = price * qty;
+    var amtKrw = amtLocal * rate;
+    if (us) return fmtUsd(amtLocal) + ' (≈ ' + fmtNum(Math.round(amtKrw)) + '원 · 수량 ' + fmtNum(qty) + '주)';
+    return fmtNum(Math.round(amtKrw)) + '원 (수량 ' + fmtNum(qty) + '주)';
+  }
+  function renderOrderEditModal() {
+    var body = document.getElementById('orderEditBody');
+    if (body) body.innerHTML = orderEditBodyHtml();
+    return true;
+  }
+  function updateOrderEditPreview() {
+    var o = findPendingOrder(orderEditState.id);
+    if (!o) return false;
+    var pEl = document.getElementById('orderEditPrice');
+    var qEl = document.getElementById('orderEditQty');
+    if (pEl) orderEditState.priceInput = String(pEl.value == null ? '' : pEl.value);
+    if (qEl) orderEditState.qtyInput = String(qEl.value == null ? '' : qEl.value);
+    var amtEl = document.getElementById('orderEditAmount');
+    if (amtEl) amtEl.textContent = '주문금액 ' + orderEditAmountText(o);
+    return true;
+  }
+  function openPendingOrderEdit(id) {
+    var o = findPendingOrder(id);
+    if (!o) { try { cardToastFallback('예약 주문을 찾을 수 없어요.'); } catch (e) {} return false; }
+    orderEditState.open = true;
+    orderEditState.id = String(o.id);
+    orderEditState.error = '';
+    orderEditState.priceInput = String(o.price);
+    orderEditState.qtyInput = String(o.qty);
+    renderOrderEditModal();
+    var modal = document.getElementById('orderEditModal');
+    if (modal) modal.classList.remove('hidden');
+    return true;
+  }
+  function cardToastFallback(msg) { try { toast(msg); } catch (e) {} }
+  function closePendingOrderEdit() {
+    orderEditState.open = false;
+    orderEditState.id = null;
+    orderEditState.error = '';
+    var modal = document.getElementById('orderEditModal');
+    if (modal) modal.classList.add('hidden');
+    return true;
+  }
+  function submitPendingOrderEdit() {
+    var o = findPendingOrder(orderEditState.id);
+    if (!o) {
+      orderEditState.error = '예약 주문을 찾을 수 없어요.';
+      var em = document.getElementById('orderEditMsg');
+      if (em) { em.textContent = orderEditState.error; em.className = 'board-msg err'; }
+      return { ok: false, error: orderEditState.error };
+    }
+    var pEl = document.getElementById('orderEditPrice');
+    var qEl = document.getElementById('orderEditQty');
+    var rawPrice = pEl ? pEl.value : orderEditState.priceInput;
+    var rawQty = qEl ? qEl.value : orderEditState.qtyInput;
+    orderEditState.priceInput = String(rawPrice == null ? '' : rawPrice);
+    orderEditState.qtyInput = String(rawQty == null ? '' : rawQty);
+    var res = updatePendingOrder(o.id, rawPrice, rawQty);
+    if (!res.ok) {
+      orderEditState.error = res.error || '예약 주문을 수정하지 못했어요.';
+      var msgEl = document.getElementById('orderEditMsg');
+      if (msgEl) { msgEl.textContent = orderEditState.error; msgEl.className = 'board-msg err'; }
+      return res;
+    }
+    var updated = res.order;
+    closePendingOrderEdit();
+    showTopAlertBanner('✏️ 예약 주문 수정 · ' + updated.name + ' ' + fmtNum(updated.qty) + '주 · ' + pendingOrderConditionText(updated));
+    cardToastFallback('✏️ 예약 주문을 수정했어요 · ' + updated.name + ' ' + fmtNum(updated.qty) + '주 · ' + pendingOrderConditionText(updated));
+    return res;
   }
 
   // 예약 주문 1건을 실제 모의 체결 (체결 단가는 예약한 지정가/목표가)
@@ -8125,7 +8468,7 @@
 
   // v1.6.2: 개미굴 앱 전체 기능 매뉴얼 — systemInstruction 에 함께 넣어 AI 가 메뉴·화면·버튼 이름·동작을 정확히 알게 한다.
   var HELPER_APP_MANUAL = [
-    '[개미굴 (v2.1.4) 앱 기능 매뉴얼]',
+    '[개미굴 (v2.1.5) 앱 기능 매뉴얼]',
     '1) 상단바: 맨 왼쪽 ☰ 메뉴 버튼 · 제목 `개미굴` 옆 APK 버전 배지(v2.0.4) · 제목 아래 `By KSH` · 장 상태 배지(장중 · 장 시작 전 · 장 마감 · 장 마감 · 시간외 · 휴장 — 주말은 휴장, 평일 마감 후는 장 마감, 시간외 거래가 열려 있을 때만 장 마감 · 시간외) · 오른쪽 `[ 🎶 1/6 | ON ]` 통합 알약 — 왼쪽 `🎶 1/6`(현재 곡 번호)을 누르면 6곡 BGM 곡 선택 모달(`#bgmPickerModal`: 6곡 목록 · 🔁 6곡 자동 릴레이 · ⏭ 다음 곡) · 오른쪽 `🎵 ON/OFF` 배경음악(BGM) 토글(기본 ON, 앱 시작 시 자동재생, 6곡 자동 릴레이 기본 ON, 체결·충전·초기화 목소리 알림이 나올 때 자동으로 볼륨을 줄였다가 복원 — 덕킹) · `새로고침` 버튼. 자동 갱신: 시세·지수 3초, 보유 종목 손익 5초, 추천·급등/급락주 15초, 뉴스 30초, 상세 화면 현재가·호가·분봉 3초.',
     '2) 왼쪽 ☰ 메뉴 순서: ① 🇰🇷 국장(한국 주식/KRW) ② 🇺🇸 미장(미국 주식/USD) — 모의투자 시장 버튼 라벨은 한국 주식/KOR · 미국 주식/USA ③ 🐜 내 개미 정보(모의투자 기록으로 계산한 개미 등급 Lv.N 배지 · 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더(월별 일별 실현손익 달력 · 월간 손익·승률, 날짜를 누르면 그날 매매 내역) → 📊 매매 성과 리포트(모의투자 승률·실현손익·손익비·추이 그래프·종목별 성과를 보여 주는 전용 상세 화면) → 🗓️ 공모주 일정(공모주 청약·상장 일정 — 오늘 청약·상장 종목이 있으면 옆에 `오늘 N건` 배지) → 💧 물타기 계산기(보유·추가 수량으로 새 평단가 계산) → 💸 모의투자 수수료·세금 반영 → (구분선) → 💬 자유게시판(개미굴 유저 실시간 소통 공간 · 내 개미 닉네임으로 글·댓글 작성 · 관리자 📌 공지 상단 고정 · 수익인증 카드) → 🏆 수익률 랭킹(모의투자 수익률 명예의 전당 TOP 10 · 행을 누르면 다른 개미 프로필) → (구분선) → 🌙 다크모드 ④ 🌙 다크모드 ON/OFF(끄면 화이트(라이트) 테마) ⑤ 🔔 알림 설정(국장 평일 08:50 · 09:00 · 15:30 KST / 미장 미국 동부 평일 09:20 · 09:30 · 16:00, 알림 목소리 여자 핑크 / 남자 파랑 — 선택 시 "안녕하세요." 샘플 재생 · 알림 설정 행 오른쪽 🔔 버튼을 누르면 전체 음소거/알림 차단 — 상단바 🔇 표시, BGM·안내 음성·TTS·장 알림 차단, 앱 안 상단 알림 배너는 계속 표시) ⑥ 🔄 앱 업데이트 확인(새 버전이 나오면 앱을 켤 때 자동으로 확인 — 화면·기능만 바뀌는 업데이트는 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` 배너로 바로 적용되고, 앱을 새로 설치해야 하는 업데이트는 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]를 누르면 APK 를 내려받아 설치 화면을 열어요 · 수동으로도 확인 가능) ⑦ 맨 아래 왼쪽: 안경 쓴 개미 `?` 도우미 버튼(누르면 이 도우미 창)',
     '3) 시장 화면(한국/미국 분리): 실시간 지수(코스피·코스닥 / S&P 500·나스닥·다우존스) · 🔥 오늘의 추천종목 TOP 5(RSI 70 이상 `과열 주의`, 60 이상 `단기 과열`) · 📰 관심 종목 실시간 뉴스(국장/미장 분리, 더보기·30초 자동 갱신) · 탭 4개: 관심 종목(사용자 카테고리 생성 · 테마 일괄/개별 추가 · 한국 주식은 카테고리 아래 `주목받는 테마` 카드에서 상승·하락·거래량 TOP 5 테마를 누르면 관련주 현재가·등락률 표시) · 오늘 급등주 · 오늘 급락주(급등주와 같은 UI로 하락률 상위) · 종목 검색',
@@ -8159,6 +8502,7 @@
     '5-28) v2.1.1 OTA 첫 핫 업데이트 테스트: APK 재설치 없이 웹 번들만 v2.1.1(otaCode 4901)로 올린 첫 OTA 업데이트예요. 적용되면 상단 버전 배지가 `v2.1.1`로 바로 바뀌고, 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요. `📌 공지` 글 상세에서는 관리자 계정으로 로그인했을 때만 `🗑 삭제` 옆에 `✏️ 수정` 버튼이 보이고, 누르면 기존 제목·본문·사진이 채워진 수정 화면에서 `수정 완료`로 공지글을 고칠 수 있어요(일반 계정에서는 보이지 않아요).',
     '5-29) v2.1.3 공지사항 메뉴 분리·새 공지 알림 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 맨 위에 `📌 공지사항`(`#btnDrawerNotice`, 부제 `개미굴 필독 공지 · 운영 안내`) 메뉴가 추가돼요. 누르면 전용 공지사항 화면(`#noticeBoardModal`)이 열려 `공지` 말머리 글만 보여요 — 좋아요·댓글은 없고 `📌 공지글에는 좋아요와 댓글을 작성할 수 없어요.` 안내만 표시돼요. 관리자 계정(admin3240)으로 로그인했을 때만 `+ 공지 작성` 버튼과 글 상세의 `✏️ 수정` · `🗑 삭제` 버튼이 보이고, 일반 계정에서는 어느 버튼도 보이지 않는 읽기 전용이에요. `💬 자유게시판`에서는 공지글이 빠지고 일반 글만 보이며(말머리 탭 `전체` · `자유` · `국장` · `미장` · `수익인증`, 글쓰기에도 `📌 공지` 말머리 없음) 공지 작성은 `📌 공지사항` 화면에서만 할 수 있어요. `📌 공지사항` 버튼 옆 숫자 배지(`#drawerNoticeBadge`)는 안 읽은 새 공지 개수를 보여 주고(없으면 숨김), 공지사항을 한 번 열면 최신 공지까지 읽음 처리돼 0으로 사라져요.',
     '5-30) v2.1.4 운영 보호 계정 추가: 관리자 대시보드에서 `개미볶음밥`·`개미버거` 계정은 벤(차단)·임시 비번 초기화 버튼이 보이지 않고 `이 계정은 변경할 수 없습니다.` 안내만 표시돼요. 보호 계정 목록은 앱 업데이트 확인 때 최신 목록을 자동으로 받아와 반영하므로, 새 보호 계정이 추가돼도 앱을 새로 설치하지 않아도 바로 보호돼요.',
+    '5-31) v2.1.5 실시간 채팅 · 사진 전송 · 안 읽은 채팅 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 `💬 실시간 채팅`(`#btnDrawerChat`, 부제 `개미굴 개미들과 실시간으로 이야기해요`, `💬 자유게시판` 바로 아래 · `⚔️ 주간 모의투자 리그` 위)을 누르면 채팅방(`#chatModal`)이 열려요. 내 메시지는 오른쪽 · 다른 개미 메시지는 왼쪽 말풍선으로 보이고, 작성자 닉네임 · `Lv.N` · 대표 칭호 `[칭호]` 배지가 표시되며 작성자를 누르면 `🐜 개미 프로필`이 열려요. 입력창 아래 `📷` 버튼으로 사진을 보낼 수 있고(최대 800px JPEG 자동 압축 · 말풍선 사진을 누르면 크게 보기), 엔터로 전송돼요. 채팅방을 열고 있으면 2초마다 새 메시지를 자동으로 불러오고, 닫혀 있으면 15초마다 안 읽은 메시지 개수를 확인해 `💬 실시간 채팅` 옆 숫자 배지(`#drawerChatBadge`, 99+ 표시)를 갱신해요. 채팅방을 한 번 열면 읽음 처리돼 배지가 사라져요. 내 메시지는 내가 지울 수 있고, 관리자 계정(admin3240)은 모든 메시지를 삭제할 수 있어요. 실시간 채팅은 자유게시판 · 📌 공지사항과 완전히 분리돼 있어 게시판에는 보이지 않아요. 모의투자 `📜 주식 거래내역`에서는 종목을 누르면 해당 종목 상세(차트 + 매수/매도 주문 창)로 바로 이동하고, 예약 주문은 `✏️ 수정` 버튼으로 수량 · 주문금액(단가/목표가)을 바꿀 수 있어요.',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
     '6) 🐜 개미굴 도우미: 헤더 `🔑 AI 설정`에서 Google AI Studio(aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 저장하면 `AI 연결됨`(Gemini AI 모드, 내 모의투자 현황을 알고 답변), 없으면 `내장 모드`(키워드 내장 답변). `AIza...` 키와 `AQ....` 키를 모두 지원하며, 기본 모델은 gemini-3.5-flash-lite 이고, 모델을 찾지 못하면(HTTP 404) AI Studio(generativelanguage)에서 사용 가능한 Gemini 모델(gemini-3.5-flash-lite · gemini-3.5-flash 등)을 목록 조회와 무관하게 차례로 직접 시도하고, 키가 차단(401/403)일 때만 Vertex AI Express 경로로 자동 폴백합니다. 키는 내 폰에만 저장됩니다.',
@@ -8167,7 +8511,7 @@
 
   // v1.6.2: 내장 도우미 — 기능·어플·개미굴·사용법·메뉴·테마·카테고리·뉴스·추천 등 질문에 답하는 전체 구조 안내
   var HELPER_GUIDE_TEXT = [
-    '🐜 개미굴(v2.1.4) 기능 안내',
+    '🐜 개미굴(v2.1.5) 기능 안내',
     '',
     '■ 상단바',
     '· 맨 왼쪽 `☰` 메뉴 버튼 · 제목 `개미굴` 옆 버전 배지(v2.0.4) · `By KSH`',
@@ -8176,7 +8520,7 @@
     '· `새로고침` 버튼',
     '',
     '■ 왼쪽 ☰ 메뉴 (순서대로)',
-    '① 🇰🇷 국장(한국 주식/KRW)  ② 🇺🇸 미장(미국 주식/USD) (모의투자 시장 버튼은 한국 주식/KOR · 미국 주식/USA)  ③ 🐜 내 개미 정보(Lv.N 배지 · 개미 등급 5단계 & 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더 → 📊 매매 성과 리포트 → 🗓️ 공모주 일정 → 💧 물타기 계산기 → 💸 모의투자 수수료·세금 반영 ON/OFF  → 📌 공지사항(필독 공지 · 운영 안내 · 안 읽은 공지 배지) → 💬 자유게시판 → ⚔️ 주간 모의투자 리그 → 🏆 수익률 랭킹  ④ 🌙 다크모드 ⑤ 🔔 알림 설정',
+    '① 🇰🇷 국장(한국 주식/KRW)  ② 🇺🇸 미장(미국 주식/USD) (모의투자 시장 버튼은 한국 주식/KOR · 미국 주식/USA)  ③ 🐜 내 개미 정보(Lv.N 배지 · 개미 등급 5단계 & 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더 → 📊 매매 성과 리포트 → 🗓️ 공모주 일정 → 💧 물타기 계산기 → 💸 모의투자 수수료·세금 반영 ON/OFF  → 📌 공지사항(필독 공지 · 운영 안내 · 안 읽은 공지 배지) → 💬 자유게시판 → 💬 실시간 채팅(사진 전송 · 안 읽은 채팅 배지) → ⚔️ 주간 모의투자 리그 → 🏆 수익률 랭킹  ④ 🌙 다크모드 ⑤ 🔔 알림 설정',
     '· 📊 매매 성과 리포트 — 기간(전체/이번 달/최근 7일)·시장(전체/🇰🇷 국내/🇺🇸 미국) 필터, 누적 실현손익, 매도 기준 승률(익절/손절/본전 횟수), 평균 수익 vs 평균 손실, 손익비(Profit Factor), 실현손익 추이 그래프, 최고 수익·최대 손실 종목, 종목별 상세 성과, 최근 실현손익 체결 내역',
     '· 📅 수익률 캘린더 — ◀ YYYY년 M월 ▶ 이동, 월간 실현손익·월간 승률, 7열 달력(일요일 빨강·토요일 파랑, 매도 실현손익이 있는 날은 수익=연한 빨강 배경 +XX만 / 손실=연한 파랑 배경 -XX만), 날짜를 누르면 선택 강조 + 아래에 `M월 D일 (요일) 매매 내역` · 일별 합계 · 그날 거래 목록(종목명 · 매수/매도 · 수량 · 실현손익 · 수익률)',
     '· 🗓️ 공모주 일정 — 공모주 청약·상장 일정 모달. 상단에 `매일 오전 8:00 자동 업데이트 · 확정 정보 기준` + 마지막 업데이트 시각 + `↻ 새로고침`, 섹션 1 `오늘 청약 · 상장`(청약 중 빨강 / 오늘 상장 파랑 배지 · 종목명 · 확정 공모가 · 청약일 · 상장일 · 주관 증권사 · 기관 경쟁률·의무보유 확약, 없으면 `오늘 청약·상장 종목이 없어요`), 섹션 2 `예정 공모주`(종목명 · 확정/희망 공모가 · 청약일 · 주관 증권사 · 기관 경쟁률, 다음 청약일 순). 오늘 청약·상장 종목이 있으면 드로어 버튼 옆에 `오늘 N건` 배지 표시',
@@ -9263,6 +9607,7 @@
     refreshHangangTemp(false);   // 🌊 v1.6.2: 드로어를 열 때 한강 수온 갱신 (5분 캐시)
     maybeRefreshIpoSchedule();   // 🗓️ v2.0.1: 드로어를 열 때 공모주 일정 갱신 (5분 캐시 · 오늘 N건 배지)
     refreshNoticeUnreadCount(false);   // 🔔 v2.1.3: 드로어를 열 때 안 읽은 새 공지사항 개수 조회
+    refreshChatUnreadCount(false);   // 💬 v2.1.5: 드로어를 열 때 안 읽은 새 채팅 개수 조회
   }
 
   function closeDrawer() {
@@ -14366,14 +14711,39 @@
     if (btnReserveTakeProfit) btnReserveTakeProfit.addEventListener('click', function () { setSellReserveKind('takeProfit'); });
     var btnReserveStopLoss = document.getElementById('btnReserveStopLoss');
     if (btnReserveStopLoss) btnReserveStopLoss.addEventListener('click', function () { setSellReserveKind('stopLoss'); });
-    // 예약 주문 취소 버튼(모의투자 화면 카드 · 상세 주문 카드 아래 공통)
+    // 예약 주문 취소·수정 버튼(모의투자 화면 카드 · 상세 주문 카드 아래 공통)
     [['paperPendingOrdersList'], ['tradePendingOrders']].forEach(function (pair) {
       var listEl = document.getElementById(pair[0]);
       if (listEl) listEl.addEventListener('click', function (e) {
+        var editBtn = e && e.target && e.target.closest ? e.target.closest('[data-edit-order]') : null;
+        if (editBtn) { openPendingOrderEdit(editBtn.getAttribute('data-edit-order')); return; }   // ✏️ v2.1.5: 예약 주문 수정
         var btn = e && e.target && e.target.closest ? e.target.closest('[data-cancel-order]') : null;
         if (btn) cancelPendingOrder(btn.getAttribute('data-cancel-order'));
       });
     });
+    // ✏️ v2.1.5: 예약 주문 수정 모달 (#orderEditModal) — 닫기 · 배경 · 저장 · 취소 · 단가/수량 바꾸면 주문금액 미리보기
+    var btnOrderEditClose = document.getElementById('btnOrderEditClose');
+    if (btnOrderEditClose) btnOrderEditClose.addEventListener('click', closePendingOrderEdit);
+    var orderEditModalEl = document.getElementById('orderEditModal');
+    if (orderEditModalEl) orderEditModalEl.addEventListener('click', function (e) {
+      if (e.target === orderEditModalEl) closePendingOrderEdit();
+    });
+    var orderEditBodyEl = document.getElementById('orderEditBody');
+    if (orderEditBodyEl) {
+      orderEditBodyEl.addEventListener('click', function (e) {
+        var t = e && e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#btnOrderEditSave')) { submitPendingOrderEdit(); return; }
+        if (t.closest('#btnOrderEditCancel')) { closePendingOrderEdit(); return; }
+      });
+      orderEditBodyEl.addEventListener('input', function (e) {
+        var t = e && e.target;
+        if (t && (t.id === 'orderEditPrice' || t.id === 'orderEditQty')) updateOrderEditPreview();
+      });
+      orderEditBodyEl.addEventListener('keydown', function (e) {
+        if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); submitPendingOrderEdit(); }
+      });
+    }
     // 🤖 v2.0.0: AI 매매 가이드라인 — 종목 상세 상단 버튼 · 모달 · 다시 분석 · 원터치(매수 예약/매도 예약/알림 설정)
     var btnAiTradeGuide = document.getElementById('btnAiTradeGuide');
     if (btnAiTradeGuide) btnAiTradeGuide.addEventListener('click', openAiTradeGuide);
@@ -14456,6 +14826,25 @@
     var boardPhotoViewerEl = document.getElementById('boardPhotoViewer');
     if (boardPhotoViewerEl) boardPhotoViewerEl.addEventListener('click', function (e) {
       if (e.target === boardPhotoViewerEl || (e.target && e.target.id === 'btnBoardPhotoViewerClose')) closeBoardPhotoViewer();
+    });
+    // 💬 v2.1.5: 실시간 채팅 — 드로어 버튼 → #chatModal · 닫기/배경 · 새로고침 · 본문/입력창 위임 · 사진 선택 · 엔터 전송
+    var btnDrawerChatEl = document.getElementById('btnDrawerChat');
+    if (btnDrawerChatEl) btnDrawerChatEl.addEventListener('click', openChat);
+    var btnChatCloseEl = document.getElementById('btnChatClose');
+    if (btnChatCloseEl) btnChatCloseEl.addEventListener('click', closeChat);
+    var btnChatRefreshEl = document.getElementById('btnChatRefresh');
+    if (btnChatRefreshEl) btnChatRefreshEl.addEventListener('click', function () { loadChatMessages(true); });
+    var chatModalEl = document.getElementById('chatModal');
+    if (chatModalEl) chatModalEl.addEventListener('click', function (e) { if (e.target === chatModalEl) closeChat(); });
+    var chatBodyEl = document.getElementById('chatBody');
+    if (chatBodyEl) chatBodyEl.addEventListener('click', onChatBodyClick);
+    var chatComposerEl = document.getElementById('chatComposer');
+    if (chatComposerEl) chatComposerEl.addEventListener('click', onChatComposerClick);
+    var chatPhotoInputEl = document.getElementById('chatPhotoInput');
+    if (chatPhotoInputEl) chatPhotoInputEl.addEventListener('change', onChatPhotoChange);
+    var chatInputEl = document.getElementById('chatInput');
+    if (chatInputEl) chatInputEl.addEventListener('keydown', function (e) {
+      if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); submitChatMessage(); }
     });
     // 🏆 v2.0.6: 수익률 랭킹 — 드로어 커뮤니티 영역 버튼 → #rankModal · 닫기 · 배경 · 새로고침 · 행 탭 → 개미 프로필
     var btnDrawerRankEl = document.getElementById('btnDrawerRank');
@@ -14765,6 +15154,8 @@
     document.getElementById('tradeHistoryModal').addEventListener('click', function (e) {
       if (e.target === document.getElementById('tradeHistoryModal')) closeTradeHistoryModal();
     });
+    var tradeHistoryListEl = document.getElementById('tradeHistoryList');
+    if (tradeHistoryListEl) tradeHistoryListEl.addEventListener('click', onTradeHistoryListClick);   // ✏️ v2.1.5: 거래내역 종목 탭 → 종목 상세
     document.getElementById('btnThPrevMonth').addEventListener('click', function () { onTradeHistoryMonthShift(-1); });
     document.getElementById('btnThNextMonth').addEventListener('click', function () { onTradeHistoryMonthShift(1); });
     document.getElementById('btnThFilterAll').addEventListener('click', function () { onTradeHistoryFilterClick('all'); });
@@ -16335,10 +16726,11 @@
   }
   function boardVisiblePosts() {
     /* 📌 v2.1.3: 공지사항 화면은 category === '공지' 글만, 자유게시판은 공지 글을 제외한 일반 글만 */
+    /* 💬 v2.1.5: 실시간 채팅(category === '실시간채팅') 글은 자유게시판·공지사항 어디에도 보이지 않는다 */
     if (boardIsNoticeMode()) {
-      return boardSortPosts(boardState.posts.filter(boardIsNotice));
+      return boardSortPosts(boardState.posts.filter(function (p) { return boardIsNotice(p) && !chatIsChatPost(p); }));
     }
-    var base = boardState.posts.filter(function (p) { return !boardIsNotice(p); });
+    var base = boardState.posts.filter(function (p) { return !boardIsNotice(p) && !chatIsChatPost(p); });
     var list = (boardState.cat === '전체' || BOARD_TABS.indexOf(boardState.cat) < 0)
       ? base
       : base.filter(function (p) { return String(p.category || '') === boardState.cat; });
@@ -16619,10 +17011,12 @@
     boardState.error = '';
     if (boardState.view === 'list') renderBoard();
     boardLoadPromise = Promise.all([
-      boardApi('GET', 'board_posts?select=*&order=created_at.desc&limit=100', null),
+      boardApi('GET', 'board_posts?select=*&category=neq.' + encodeURIComponent(BOARD_CHAT_CAT) + '&order=created_at.desc&limit=100', null),
       boardApi('GET', 'board_comments?select=*&order=created_at.asc&limit=500', null)
     ]).then(function (res) {
       var posts = Array.isArray(res[0]) ? res[0] : [];
+      /* 💬 v2.1.5: 서버 필터(neq.실시간채팅) + 클라이언트 필터로 채팅 글이 게시판에 절대 섞이지 않게 한다 */
+      posts = posts.filter(function (p) { return p && !chatIsChatPost(p); });
       var comments = Array.isArray(res[1]) ? res[1] : [];
       var map = {};
       for (var ci = 0; ci < comments.length; ci++) {
@@ -16656,6 +17050,7 @@
 
   function openBoard() {
     boardCloseDrawerSafe();
+    if (chatState.open) closeChat();   // 💬 v2.1.5: 실시간 채팅이 열려 있으면 닫는다
     boardState.mode = 'board';   // 📌 v2.1.3: 자유게시판 모드 (공지 글 제외)
     boardState.open = true;
     boardState.view = 'list';
@@ -16679,6 +17074,7 @@
   /* 📌 v2.1.3: 📌 공지사항 전용 화면 (#noticeBoardModal) — category === '공지' 글만 표시 */
   function openNoticeBoard() {
     boardCloseDrawerSafe();
+    if (chatState.open) closeChat();   // 💬 v2.1.5: 실시간 채팅이 열려 있으면 닫는다
     boardState.mode = 'notice';
     boardState.open = true;
     boardState.view = 'list';
@@ -17236,6 +17632,589 @@
     return true;
   }
 
+  /* ============================================================
+   * 💬 v2.1.5: 실시간 채팅 (#chatModal)
+   *  - Supabase board_posts 테이블 재사용 · category = '실시간채팅' (자유게시판·공지사항과 완전 분리)
+   *    · 자유게시판/공지사항 조회는 category=neq.실시간채팅 + 클라이언트 필터(boardIsChatPost) 로 차단
+   *  - 메시지: 내 메시지(오른쪽) / 다른 개미(왼쪽) 말풍선 · 닉네임 · Lv.N · 대표 칭호 · 작성자 탭 → 개미 프로필
+   *  - 사진: 게시판과 같은 800px JPEG 0.72 압축 · content 에 [[IMG:...]] 마커 · 말풍선 사진 탭 → #boardPhotoViewer
+   *  - 갱신: 채팅방 열림 → 2초마다 새 메시지(id > 마지막 id) 확인 · 닫힘 → 15초마다 안 읽은 개수 확인 (#drawerChatBadge)
+   *  - 배지: localStorage stockchart.chat_last_seen_id.v1 · 99+ 처리
+   *  - 삭제: 본인 메시지(pin_hash 소유 해시 또는 닉네임 일치) 또는 관리자(authIsAdminSession)
+   *  - 엔터 전송 · 빈/공백 메시지 차단 · 비속어 필터는 게시판 규칙 재사용
+   * ============================================================ */
+  var BOARD_CHAT_CAT = '실시간채팅';
+  var CHAT_LAST_SEEN_KEY = 'stockchart.chat_last_seen_id.v1';
+  var CHAT_POLL_OPEN_MS = 2000;
+  var CHAT_POLL_CLOSED_MS = 15000;
+  var CHAT_FETCH_LIMIT = 50;
+  var CHAT_MAX_LEN = 500;
+  var CHAT_MAX_KEEP = 200;
+  var CHAT_UNREAD_CAP = 99;
+  var CHAT_OWNER_PREFIX = 'chat-owner:';
+  var chatState = {
+    open: false, status: 'idle', error: '', messages: [], loading: false, promise: null,
+    sending: false, errorMsg: '', photoData: null, photoBusy: false, photoError: '', loadedAt: 0
+  };
+  var chatUnreadState = { count: 0, maxId: 0, lastSeenId: 0, loading: false, promise: null, loadedAt: 0 };
+  var chatPollTimer = null;
+  var chatClosedPollTimer = null;
+  var chatToastTimer = null;
+
+  function chatIsChatPost(p) { return String((p && p.category) || '') === BOARD_CHAT_CAT; }
+  function chatToast(msg) {
+    try { toast(msg); } catch (e) {}
+    var el = document.getElementById('chatToast');
+    if (el) {
+      el.textContent = String(msg == null ? '' : msg);
+      if (el.classList) el.classList.add('on');
+      if (chatToastTimer) { try { clearTimeout(chatToastTimer); } catch (e2) {} }
+      chatToastTimer = setTimeout(function () { if (el.classList) el.classList.remove('on'); }, 2200);
+    }
+  }
+  function chatPhotoMsgEl(text, isErr) {
+    chatState.errorMsg = text ? String(text) : '';
+    var el = document.getElementById('chatMsg');
+    if (el) { el.textContent = chatState.errorMsg; el.className = 'board-msg' + (isErr ? ' err' : (chatState.errorMsg ? ' ok' : '')); }
+  }
+
+  /* ---------- 안 읽은 새 채팅 배지 (#drawerChatBadge) ---------- */
+  function chatLastSeenId() {
+    var v = 0;
+    try { v = Number(localStorage.getItem(CHAT_LAST_SEEN_KEY)); } catch (e) { v = 0; }
+    if (!isFinite(v) || v < 0) v = 0;
+    return Math.floor(v);
+  }
+  function chatSetLastSeenId(id) {
+    var n = Number(id);
+    if (!isFinite(n) || n <= 0) return chatLastSeenId();
+    n = Math.floor(n);
+    var cur = chatLastSeenId();
+    if (n < cur) return cur;
+    try { localStorage.setItem(CHAT_LAST_SEEN_KEY, String(n)); } catch (e) {}
+    chatUnreadState.lastSeenId = n;
+    return n;
+  }
+  function chatBadgeText(count) {
+    var c = Math.floor(Number(count) || 0);
+    if (c < 0) c = 0;
+    return c > CHAT_UNREAD_CAP ? (CHAT_UNREAD_CAP + '+') : String(c);
+  }
+  function renderChatUnreadBadge(count) {
+    var badge = document.getElementById('drawerChatBadge');
+    var c = (typeof count === 'number' && isFinite(count)) ? Math.floor(count) : Math.floor(Number(chatUnreadState.count) || 0);
+    if (c < 0) c = 0;
+    chatUnreadState.count = c;
+    if (!badge) return c;
+    if (c > 0) {
+      badge.textContent = chatBadgeText(c);
+      if (badge.classList) badge.classList.remove('hidden');
+      badge.hidden = false;
+      if (badge.setAttribute) badge.setAttribute('aria-label', '안 읽은 새 채팅 ' + c + '개');
+    } else {
+      badge.textContent = '';
+      if (badge.classList) badge.classList.add('hidden');
+      badge.hidden = true;
+      if (badge.setAttribute) badge.setAttribute('aria-label', '안 읽은 새 채팅 없음');
+    }
+    return c;
+  }
+  /* 조회 결과(행 목록: { id, category } 또는 id 목록)에서 안 읽은 채팅 개수 계산 (실시간채팅만) */
+  function chatUnreadCountFromRows(rows) {
+    var lastSeen = chatLastSeenId();
+    var n = 0, maxId = 0;
+    if (Array.isArray(rows)) {
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r == null) continue;
+        if (typeof r === 'object') {
+          if (r.category != null && String(r.category) !== BOARD_CHAT_CAT) continue;   // 프록시가 전체 글을 돌려줘도 실시간채팅만
+          var id = Number(r.id);
+          if (!isFinite(id) || id <= 0) continue;
+          if (id > maxId) maxId = id;
+          if (id > lastSeen) n += 1;
+        } else {
+          var nid = Number(r);
+          if (!isFinite(nid) || nid <= 0) continue;
+          if (nid > maxId) maxId = nid;
+          if (nid > lastSeen) n += 1;
+        }
+      }
+    }
+    return { count: n, maxId: maxId, lastSeen: lastSeen };
+  }
+  function refreshChatUnreadCount(force) {
+    if (!authState.username) { renderChatUnreadBadge(0); return Promise.resolve(0); }
+    if (chatUnreadState.loading && !force && chatUnreadState.promise) return chatUnreadState.promise;
+    chatUnreadState.loading = true;
+    var path = 'board_posts?select=id,category&category=eq.' + encodeURIComponent(BOARD_CHAT_CAT) + '&order=id.desc&limit=200';
+    chatUnreadState.promise = boardApi('GET', path, null).then(function (rows) {
+      chatUnreadState.loading = false;
+      chatUnreadState.promise = null;
+      var info = chatUnreadCountFromRows(Array.isArray(rows) ? rows : []);
+      chatUnreadState.maxId = Math.max(Number(chatUnreadState.maxId) || 0, info.maxId);
+      chatUnreadState.lastSeenId = chatLastSeenId();
+      chatUnreadState.loadedAt = Date.now();
+      if (chatState.open) {
+        chatSetLastSeenId(info.maxId);
+        renderChatUnreadBadge(0);
+      } else {
+        renderChatUnreadBadge(info.count);
+      }
+      return chatUnreadState.count;
+    }, function () {
+      chatUnreadState.loading = false;
+      chatUnreadState.promise = null;
+      renderChatUnreadBadge(chatUnreadState.count);
+      return chatUnreadState.count;
+    });
+    return chatUnreadState.promise;
+  }
+  function markChatSeen() {
+    var maxId = 0;
+    for (var i = 0; i < chatState.messages.length; i++) {
+      var id = Number(chatState.messages[i] && chatState.messages[i].id);
+      if (isFinite(id) && id > maxId) maxId = id;
+    }
+    if ((Number(chatUnreadState.maxId) || 0) > maxId) maxId = Number(chatUnreadState.maxId) || 0;
+    if (maxId > 0) chatSetLastSeenId(maxId);
+    chatUnreadState.lastSeenId = chatLastSeenId();
+    renderChatUnreadBadge(0);
+    return chatUnreadState.lastSeenId;
+  }
+
+  /* ---------- 메시지 상태 · Supabase ---------- */
+  function chatOwnerHash() {
+    var who = String(authState.username || ('nick:' + getAntNickname()));
+    return sha256Hex(CHAT_OWNER_PREFIX + who);
+  }
+  function chatIsMyMessage(m) {
+    if (!m) return false;
+    var h = String(m.pin_hash || '').toLowerCase();
+    if (h) return h === chatOwnerHash();
+    var a = boardParseAuthor(m.nickname);
+    var myNick = getAntNickname();
+    return !!(myNick && a.nick && a.nick === myNick);
+  }
+  function chatNormalizeRow(row) {
+    var r = row || {};
+    return {
+      id: Number(r.id), category: String(r.category || BOARD_CHAT_CAT), title: String(r.title || ''),
+      content: String(r.content || ''), nickname: String(r.nickname || ''), likes: Number(r.likes) || 0,
+      pin_hash: String(r.pin_hash || ''), created_at: String(r.created_at || '')
+    };
+  }
+  function chatSortMessages() {
+    chatState.messages.sort(function (a, b) { return ((Number(a && a.id) || 0) - (Number(b && b.id) || 0)); });
+    return chatState.messages;
+  }
+  function chatMaxId() {
+    var max = 0;
+    for (var i = 0; i < chatState.messages.length; i++) {
+      var id = Number(chatState.messages[i] && chatState.messages[i].id);
+      if (isFinite(id) && id > max) max = id;
+    }
+    return max;
+  }
+  function findChatMessage(id) {
+    var n = Number(id);
+    for (var i = 0; i < chatState.messages.length; i++) if (Number(chatState.messages[i].id) === n) return chatState.messages[i];
+    return null;
+  }
+  function chatListPath(afterId) {
+    var base = 'board_posts?select=*&category=eq.' + encodeURIComponent(BOARD_CHAT_CAT);
+    if (afterId > 0) return base + '&id=gt.' + afterId + '&order=id.asc&limit=100';
+    return base + '&order=id.desc&limit=' + CHAT_FETCH_LIMIT;
+  }
+  function loadChatMessages(force, silent) {
+    var full = !!force || !chatState.messages.length;
+    if (chatState.loading && !force && chatState.promise) return chatState.promise;
+    chatState.loading = true;
+    var afterId = full ? 0 : chatMaxId();
+    if (full && !silent) {
+      chatState.status = chatState.messages.length ? chatState.status : 'loading';
+      chatState.error = '';
+      renderChat();
+    }
+    var path = chatListPath(afterId);
+    chatState.promise = boardApi('GET', path, null).then(function (rows) {
+      chatState.loading = false;
+      chatState.promise = null;
+      var list = Array.isArray(rows) ? rows : [];
+      var incoming = [];
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (!r || !chatIsChatPost(r)) continue;   // 프록시가 전체 글을 돌려줘도 실시간채팅만
+        var n = chatNormalizeRow(r);
+        if (!isFinite(n.id) || n.id <= 0) continue;
+        if (afterId > 0 && n.id <= afterId) continue;
+        incoming.push(n);
+      }
+      if (full) {
+        incoming.sort(function (a, b) { return a.id - b.id; });
+        chatState.messages = incoming;
+      } else if (incoming.length) {
+        var byId = {};
+        for (var k = 0; k < chatState.messages.length; k++) byId[String(chatState.messages[k].id)] = chatState.messages[k];
+        for (var j = 0; j < incoming.length; j++) byId[String(incoming[j].id)] = incoming[j];
+        var merged = [];
+        for (var kk in byId) if (Object.prototype.hasOwnProperty.call(byId, kk)) merged.push(byId[kk]);
+        merged.sort(function (a, b) { return a.id - b.id; });
+        if (merged.length > CHAT_MAX_KEEP) merged = merged.slice(merged.length - CHAT_MAX_KEEP);
+        chatState.messages = merged;
+      }
+      chatState.status = 'ready';
+      chatState.error = '';
+      chatState.loadedAt = Date.now();
+      if (chatState.open) {
+        markChatSeen();
+        if (full || incoming.length) renderChat();
+      }
+      return chatState.messages.slice();
+    }, function () {
+      chatState.loading = false;
+      chatState.promise = null;
+      if (full && !chatState.messages.length) {
+        chatState.status = 'error';
+        chatState.error = '채팅을 불러오지 못했어요. 네트워크 연결을 확인해 주세요.';
+      }
+      if (chatState.open) renderChat();
+      return null;
+    });
+    return chatState.promise;
+  }
+
+  /* ---------- 렌더 ---------- */
+  function boardChatTimeText(iso) {
+    var t = Date.parse(String(iso || ''));
+    if (!isFinite(t)) return '';
+    var d = new Date(t);
+    return boardPad2(d.getHours()) + ':' + boardPad2(d.getMinutes());
+  }
+  function boardChatDayKey(iso) {
+    var t = Date.parse(String(iso || ''));
+    if (!isFinite(t)) return '';
+    var d = new Date(t);
+    return d.getFullYear() + '-' + boardPad2(d.getMonth() + 1) + '-' + boardPad2(d.getDate());
+  }
+  function boardChatDayLabel(iso) {
+    var t = Date.parse(String(iso || ''));
+    if (!isFinite(t)) return '';
+    var d = new Date(t);
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return d.getFullYear() + '.' + boardPad2(d.getMonth() + 1) + '.' + boardPad2(d.getDate()) + ' (' + wd + ')';
+  }
+  function chatMessageHtml(m) {
+    var a = boardParseAuthor(m.nickname);
+    var mine = chatIsMyMessage(m);
+    var parsed = boardParseContent(m.content || '');
+    var hasText = !!parsed.text;
+    var img = parsed.image ? ('<img class="chat-bubble-img' + (hasText ? '' : ' no-text') + '" src="' + esc(parsed.image) + '" alt="채팅 사진 (탭하면 크게 보기)" data-chat-photo="' + esc(String(m.id)) + '">') : '';
+    var textHtml = hasText ? ('<span class="chat-bubble-text">' + esc(parsed.text) + '</span>') : '';
+    var canDel = mine || authIsAdminSession();
+    var authorInner = '<b class="chat-msg-nick">' + esc(a.nick || '개미') + '</b>' +
+      (a.level ? '<span class="board-lv">' + esc(a.level) + '</span>' : '') +
+      boardTitleBadgeHtml(a.title) + boardAuthorBadgeHtml(a.nick);
+    var authorHtml = '<span class="chat-msg-author board-author-link" role="button" tabindex="0" data-chat-author="' + esc(a.nick || '개미') + '" data-chat-author-lv="' + esc(a.level || '') + '">' + authorInner + '</span>';
+    return '<div class="chat-msg ' + (mine ? 'mine' : 'other') + '" data-chat-msg="' + esc(String(m.id)) + '">' +
+      '<div class="chat-msg-head">' + authorHtml +
+        '<span class="chat-msg-time">' + esc(boardChatTimeText(m.created_at)) + '</span>' +
+        (canDel ? '<button type="button" class="chat-msg-del" data-chat-del="' + esc(String(m.id)) + '">삭제</button>' : '') +
+      '</div>' +
+      '<div class="chat-bubble">' + img + textHtml + '</div>' +
+    '</div>';
+  }
+  function chatBodyHtml() {
+    if ((chatState.status === 'loading' || chatState.status === 'idle') && !chatState.messages.length) {
+      return '<div class="chat-state" id="chatStateLoading">채팅을 불러오는 중…</div>';
+    }
+    if (chatState.status === 'error' && !chatState.messages.length) {
+      return '<div class="chat-state chat-state-error" id="chatStateError">' +
+        '<div class="chat-state-title">채팅을 불러오지 못했어요</div>' +
+        '<div class="chat-state-sub">' + esc(chatState.error || '네트워크 연결을 확인해 주세요.') + '</div>' +
+        '<button type="button" class="chat-retry-btn" id="btnChatRetry">↻ 다시 시도</button>' +
+      '</div>';
+    }
+    if (!chatState.messages.length) {
+      return '<div class="chat-state" id="chatStateEmpty">' +
+        '<div class="chat-state-title">아직 채팅 메시지가 없어요</div>' +
+        '<div class="chat-state-sub">첫 메시지를 남겨 보세요!</div>' +
+      '</div>';
+    }
+    var out = '';
+    var prevDay = '';
+    var list = chatSortMessages();
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var day = boardChatDayKey(m.created_at);
+      if (day && day !== prevDay) {
+        out += '<div class="chat-day" data-chat-day="' + esc(day) + '">' + esc(boardChatDayLabel(m.created_at)) + '</div>';
+        prevDay = day;
+      }
+      out += chatMessageHtml(m);
+    }
+    return out;
+  }
+  function chatPhotoPreviewHtml() {
+    var photo = boardSafeImageDataUrl(chatState.photoData || '');
+    if (!photo) return '';
+    return '<div class="chat-photo-preview" id="chatPhotoPreview">' +
+      '<img class="chat-photo-thumb" src="' + esc(photo) + '" alt="보낼 사진 미리보기">' +
+      '<button type="button" class="chat-photo-clear" id="btnChatPhotoClear">✕ 사진 제거</button>' +
+    '</div>';
+  }
+  function renderChatPhotoAttach() {
+    var wrap = document.getElementById('chatPhotoWrap');
+    if (!wrap) return false;
+    wrap.innerHTML = chatPhotoPreviewHtml();
+    return true;
+  }
+  function renderChatComposerState() {
+    var sendBtn = document.getElementById('chatSendBtn');
+    if (sendBtn) { sendBtn.disabled = !!chatState.sending; sendBtn.textContent = chatState.sending ? '전송 중…' : '전송'; }
+    var pic = document.getElementById('btnChatPhotoPick');
+    if (pic) { pic.disabled = !!chatState.photoBusy; pic.textContent = chatState.photoBusy ? '⏳' : '📷'; }
+  }
+  function chatIsAtBottom(el) {
+    if (!el) return true;
+    if (typeof el.scrollHeight !== 'number' || typeof el.clientHeight !== 'number') return true;
+    return (el.scrollHeight - (Number(el.scrollTop) || 0) - el.clientHeight) < 80;
+  }
+  function renderChat() {
+    var body = document.getElementById('chatBody');
+    if (!body) return;
+    var atBottom = chatIsAtBottom(body);
+    body.innerHTML = chatBodyHtml();
+    if (atBottom) { try { body.scrollTop = body.scrollHeight || 0; } catch (e) {} }
+    renderChatPhotoAttach();
+    renderChatComposerState();
+  }
+
+  /* ---------- 사진 ---------- */
+  function handleChatPhotoFile(file) {
+    if (!file) { chatState.photoBusy = false; chatState.photoError = ''; renderChatPhotoAttach(); renderChatComposerState(); return Promise.resolve(null); }
+    var type = String((file && file.type) || '').toLowerCase();
+    var name = String((file && file.name) || '');
+    var size = Number(file && file.size) || 0;
+    if ((type && type.indexOf('image/') !== 0) || (!type && !/\.(jpe?g|png|webp|gif)$/i.test(name))) {
+      chatState.photoBusy = false; chatState.photoError = BOARD_IMG_ERR_TYPE;
+      chatPhotoMsgEl(BOARD_IMG_ERR_TYPE, true); renderChatPhotoAttach(); renderChatComposerState();
+      return Promise.resolve(null);
+    }
+    if (size > BOARD_IMG_MAX_INPUT_BYTES) {
+      chatState.photoBusy = false; chatState.photoError = BOARD_IMG_ERR_SIZE;
+      chatPhotoMsgEl(BOARD_IMG_ERR_SIZE, true); renderChatPhotoAttach(); renderChatComposerState();
+      return Promise.resolve(null);
+    }
+    chatState.photoBusy = true; chatState.photoError = '';
+    chatPhotoMsgEl('사진을 압축하는 중…', false);
+    renderChatComposerState();
+    return boardCompressImageFile(file).then(function (dataUrl) {
+      var safe = boardSafeImageDataUrl(dataUrl);
+      chatState.photoBusy = false;
+      if (!safe) { chatState.photoError = BOARD_IMG_ERR_FAIL; chatPhotoMsgEl(BOARD_IMG_ERR_FAIL, true); renderChatComposerState(); return null; }
+      chatState.photoData = safe; chatState.photoError = '';
+      chatPhotoMsgEl('', false);
+      renderChatPhotoAttach(); renderChatComposerState();
+      return safe;
+    }, function (err) {
+      chatState.photoBusy = false;
+      chatState.photoError = (err && err.message) ? String(err.message) : BOARD_IMG_ERR_FAIL;
+      chatPhotoMsgEl(chatState.photoError, true); renderChatComposerState();
+      return null;
+    });
+  }
+  function removeChatPhoto() {
+    chatState.photoData = null; chatState.photoBusy = false; chatState.photoError = '';
+    chatPhotoMsgEl('', false);
+    renderChatPhotoAttach(); renderChatComposerState();
+    return true;
+  }
+  function onChatPhotoChange(e) {
+    var t = e && e.target;
+    if (!t || t.id !== 'chatPhotoInput') return;
+    var files = t.files;
+    handleChatPhotoFile((files && files.length) ? files[0] : null);
+  }
+  function openChatPhoto(id) {
+    var m = findChatMessage(id);
+    if (!m) return false;
+    var parsed = boardParseContent(m.content || '');
+    if (!parsed.image) return false;
+    return openBoardPhotoViewer(parsed.image);
+  }
+
+  /* ---------- 전송 · 삭제 ---------- */
+  function submitChatMessage() {
+    if (chatState.sending) return Promise.resolve(null);
+    var nick = getAntNickname();
+    if (!nick) { chatPhotoMsgEl('내 개미 정보에서 닉네임을 먼저 정해 주세요!', true); return Promise.resolve(null); }
+    var inp = document.getElementById('chatInput');
+    var text = String(inp && inp.value != null ? inp.value : '').replace(/^\s+|\s+$/g, '');
+    var photo = boardSafeImageDataUrl(chatState.photoData || '');
+    if (!text && !photo) { chatPhotoMsgEl('메시지를 입력해 주세요.', true); return Promise.resolve(null); }
+    if (text.length > CHAT_MAX_LEN) { chatPhotoMsgEl('메시지는 ' + CHAT_MAX_LEN + '자 이내로 입력해 주세요.', true); return Promise.resolve(null); }
+    if (boardContainsProfanity(text)) {
+      chatPhotoMsgEl(BOARD_PROFANITY_MSG, true);
+      chatToast(BOARD_PROFANITY_MSG);
+      return Promise.resolve(null);
+    }
+    if (chatState.photoBusy) { chatPhotoMsgEl('사진을 압축하는 중이에요. 잠시 후 다시 눌러 주세요.', true); return Promise.resolve(null); }
+    var imgMarker = photo ? boardImageMarker(photo) : '';
+    var storedContent = imgMarker ? (text ? (imgMarker + '\n' + text) : imgMarker) : text;
+    var title = text ? text.replace(/\s+/g, ' ').slice(0, 60) : '📷 사진';
+    var payload = { nickname: boardAuthorValue(), category: BOARD_CHAT_CAT, title: title, content: storedContent, likes: 0, pin_hash: chatOwnerHash() };
+    chatState.sending = true;
+    chatPhotoMsgEl('전송 중…', false);
+    renderChatComposerState();
+    return boardApi('POST', 'board_posts', payload).then(function (data) {
+      chatState.sending = false;
+      var row = (Array.isArray(data) && data[0]) ? data[0] : data;
+      if (!row || !row.id) {
+        chatPhotoMsgEl('메시지를 보내지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.', true);
+        renderChatComposerState();
+        return null;
+      }
+      var msg = chatNormalizeRow(row);
+      var exists = false;
+      for (var i = 0; i < chatState.messages.length; i++) if (Number(chatState.messages[i].id) === Number(msg.id)) { exists = true; break; }
+      if (!exists) chatState.messages.push(msg);
+      chatSortMessages();
+      if (inp) inp.value = '';
+      chatState.photoData = null; chatState.photoBusy = false; chatState.photoError = '';
+      chatUnreadState.maxId = Math.max(Number(chatUnreadState.maxId) || 0, Number(msg.id) || 0);
+      markChatSeen();
+      chatPhotoMsgEl('', false);
+      renderChatPhotoAttach();
+      renderChatComposerState();
+      renderChat();
+      chatToast('메시지를 보냈어요.');
+      try { if (inp && inp.focus) inp.focus(); } catch (e) {}
+      return msg;
+    }, function () {
+      chatState.sending = false;
+      chatPhotoMsgEl('메시지를 보내지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.', true);
+      renderChatComposerState();
+      return null;
+    });
+  }
+  function chatDeleteMessage(id) {
+    var m = findChatMessage(id);
+    if (!m) return Promise.resolve(false);
+    if (!chatIsMyMessage(m) && !authIsAdminSession()) {
+      chatToast('본인 메시지 또는 관리자만 삭제할 수 있어요.');
+      return Promise.resolve(false);
+    }
+    var mid = Number(m.id);
+    return boardApi('DELETE', 'board_posts?id=eq.' + encodeURIComponent(String(mid)), null).then(function () {
+      chatState.messages = chatState.messages.filter(function (x) { return Number(x.id) !== mid; });
+      if (chatState.open) renderChat();
+      chatToast('메시지를 삭제했어요.');
+      return true;
+    }, function () {
+      chatToast('메시지를 삭제하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.');
+      return false;
+    });
+  }
+  function chatAskDelete(id) {
+    var m = findChatMessage(id);
+    if (!m) return Promise.resolve(false);
+    var mine = chatIsMyMessage(m);
+    var admin = authIsAdminSession();
+    if (!mine && !admin) {
+      chatToast('본인 메시지 또는 관리자만 삭제할 수 있어요.');
+      return Promise.resolve(false);
+    }
+    var label = (admin && !mine) ? '관리자 권한으로 이 메시지를 삭제할까요?' : '이 메시지를 삭제할까요?';
+    return confirmDialog(label, '삭제').then(function (ok) { if (!ok) return false; return chatDeleteMessage(id); });
+  }
+
+  /* ---------- 열기 · 닫기 · 폴링 ---------- */
+  function chatStartOpenPolling() {
+    chatStopOpenPolling();
+    if (typeof setInterval !== 'function') return null;
+    try { chatPollTimer = setInterval(function () { if (chatState.open) loadChatMessages(false, true); }, CHAT_POLL_OPEN_MS); } catch (e) { chatPollTimer = null; }
+    return chatPollTimer;
+  }
+  function chatStopOpenPolling() {
+    if (chatPollTimer) { try { if (typeof clearInterval === 'function') clearInterval(chatPollTimer); } catch (e) {} chatPollTimer = null; }
+  }
+  function chatStartClosedPolling() {
+    chatStopClosedPolling();
+    if (typeof setInterval !== 'function') return null;
+    try { chatClosedPollTimer = setInterval(function () { if (!chatState.open && authState.username) refreshChatUnreadCount(false); }, CHAT_POLL_CLOSED_MS); } catch (e) { chatClosedPollTimer = null; }
+    return chatClosedPollTimer;
+  }
+  function chatStopClosedPolling() {
+    if (chatClosedPollTimer) { try { if (typeof clearInterval === 'function') clearInterval(chatClosedPollTimer); } catch (e) {} chatClosedPollTimer = null; }
+  }
+  function openChat() {
+    boardCloseDrawerSafe();
+    if (boardState.open) closeBoard();
+    closeBoardPhotoViewer();
+    chatState.open = true;
+    chatState.status = 'loading';
+    chatState.error = '';
+    chatState.errorMsg = '';
+    chatState.photoData = null; chatState.photoBusy = false; chatState.photoError = '';
+    chatState.messages = [];
+    chatState.loading = false; chatState.promise = null;
+    var inp = document.getElementById('chatInput'); if (inp) inp.value = '';
+    var modal = document.getElementById('chatModal');
+    if (modal) boardShowModal(modal);
+    markChatSeen();   // 채팅방을 열면 즉시 읽음 처리(배지 0)
+    renderChat();
+    chatStartOpenPolling();
+    chatStopClosedPolling();
+    return loadChatMessages(true);
+  }
+  function closeChat() {
+    chatState.open = false;
+    chatState.photoData = null; chatState.photoBusy = false; chatState.photoError = '';
+    closeBoardPhotoViewer();
+    var modal = document.getElementById('chatModal');
+    if (modal) boardHideModal(modal);
+    chatStopOpenPolling();
+    chatStartClosedPolling();
+    return true;
+  }
+  function isChatOpen() {
+    if (!chatState.open) return false;
+    var modal = document.getElementById('chatModal');
+    if (!modal) return chatState.open;
+    return boardModalShown(modal);
+  }
+  function chatHandleBack() {
+    if (boardState.photoViewerOpen) { closeBoardPhotoViewer(); return true; }
+    if (!isChatOpen()) return false;
+    closeChat();
+    return true;
+  }
+  function onChatBodyClick(e) {
+    var t = e && e.target;
+    if (!t || !t.closest) return;
+    var el;
+    if ((el = t.closest('[data-chat-author]'))) {
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.preventDefault) e.preventDefault();
+      openOtherAntProfile({ nick: el.getAttribute('data-chat-author') || '', level: el.getAttribute('data-chat-author-lv') || '' });
+      return;
+    }
+    if ((el = t.closest('[data-chat-photo]'))) { openChatPhoto(el.getAttribute('data-chat-photo')); return; }
+    if ((el = t.closest('[data-chat-del]'))) { chatAskDelete(el.getAttribute('data-chat-del')); return; }
+    if ((el = t.closest('#btnChatRetry'))) { loadChatMessages(true); return; }
+  }
+  function onChatComposerClick(e) {
+    var t = e && e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#btnChatPhotoPick')) {
+      var pi = document.getElementById('chatPhotoInput');
+      if (pi && pi.click) { try { pi.click(); } catch (e2) {} }
+      return;
+    }
+    if (t.closest('#btnChatPhotoClear')) { removeChatPhoto(); return; }
+    if (t.closest('#chatSendBtn')) { submitChatMessage(); return; }
+  }
 
   /* ============================================================
    * 🏆 v2.0.6: 모의투자 수익률 랭킹 (명예의 전당 · #rankModal)
@@ -18394,6 +19373,7 @@
     startAuthHeartbeat();
     authTouchNow();
     refreshNoticeUnreadCount(true);   // 🔔 v2.1.3: 로그인하면 안 읽은 새 공지사항 개수 조회
+    refreshChatUnreadCount(true);   // 💬 v2.1.5: 로그인하면 안 읽은 새 채팅 개수 조회
     return { ok: true, username: authState.username, isAdmin: authState.isAdmin };
   }
 
@@ -18502,6 +19482,7 @@
       startAuthHeartbeat();
       authTouchNow();
       refreshNoticeUnreadCount(true);   // 🔔 v2.1.3: 자동 로그인(앱 시작) → 안 읽은 새 공지사항 개수 조회
+      refreshChatUnreadCount(true);   // 💬 v2.1.5: 자동 로그인(앱 시작) → 안 읽은 새 채팅 개수 조회
       return row;
     }, function () {
       authState.username = '';
@@ -18877,11 +19858,13 @@
     var modal = document.getElementById('modal');
     if (!modal.classList.contains('hidden')) { closeModal(false); return true; }
     if (isUpdateModalOpen()) { closeUpdateModal(); return true; }
+    if (isOrderEditOpen()) { closePendingOrderEdit(); return true; }   // ✏️ v2.1.5: 예약 주문 수정 모달
     if (isReleaseNotesOpen()) { closeReleaseNotes(); return true; }
     if (isAiGuideOpen()) { closeAiTradeGuide(); return true; }
     if (isOtherAntProfileOpen()) { closeOtherAntProfile(); return true; }
     if (isAdminDashboardOpen()) { closeAdminDashboard(); return true; }
     if (isRankOpen()) { closeRanking(); return true; }
+    if (isChatOpen()) { chatHandleBack(); return true; }   // 💬 v2.1.5: 실시간 채팅 모달
     if (isBoardOpen()) { boardHandleBack(); return true; }
     if (isAntProfileOpen()) { closeAntProfile(); return true; }
     if (isIpoScheduleOpen()) { closeIpoSchedule(); return true; }
@@ -19007,6 +19990,9 @@
     authInit();                  // 🔐 v2.0.5: 로그인·회원가입 화면 이벤트 연결
     renderNoticeUnreadBadge();   // 🔔 v2.1.3: 안 읽은 새 공지사항 개수 배지 초기 렌더
     refreshNoticeUnreadCount(false);   // 🔔 v2.1.3: 앱 시작 시 새 공지사항 개수 조회
+    renderChatUnreadBadge();   // 💬 v2.1.5: 안 읽은 새 채팅 개수 배지 초기 렌더
+    refreshChatUnreadCount(false);   // 💬 v2.1.5: 앱 시작 시 새 채팅 개수 조회
+    chatStartClosedPolling();   // 💬 v2.1.5: 채팅방이 닫혀 있을 때 15초마다 안 읽은 채팅 개수 확인
     startSplash();
   }
 
@@ -19019,6 +20005,10 @@
     newsCodes: newsCodes, parseNewsBlocks: parseNewsBlocks, mergeNewsLists: mergeNewsLists,
     refreshNews: refreshNews, toggleNewsMore: toggleNewsMore, openNewsUrl: openNewsUrl, renderNews: renderNews,
     pickAnalyzeFromCandles: pickAnalyzeFromCandles, selectPicks: selectPicks, loadPicks: loadPicks, renderPicks: renderPicks,
+    // ⚡ v2.1.5: 추천종목 TOP 5 거래대금·일중 변동폭 주도주
+    pickRowHtml: pickRowHtml, pickIsUsMarket: pickIsUsMarket, fmtPickKrwValue: fmtPickKrwValue, fmtPickUsdValue: fmtPickUsdValue,
+    fmtPickTradeValue: fmtPickTradeValue, fmtPickRangeText: fmtPickRangeText, pickMomentumTag: pickMomentumTag, pickApplyMomentumMeta: pickApplyMomentumMeta,
+    fetchPickMarket: fetchPickMarket, fetchPickCandidates: fetchPickCandidates, fallbackPick: fallbackPick,
     parseUsQuote: parseUsQuote, parseUsCandles: parseUsCandles, normalizeUsForeignItem: normalizeUsForeignItem,
     fetchUsForeignList: fetchUsForeignList, fetchUsBasic: fetchUsBasic, fetchUsdKrw: fetchUsdKrw,
     // 💵💰 v1.10.0: 실시간 USD/KRW 환율 배지 · 종목 상세 배당 정보
@@ -19043,6 +20033,8 @@
     paperHistoryMonthKey: paperHistoryMonthKey, shiftHistoryMonth: shiftHistoryMonth,
     defaultHistoryMonth: defaultHistoryMonth, historyEntriesForMonth: historyEntriesForMonth,
     getPaperHistory: function () { return paperHistory.slice(); },
+    getCurrentCode: e_code_safe,
+    openTradeHistoryStock: openTradeHistoryStock, onTradeHistoryListClick: onTradeHistoryListClick,   // ✏️ v2.1.5: 거래내역 종목 탭 → 종목 상세
     loadPaperHistory: loadPaperHistory, recordPaperHistory: recordPaperHistory,
     paperRecordRealizedPnl: paperRecordRealizedPnl, holdingAvgPrice: holdingAvgPrice,
     // 📊 v1.9.0: 매매 성과 리포트 (드로어 전용 상세 모달 · #paperTab 에는 없음)
@@ -19141,6 +20133,27 @@
     renderNoticeUnreadBadge: renderNoticeUnreadBadge, refreshNoticeUnreadCount: refreshNoticeUnreadCount,
     markNoticesSeen: markNoticesSeen, noticeUnreadCountFromRows: noticeUnreadCountFromRows,
     getNoticeUnreadState: function () { return JSON.parse(JSON.stringify({ count: noticeUnreadState.count, maxId: noticeUnreadState.maxId, lastSeenId: noticeUnreadState.lastSeenId, loading: !!noticeUnreadState.loading, loadedAt: noticeUnreadState.loadedAt })); },
+    // 💬 v2.1.5: 실시간 채팅 (#chatModal · category '실시간채팅')
+    BOARD_CHAT_CAT: BOARD_CHAT_CAT, CHAT_LAST_SEEN_KEY: CHAT_LAST_SEEN_KEY, CHAT_POLL_OPEN_MS: CHAT_POLL_OPEN_MS, CHAT_POLL_CLOSED_MS: CHAT_POLL_CLOSED_MS,
+    CHAT_FETCH_LIMIT: CHAT_FETCH_LIMIT, CHAT_MAX_LEN: CHAT_MAX_LEN, CHAT_UNREAD_CAP: CHAT_UNREAD_CAP,
+    chatIsChatPost: chatIsChatPost, chatLastSeenId: chatLastSeenId, chatSetLastSeenId: chatSetLastSeenId,
+    chatBadgeText: chatBadgeText, renderChatUnreadBadge: renderChatUnreadBadge, chatUnreadCountFromRows: chatUnreadCountFromRows,
+    refreshChatUnreadCount: refreshChatUnreadCount, markChatSeen: markChatSeen,
+    chatOwnerHash: chatOwnerHash, chatIsMyMessage: chatIsMyMessage, chatNormalizeRow: chatNormalizeRow,
+    chatMaxId: chatMaxId, findChatMessage: findChatMessage, chatListPath: chatListPath,
+    loadChatMessages: loadChatMessages, renderChat: renderChat, chatBodyHtml: chatBodyHtml, chatMessageHtml: chatMessageHtml,
+    boardChatTimeText: boardChatTimeText, boardChatDayKey: boardChatDayKey, boardChatDayLabel: boardChatDayLabel,
+    openChat: openChat, closeChat: closeChat, isChatOpen: isChatOpen, chatHandleBack: chatHandleBack,
+    submitChatMessage: submitChatMessage, chatDeleteMessage: chatDeleteMessage, chatAskDelete: chatAskDelete,
+    chatStartOpenPolling: chatStartOpenPolling, chatStopOpenPolling: chatStopOpenPolling,
+    chatStartClosedPolling: chatStartClosedPolling, chatStopClosedPolling: chatStopClosedPolling,
+    handleChatPhotoFile: handleChatPhotoFile, removeChatPhoto: removeChatPhoto, renderChatPhotoAttach: renderChatPhotoAttach,
+    onChatPhotoChange: onChatPhotoChange, openChatPhoto: openChatPhoto, onChatBodyClick: onChatBodyClick, onChatComposerClick: onChatComposerClick,
+    getChatStateRef: function () { return chatState; },
+    getChatUnreadStateRef: function () { return chatUnreadState; },
+    getChatState: function () { return JSON.parse(JSON.stringify({ open: chatState.open, status: chatState.status, error: chatState.error, messages: chatState.messages, loading: !!chatState.loading, sending: !!chatState.sending, errorMsg: chatState.errorMsg, photoAttached: !!chatState.photoData, photoBusy: !!chatState.photoBusy, photoError: chatState.photoError, loadedAt: chatState.loadedAt })); },
+    getChatMessages: function () { return JSON.parse(JSON.stringify(chatState.messages)); },
+    getChatUnreadState: function () { return JSON.parse(JSON.stringify({ count: chatUnreadState.count, maxId: chatUnreadState.maxId, lastSeenId: chatUnreadState.lastSeenId, loading: !!chatUnreadState.loading, loadedAt: chatUnreadState.loadedAt })); },
     loadBoardPosts: loadBoardPosts, openBoardDetail: openBoardDetail, openBoardWrite: openBoardWrite, boardGoList: boardGoList,
     openBoardEditPost: openBoardEditPost, boardCancelEdit: boardCancelEdit,
     setBoardCat: setBoardCat, setBoardWriteCat: setBoardWriteCat, submitBoardPost: submitBoardPost, submitBoardComment: submitBoardComment,
@@ -19370,6 +20383,13 @@
     registerPendingOrder: registerPendingOrder, cancelPendingOrder: cancelPendingOrder,
     pendingOrderConditionMet: pendingOrderConditionMet, pendingOrderConditionText: pendingOrderConditionText,
     pendingOrderRowHtml: pendingOrderRowHtml, pendingOrdersForCode: pendingOrdersForCode, renderPendingOrders: renderPendingOrders,
+    // ✏️ v2.1.5: 예약 주문 수정 (#orderEditModal)
+    findPendingOrder: findPendingOrder, isOrderEditOpen: isOrderEditOpen, orderEditRate: orderEditRate,
+    orderEditNormalizePrice: orderEditNormalizePrice, orderEditNormalizeQty: orderEditNormalizeQty,
+    validatePendingOrderEdit: validatePendingOrderEdit, updatePendingOrder: updatePendingOrder,
+    orderEditBodyHtml: orderEditBodyHtml, renderOrderEditModal: renderOrderEditModal, updateOrderEditPreview: updateOrderEditPreview,
+    openPendingOrderEdit: openPendingOrderEdit, closePendingOrderEdit: closePendingOrderEdit, submitPendingOrderEdit: submitPendingOrderEdit,
+    getOrderEditState: function () { return JSON.parse(JSON.stringify({ open: orderEditState.open, id: orderEditState.id, error: orderEditState.error, priceInput: orderEditState.priceInput, qtyInput: orderEditState.qtyInput })); },
     checkPendingOrders: checkPendingOrders, executeReservedOrder: executeReservedOrder,
     getOrderMode: function () { return orderMode; }, setOrderMode: setOrderMode, renderTradeModeUI: renderTradeModeUI,
     getSellReserveKind: function () { return sellReserveKind; }, setSellReserveKind: setSellReserveKind,
