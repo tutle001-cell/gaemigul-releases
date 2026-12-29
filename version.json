@@ -1,28 +1,28 @@
 {
-  "versionCode": 55,
-  "versionName": "2.1.7",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.7/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.7",
+  "versionCode": 56,
+  "versionName": "2.1.8",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.8/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.8",
   "notes": [
-    "❤️ 종목 상세 화면 새로고침 옆에 하트 버튼이 생겼어요",
-    "🤍 빈 하트를 누르면 나의 관심 종목에 바로 추가되고 빨간 하트로 바뀌어요",
-    "❤️ 이미 관심종목에 있으면 하트를 누르는 것만으로 관심종목에서 뺄 수 있어요",
-    "📱 관심종목 목록 · 홈 화면 위젯 · 클라우드 저장에 자동 반영돼요",
-    "📊 모의투자 손익 상세 창에서도 보유 종목의 현재 평단가를 함께 볼 수 있어요",
-    "🖥️ 미리보기(개미굴 버전 1)에도 같은 하트 버튼과 손익 상세 평단가를 반영했어요"
+    "🕗 국내 시간외 단일가가 열려 있는 동안 상단 장 상태 배지와 종목 상세 상태가 '장 마감 · 시간외'로 표시돼요",
+    "✅ 정규장이 끝난 뒤에는 '장중'으로 잘못 표시되지 않아요 (시간외가 끝나면 장 마감 · 주말은 휴장)",
+    "⏱ 시간외 시간대에도 즉시 모의 매수·매도는 그대로 가능해요",
+    "🏷️ 모의투자 주문 화면에서 즉시 체결 모드일 때 주문 단가 옆 문구가 '(현재 시장가)'로 표시돼요",
+    "✏️ 예약 주문 모드에서는 지금처럼 '(희망 매수·매도가)'로 표시돼요",
+    "🖥️ 미리보기(개미굴 버전 1)에도 같은 시간외 상태 표시와 주문 단가 문구를 반영했어요"
   ],
   "protectedAccounts": [
     "bokkeumbap98",
     "burgerkim02",
     "buffettkim91"
   ],
-  "otaVersion": "2.1.7",
-  "otaCode": 5500,
-  "otaMinVersionCode": 55,
+  "otaVersion": "2.1.8",
+  "otaCode": 5600,
+  "otaMinVersionCode": 56,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "bb96edb0bae1fbb165310e7d9370a824db2464090d4789d25d1583d4d480e9ea"
+      "sha256": "0a6d32770538baf0ae6eb82dd6dd56005de2154a42906b8637d5603cd0c76b9d"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
@@ -30,8 +30,8 @@
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "750279f916478f7f4bc73978ae3595fbc805f3f3e3699d7dc02efa7efa148ee6"
+      "sha256": "91e43628a1544ad79a9c13f004ed6f0b7f261f3ad5c2a2ce8957bf59a557d0c8"
     }
   },
-  "publishedAt": "2026-12-29T04:40:00Z"
+  "publishedAt": "2026-12-29T07:10:00Z"
 }

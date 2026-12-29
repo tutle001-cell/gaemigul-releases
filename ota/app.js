@@ -11,13 +11,13 @@
   /* ============================================================
    * 1. 기본 데이터 / 상수
    * ============================================================ */
-  var APP_VERSION = '2.1.7';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 55;     // v2.1.7: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.7 → 5500).
+  var APP_VERSION = '2.1.8';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
+  var APP_VERSION_CODE = 56;     // v2.1.8: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.8 → 5600).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 5500;
+  var APP_OTA_CODE = 5600;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
@@ -363,6 +363,18 @@
   /* 📢 v1.8.0: 업데이트 공지 모달 (#releaseNotesModal) */
   var releaseNotesOpen = false;
   var APP_RELEASE_NOTES = [
+    {
+      version: '2.1.8',
+      title: '🕗 시간외 상태 배지 · 모의투자 주문 단가 문구 수정',
+      items: [
+        '🕗 국내 시간외 단일가가 열려 있는 동안 상단 장 상태 배지와 종목 상세 상태가 `장 마감 · 시간외`로 표시돼요',
+        '✅ 정규장이 끝난 뒤에는 다시 `장중`으로 잘못 표시되지 않아요 (장 마감 후에는 `장 마감` · 주말은 `휴장`)',
+        '⏱ 시간외 시간대에도 즉시 모의 매수·매도는 그대로 가능해요',
+        '🏷️ 모의투자 주문 화면에서 즉시 체결 모드일 때 `주문 단가` 옆 문구가 `(현재 시장가)`로 표시돼요',
+        '✏️ 예약 주문 모드에서는 지금처럼 `(희망 매수·매도가)`로 표시돼요',
+        '🖥️ 미리보기(개미굴 버전 1)에도 같은 시간외 상태 표시와 주문 단가 문구를 반영했어요'
+      ]
+    },
     {
       version: '2.1.7',
       title: '❤️ 종목 상세 하트 버튼 — 관심종목 간편 등록·해제',
@@ -1274,7 +1286,10 @@
       overStatus: oi.overStatus,
       overSession: oi.overSession,
       tradedAt: d.localTradedAt || '',
-      overPrice: d.overMarketPriceInfo ? num(d.overMarketPriceInfo.overPrice) : null
+      overPrice: d.overMarketPriceInfo ? num(d.overMarketPriceInfo.overPrice) : null,
+      // 🕗 v2.1.8: 시간외 체결 시각 · 시장 상태 세부 구분 — 국내 시간외 단일가 판정에 쓴다
+      overTradedAt: d.overMarketPriceInfo ? (d.overMarketPriceInfo.localTradedAt || '') : '',
+      marketDetail: String(d.marketStatusDetailType || '').toLowerCase()
     };
   }
 
@@ -1302,7 +1317,9 @@
       overSession: oi.overSession,
       tradedAt: d.localTradedAt || '',
       currency: d.currencyType ? (d.currencyType.code || 'USD') : 'USD',
-      overPrice: d.overMarketPriceInfo ? num(d.overMarketPriceInfo.overPrice) : null
+      overPrice: d.overMarketPriceInfo ? num(d.overMarketPriceInfo.overPrice) : null,
+      overTradedAt: d.overMarketPriceInfo ? (d.overMarketPriceInfo.localTradedAt || '') : '',
+      marketDetail: String(d.marketStatusDetailType || '').toLowerCase()
     };
   }
 
@@ -3310,7 +3327,16 @@
         var ms = (q.marketStatus || '').toUpperCase();
         var ovs = (q.overStatus || '').toUpperCase();
         var sess = q.session || '';
-        if (ms === 'OPEN' || (sess === 'regularMarket' && ms !== 'CLOSE')) open++;
+        var ovsess = String(q.overSession || '').toUpperCase();
+        // 🕗 v2.1.8: 국내는 marketStatus OPEN 이어도 정규장이 실제로 진행 중인지(krLive)로 장중으로 센다
+        //           (시간외 단일가 중 · 장 마감 후 · 주말이면 OPEN 이라도 장중이 아니다)
+        var krLive = currentMarket === 'US' ? true : isKrRegularLive(q, nowMs);
+        if (ms === 'OPEN' || (sess === 'regularMarket' && ms !== 'CLOSE')) {
+          if (krLive) open++;
+          else if (ovs === 'OPEN' && (sess === 'preMarket' || ovsess === 'PRE_MARKET')) pre++;
+          else if (ovs === 'OPEN' && (sess === 'afterMarket' && ovs === 'OPEN' || ovsess === 'AFTER_MARKET')) after++;
+          else close++;
+        }
         else if (sess === 'preMarket' && ovs === 'OPEN') pre++;
         else if (sess === 'afterMarket' && ovs === 'OPEN') after++;
         else if (ms === 'CLOSE') close++;
@@ -4355,12 +4381,73 @@
     return currentCode || '';
   }
 
+  /* 🕗 v2.1.8: 국내 시간외 단일가(장 마감 후) 판정 —
+   *  네이버 국내 실시간 시세는 정규장(09:00~15:30)이 끝나고 시간외 단일가가 열려 있는 동안에도
+   *  marketStatus 'OPEN' · marketSessionType 'regularMarket' 을 그대로 내려 주고, 정규장 체결 시각
+   *  (localTradedAt)은 15:30:00 에 멈춰 있다. 반면 overMarketPriceInfo 는
+   *  { tradingSessionType: 'AFTER_MARKET', overMarketStatus: 'OPEN', localTradedAt: <계속 갱신> } 이다.
+   *  (2026-12-29 15:53 KST 실측: marketStatus OPEN · detail break · tradedAt 15:30:00 · over AFTER_MARKET OPEN · over tradedAt 15:53:55)
+   *  → over 쪽이 AFTER_MARKET · OPEN 이면서 '정규장이 실제로 열려 있지 않다'는 근거가 있을 때만
+   *    시간외로 본다(정규장 중 오판 방지). 미국 주식(프리/애프터)에는 쓰지 않는다. */
+  function isoTimeMs(s) {
+    if (!s) return null;
+    var t = Date.parse(String(s).replace(/(\.\d{3})\d+/, '$1'));
+    return isNaN(t) ? null : t;
+  }
+
+  function isKrAfterMarketOpen(q, nowMs) {
+    if (!q) return false;
+    var ovs = String(q.overStatus || '').toUpperCase();
+    if (ovs !== 'OPEN') return false;
+    var ovsess = String(q.overSession || '').toUpperCase();
+    if (ovsess !== 'AFTER_MARKET' && q.session !== 'afterMarket') return false;
+    nowMs = nowMs == null ? Date.now() : nowMs;
+    // ① 주말(토·일)이면 국내 정규장은 열려 있을 수 없다
+    if (isMarketWeekend('KR', nowMs)) return true;
+    // ② KST 벽시계가 정규장(09:00~15:30) 밖이면 정규장 LIVE 가 아니다 (15:30 이상 · 09:00 미만)
+    var p = kstTimeParts(nowMs);
+    if (p.secOfDay < 9 * 3600 || p.secOfDay >= 15 * 3600 + 30 * 60) return true;
+    // ③ 네이버가 정규장 상태 세부를 'break' 로 보내면 정규장 중이 아니다
+    if (String(q.marketDetail || '').toLowerCase() === 'break') return true;
+    // ④ 정규장 체결 시각이 오늘 정규장 종료(15:30)에 멈춰 있고, 시간외 체결 시각이 그보다 1분 이상 최신
+    var tReg = isoTimeMs(q.tradedAt);
+    var tOver = isoTimeMs(q.overTradedAt);
+    if (tReg != null) {
+      var rp = kstTimeParts(tReg);
+      if (rp.y !== p.y || rp.m !== p.m || rp.d !== p.d) return true;   // 정규장 tradedAt 이 오늘 날짜가 아님(이전 거래일)
+      if (rp.secOfDay >= 15 * 3600 + 30 * 60) return true;            // 오늘 15:30 이후/같음(종료 스냅샷)
+      if (tOver != null && tOver - tReg >= 60000) return true;
+    }
+    return false;
+  }
+
+  /* 🕗 v2.1.8: 국내 정규장이 실제로 진행 중인지 — marketStatus OPEN 이어도 정규장(09:00~15:30) 밖이거나
+   *  시간외 근거(주말 · 세부 'break' · 정규장 체결 시각 정지 등)가 있으면 false. 미국 주식에는 쓰지 않는다. */
+  function isKrRegularLive(q, nowMs) {
+    if (!q) return false;
+    nowMs = nowMs == null ? Date.now() : nowMs;
+    if (isMarketWeekend('KR', nowMs)) return false;
+    var p = kstTimeParts(nowMs);
+    if (p.secOfDay < 9 * 3600 || p.secOfDay >= 15 * 3600 + 30 * 60) return false;
+    if (isKrAfterMarketOpen(q, nowMs)) return false;
+    return true;
+  }
+
   function marketState(q, market, nowMs) {
     var ms = (q.marketStatus || '').toUpperCase();
     var ss = q.session || '';
     var ovs = (q.overStatus || '').toUpperCase();
+    var ovsess = String(q.overSession || '').toUpperCase();
     var mkt = market || currentMarket;
-    if (ms === 'OPEN' || (ss === 'regularMarket' && ms !== 'CLOSE')) return { text: '장중', cls: 'open' };
+    if (ms === 'OPEN' || (ss === 'regularMarket' && ms !== 'CLOSE')) {
+      // 🕗 v2.1.8: 국내 시간외 단일가 중에는 marketStatus OPEN 이 정규장이 아니므로 '장 마감 · 시간외' 로 표시
+      if (mkt !== 'US' && !isKrRegularLive(q, nowMs)) {
+        if (ovs === 'OPEN' && (ovsess === 'PRE_MARKET' || ss === 'preMarket')) return { text: '장 시작 전', cls: '' };
+        if (ovs === 'OPEN' && (ovsess === 'AFTER_MARKET' || ss === 'afterMarket')) return { text: '장 마감 · 시간외', cls: 'after' };
+        return { text: isMarketWeekend(mkt, nowMs) ? '휴장' : '장 마감', cls: '' };
+      }
+      return { text: '장중', cls: 'open' };
+    }
     if (ss === 'preMarket' && ovs === 'OPEN') return { text: '장 시작 전', cls: '' };
     if ((ss === 'afterMarket' && ovs === 'OPEN') || (ms === 'AFTER' && ovs === 'OPEN')) return { text: '장 마감 · 시간외', cls: 'after' };
     if (ms === 'CLOSE' || ovs === 'CLOSE') return { text: isMarketWeekend(mkt, nowMs) ? '휴장' : '장 마감', cls: '' };
@@ -7860,6 +7947,10 @@
         tradePriceEdited = false;
       }
     }
+    // 🏷️ v2.1.8: 주문 단가 라벨 문구 — 즉시 체결은 '(현재 시장가)', 예약 주문은 '(희망 매수·매도가)'
+    var priceHint = document.getElementById('tradePriceHint');
+    if (priceHint) priceHint.textContent = reserved ? '(희망 매수·매도가)' : '(현재 시장가)';
+    if (priceEl && priceEl.setAttribute) priceEl.setAttribute('aria-label', reserved ? '주문 단가 (희망 매수가·매도가)' : '주문 단가 (현재 시장가)');
     var hint = document.getElementById('tradeModeHint');
     if (hint) {
       if (!reserved) hint.textContent = '현재 시장가로 지금 바로 모의 체결해요.';
@@ -8540,7 +8631,7 @@
 
   // v1.6.2: 개미굴 앱 전체 기능 매뉴얼 — systemInstruction 에 함께 넣어 AI 가 메뉴·화면·버튼 이름·동작을 정확히 알게 한다.
   var HELPER_APP_MANUAL = [
-    '[개미굴 (v2.1.7) 앱 기능 매뉴얼]',
+    '[개미굴 (v2.1.8) 앱 기능 매뉴얼]',
     '1) 상단바: 맨 왼쪽 ☰ 메뉴 버튼 · 제목 `개미굴` 옆 APK 버전 배지(v2.0.4) · 제목 아래 `By KSH` · 장 상태 배지(장중 · 장 시작 전 · 장 마감 · 장 마감 · 시간외 · 휴장 — 주말은 휴장, 평일 마감 후는 장 마감, 시간외 거래가 열려 있을 때만 장 마감 · 시간외) · 오른쪽 `[ 🎶 1/6 | ON ]` 통합 알약 — 왼쪽 `🎶 1/6`(현재 곡 번호)을 누르면 6곡 BGM 곡 선택 모달(`#bgmPickerModal`: 6곡 목록 · 🔁 6곡 자동 릴레이 · ⏭ 다음 곡) · 오른쪽 `🎵 ON/OFF` 배경음악(BGM) 토글(기본 ON, 앱 시작 시 자동재생, 6곡 자동 릴레이 기본 ON, 체결·충전·초기화 목소리 알림이 나올 때 자동으로 볼륨을 줄였다가 복원 — 덕킹) · `새로고침` 버튼. 자동 갱신: 시세·지수 3초, 보유 종목 손익 5초, 추천·급등/급락주 15초, 뉴스 30초, 상세 화면 현재가·호가·분봉 3초.',
     '2) 왼쪽 ☰ 메뉴 순서: ① 🇰🇷 국장(한국 주식/KRW) ② 🇺🇸 미장(미국 주식/USD) — 모의투자 시장 버튼 라벨은 한국 주식/KOR · 미국 주식/USA ③ 🐜 내 개미 정보(모의투자 기록으로 계산한 개미 등급 Lv.N 배지 · 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더(월별 일별 실현손익 달력 · 월간 손익·승률, 날짜를 누르면 그날 매매 내역) → 📊 매매 성과 리포트(모의투자 승률·실현손익·손익비·추이 그래프·종목별 성과를 보여 주는 전용 상세 화면) → 🗓️ 공모주 일정(공모주 청약·상장 일정 — 오늘 청약·상장 종목이 있으면 옆에 `오늘 N건` 배지) → 💧 물타기 계산기(보유·추가 수량으로 새 평단가 계산) → 💸 모의투자 수수료·세금 반영 → (구분선) → 💬 자유게시판(개미굴 유저 실시간 소통 공간 · 내 개미 닉네임으로 글·댓글 작성 · 관리자 📌 공지 상단 고정 · 수익인증 카드) → 🏆 수익률 랭킹(모의투자 수익률 명예의 전당 TOP 10 · 행을 누르면 다른 개미 프로필) → (구분선) → 🌙 다크모드 ④ 🌙 다크모드 ON/OFF(끄면 화이트(라이트) 테마) ⑤ 🔔 알림 설정(국장 평일 08:50 · 09:00 · 15:30 KST / 미장 미국 동부 평일 09:20 · 09:30 · 16:00, 알림 목소리 여자 핑크 / 남자 파랑 — 선택 시 "안녕하세요." 샘플 재생 · 알림 설정 행 오른쪽 🔔 버튼을 누르면 전체 음소거/알림 차단 — 상단바 🔇 표시, BGM·안내 음성·TTS·장 알림 차단, 앱 안 상단 알림 배너는 계속 표시) ⑥ 🔄 앱 업데이트 확인(새 버전이 나오면 앱을 켤 때 자동으로 확인 — 화면·기능만 바뀌는 업데이트는 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` 배너로 바로 적용되고, 앱을 새로 설치해야 하는 업데이트는 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]를 누르면 APK 를 내려받아 설치 화면을 열어요 · 수동으로도 확인 가능) ⑦ 맨 아래 왼쪽: 안경 쓴 개미 `?` 도우미 버튼(누르면 이 도우미 창)',
     '3) 시장 화면(한국/미국 분리): 실시간 지수(코스피·코스닥 / S&P 500·나스닥·다우존스) · 🔥 오늘의 추천종목 TOP 5(RSI 70 이상 `과열 주의`, 60 이상 `단기 과열`) · 📰 관심 종목 실시간 뉴스(국장/미장 분리, 더보기·30초 자동 갱신) · 탭 4개: 관심 종목(사용자 카테고리 생성 · 테마 일괄/개별 추가 · 한국 주식은 카테고리 아래 `주목받는 테마` 카드에서 상승·하락·거래량 TOP 5 테마를 누르면 관련주 현재가·등락률 표시) · 오늘 급등주 · 오늘 급락주(급등주와 같은 UI로 하락률 상위) · 종목 검색',
@@ -8577,6 +8668,7 @@
     '5-31) v2.1.5 실시간 채팅 · 사진 전송 · 안 읽은 채팅 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 `💬 실시간 채팅`(`#btnDrawerChat`, 부제 `개미굴 개미들과 실시간으로 이야기해요`, `💬 자유게시판` 바로 아래 · `⚔️ 주간 모의투자 리그` 위)을 누르면 채팅방(`#chatModal`)이 열려요. 내 메시지는 오른쪽 · 다른 개미 메시지는 왼쪽 말풍선으로 보이고, 작성자 닉네임 · `Lv.N` · 대표 칭호 `[칭호]` 배지가 표시되며 작성자를 누르면 `🐜 개미 프로필`이 열려요. 입력창 아래 `📷` 버튼으로 사진을 보낼 수 있고(최대 800px JPEG 자동 압축 · 말풍선 사진을 누르면 크게 보기), 엔터로 전송돼요. 채팅방을 열고 있으면 2초마다 새 메시지를 자동으로 불러오고, 닫혀 있으면 15초마다 안 읽은 메시지 개수를 확인해 `💬 실시간 채팅` 옆 숫자 배지(`#drawerChatBadge`, 99+ 표시)를 갱신해요. 채팅방을 한 번 열면 읽음 처리돼 배지가 사라져요. 내 메시지는 내가 지울 수 있고, 관리자 계정(admin3240)은 모든 메시지를 삭제할 수 있어요. 실시간 채팅은 자유게시판 · 📌 공지사항과 완전히 분리돼 있어 게시판에는 보이지 않아요. 모의투자 `📜 주식 거래내역`에서는 종목을 누르면 해당 종목 상세(차트 + 매수/매도 주문 창)로 바로 이동하고, 예약 주문은 `✏️ 수정` 버튼으로 수량 · 주문금액(단가/목표가)을 바꿀 수 있어요.',
     '5-32) v2.1.6 모의투자 주문 체결 가격 수정: 즉시 체결 모드에서는 주문 단가 입력 칸이 현재 시세로 고정(읽기 전용)되고, 입력한 단가와 관계없이 항상 현재 시장가로 모의 체결돼요. 예약 주문(지정가 매수 · 목표가 이상 익절 · 지정가 이하 손절)도 조건가가 아닌 조건을 충족한 시점의 현재 시세로 체결되고, 체결 금액·수수료·수익률도 그 체결가 기준으로 계산돼요. 그래서 현재가 2,000원인 종목을 1,950원에 매수하거나 2,500원에 매도 신청해도 1,950원·2,500원으로 펌핑되지 않고 실제 시세(2,000원)에 체결돼요. 예약 주문 모드에서는 지금처럼 지정가·목표가를 직접 입력할 수 있어요. 장중 백그라운드에서 체결되는 예약 주문도 현재가로 반영돼요.',
     '5-33) v2.1.7 종목 상세 하트 관심종목 버튼: 종목 상세 화면 오른쪽 위 새로고침(⟳) 버튼 바로 왼쪽에 하트 모양 버튼이 있어요. 관심종목에 없는 종목이면 빈 하트로 보이고, 누르면 나의 관심 종목에 바로 추가되며 하트가 빨갛게 채워져요. 이미 관심종목(어느 그룹이든)에 담긴 종목은 빨간 하트로 보이고, 한 번 더 누르면 관심종목에서 빠지며 빈 하트로 돌아와요. 추가·해제는 관심종목 목록, 홈 화면 위젯, 클라우드 저장에 바로 반영돼요. 또한 모의투자 손익 상세 창(`📊 모의투자 손익 상세`)의 보유 종목 줄에도 `보유 N주 · 평단 OOO원 · 투자 …`처럼 현재 평단가가 함께 표시돼요(미국 주식은 `평단 $…`).',
+    '5-34) v2.1.8 시간외 상태 배지·주문 단가 문구: 국내 정규장이 끝나고 시간외 단일가가 열려 있는 동안에는 상단 장 상태 배지와 종목 상세 상태가 `장 마감 · 시간외`로 표시돼요(이전에는 시간외 중에도 `장중`으로 잘못 표시됐어요). 정규장이 실제로 열려 있지 않다는 근거(주말 · 정규장 시각 밖 · 정규장 체결 시각이 15:30에 멈춰 있고 시간외 체결 시각이 더 최신 등)가 있을 때만 시간외로 판정하고, 시간외가 끝나면 `장 마감`(주말은 `휴장`)으로 돌아가요. 시간외에도 즉시 모의 매수·매도는 그대로 가능해요. 또 모의투자 주문 화면에서 즉시 체결 모드일 때는 `주문 단가` 옆 문구가 `(현재 시장가)`로 표시되고, 예약 주문 모드에서는 `(희망 매수·매도가)`로 표시돼요(입력칸 접근성 이름도 함께 바뀜).',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
     '6) 🐜 개미굴 도우미: 헤더 `🔑 AI 설정`에서 Google AI Studio(aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 저장하면 `AI 연결됨`(Gemini AI 모드, 내 모의투자 현황을 알고 답변), 없으면 `내장 모드`(키워드 내장 답변). `AIza...` 키와 `AQ....` 키를 모두 지원하며, 기본 모델은 gemini-3.5-flash-lite 이고, 모델을 찾지 못하면(HTTP 404) AI Studio(generativelanguage)에서 사용 가능한 Gemini 모델(gemini-3.5-flash-lite · gemini-3.5-flash 등)을 목록 조회와 무관하게 차례로 직접 시도하고, 키가 차단(401/403)일 때만 Vertex AI Express 경로로 자동 폴백합니다. 키는 내 폰에만 저장됩니다.',
@@ -8585,7 +8677,7 @@
 
   // v1.6.2: 내장 도우미 — 기능·어플·개미굴·사용법·메뉴·테마·카테고리·뉴스·추천 등 질문에 답하는 전체 구조 안내
   var HELPER_GUIDE_TEXT = [
-    '🐜 개미굴(v2.1.7) 기능 안내',
+    '🐜 개미굴(v2.1.8) 기능 안내',
     '',
     '■ 상단바',
     '· 맨 왼쪽 `☰` 메뉴 버튼 · 제목 `개미굴` 옆 버전 배지(v2.0.4) · `By KSH`',
@@ -20585,6 +20677,7 @@
     calcVolumeProfile: calcVolumeProfile, computeChartIndicators: computeChartIndicators,
     kstTimeParts: kstTimeParts, etTimeParts: etTimeParts, isUsEasternDst: isUsEasternDst,
     isMarketWeekend: isMarketWeekend, marketState: marketState, updateHeaderStatus: updateHeaderStatus,
+    isoTimeMs: isoTimeMs, isKrAfterMarketOpen: isKrAfterMarketOpen, isKrRegularLive: isKrRegularLive,
     quoteOverInfo: quoteOverInfo, resolveQuoteSession: resolveQuoteSession,
     marketSessionInfo: marketSessionInfo, chartCountdownInfo: chartCountdownInfo,
     chartZoomBy: chartZoomBy, chartZoomIn: chartZoomIn, chartZoomOut: chartZoomOut,
