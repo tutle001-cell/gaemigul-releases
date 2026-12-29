@@ -1,38 +1,37 @@
 {
-  "versionCode": 54,
-  "versionName": "2.1.6",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.6/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.6",
+  "versionCode": 55,
+  "versionName": "2.1.7",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.7/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.7",
   "notes": [
-    "⏱ 즉시 체결은 입력 단가와 관계없이 항상 현재 시장가로 체결돼요",
-    "📈 예약 매수·익절·손절 주문도 조건가가 아닌 현재 시세로 체결돼요",
-    "💰 체결 금액·수수료·수익률이 실제 현재가 기준으로 계산돼요",
-    "🔒 즉시 체결 모드에서는 주문 단가 칸이 현재가로 고정(읽기 전용)돼요",
-    "✏️ 예약 주문은 지금처럼 지정가·목표가를 직접 입력할 수 있어요",
-    "🌙 장중 백그라운드 예약 체결도 현재가로 반영돼요",
-    "🖥️ 미리보기(개미굴 버전 1)에도 같은 체결 가격 수정을 반영했어요"
+    "❤️ 종목 상세 화면 새로고침 옆에 하트 버튼이 생겼어요",
+    "🤍 빈 하트를 누르면 나의 관심 종목에 바로 추가되고 빨간 하트로 바뀌어요",
+    "❤️ 이미 관심종목에 있으면 하트를 누르는 것만으로 관심종목에서 뺄 수 있어요",
+    "📱 관심종목 목록 · 홈 화면 위젯 · 클라우드 저장에 자동 반영돼요",
+    "📊 모의투자 손익 상세 창에서도 보유 종목의 현재 평단가를 함께 볼 수 있어요",
+    "🖥️ 미리보기(개미굴 버전 1)에도 같은 하트 버튼과 손익 상세 평단가를 반영했어요"
   ],
   "protectedAccounts": [
     "bokkeumbap98",
     "burgerkim02",
     "buffettkim91"
   ],
-  "otaVersion": "2.1.6",
-  "otaCode": 5400,
-  "otaMinVersionCode": 54,
+  "otaVersion": "2.1.7",
+  "otaCode": 5500,
+  "otaMinVersionCode": 55,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "53d8e8f899cfa607dc555ff686d94f215950d5143c4182c453e3c49c20e99469"
+      "sha256": "bb96edb0bae1fbb165310e7d9370a824db2464090d4789d25d1583d4d480e9ea"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
-      "sha256": "04282efeda596f2d8e96b511e5f2080a32d1083d960c70a0c338a557a3c78f8a"
+      "sha256": "8557b95ea98fdea8a4ce0b4af135f5ed3be836295cdbb224adf5621b8cd5e626"
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "68ecb7a3bc49e8e24dad61d5a812e684543edec93e38f6e355fdb8fe2bb7f8a8"
+      "sha256": "750279f916478f7f4bc73978ae3595fbc805f3f3e3699d7dc02efa7efa148ee6"
     }
   },
-  "publishedAt": "2026-12-29T04:20:00Z"
+  "publishedAt": "2026-12-29T04:40:00Z"
 }

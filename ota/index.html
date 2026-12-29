@@ -59,7 +59,7 @@
       <div class="title-wrap">
         <div class="title-row">
           <h1 class="app-title">개미굴</h1>
-          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.6</span>
+          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.7</span>
           <!-- 🎶 v2.0.7: 상단 통합 알약 [ 🎶 1/6  ON ] — 왼쪽 #btnBgmPicker(6곡 선택 모달) · 오른쪽 #btnTopBgm(ON/OFF 토글)
                🎶 v2.0.8: 가운데 세로 구분선 제거 — gap 여백만으로 분리 -->
           <div id="bgmPillGroup" class="bgm-pill-group" role="group" aria-label="배경음악">
@@ -333,7 +333,10 @@
         </div>
         <div class="sub-line"><span id="dMarket" class="muted"></span><span id="dCode" class="muted"></span></div>
       </div>
-      <button id="btnDetailRefresh" class="icon-btn" aria-label="새로고침" title="새로고침">⟳</button>
+      <div class="detail-top-actions">
+        <button id="btnDetailWatchHeart" class="icon-btn watch-heart" aria-label="관심종목에 추가" aria-pressed="false" title="관심종목에 추가"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+        <button id="btnDetailRefresh" class="icon-btn" aria-label="새로고침" title="새로고침">⟳</button>
+      </div>
     </header>
 
     <main id="detailBody" class="detail-body">
@@ -794,7 +797,7 @@
         <span class="drawer-item-ico">🔄</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">앱 업데이트 확인</span>
-          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.6 · 최신 버전 확인</span>
+          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.7 · 최신 버전 확인</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>
@@ -803,7 +806,7 @@
         <span class="drawer-item-ico">📢</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">업데이트 공지</span>
-          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.6 주요 변경사항 보기</span>
+          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.7 주요 변경사항 보기</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>

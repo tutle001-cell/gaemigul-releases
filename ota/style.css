@@ -225,6 +225,14 @@ body {
 .icon-btn.spinning { animation: spin 0.9s linear infinite; }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 #btnBack { font-size: 30px; padding-bottom: 4px; }
+/* ❤️ v2.1.7: 종목 상세 상단 — 관심종목 하트 버튼 · 새로고침 버튼 나란히 */
+.detail-top-actions { flex: none; display: flex; align-items: center; gap: 2px; }
+#btnDetailWatchHeart svg { display: block; width: 23px; height: 23px; }
+#btnDetailWatchHeart svg path { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; transition: fill 0.15s ease, stroke 0.15s ease; }
+#btnDetailWatchHeart[aria-pressed="true"] svg path { fill: var(--up); stroke: var(--up); }
+#btnDetailWatchHeart[aria-pressed="true"] { color: var(--up); }
+html.light #btnDetailWatchHeart svg path { stroke: #6F6A5D; }
+html.light #btnDetailWatchHeart[aria-pressed="true"] svg path { fill: var(--up); stroke: var(--up); }
 
 .chip {
   display: inline-flex;
@@ -2446,7 +2454,7 @@ html.light .seed-clear { background: #FFFFFF; border-color: var(--line2); color:
   white-space: nowrap;
 }
 .pdm-badge.us { color: var(--soft-blue); border-color: rgba(245, 230, 163,0.45); background: rgba(245, 230, 163,0.14); }
-.pdm-sub { margin-top: 3px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pdm-sub { margin-top: 3px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.35; word-break: keep-all; }
 .pdm-right { flex: none; text-align: right; }
 .pdm-ret { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pdm-ret.up { color: var(--up); }
