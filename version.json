@@ -1,38 +1,38 @@
 {
-  "versionCode": 53,
-  "versionName": "2.1.5",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.5/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.5",
+  "versionCode": 54,
+  "versionName": "2.1.6",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.6/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.6",
   "notes": [
-    "💬 실시간 채팅 · 📷 사진 전송 · 🔔 안 읽은 채팅 배지 (v2.1.5)",
-    "📜 주식 거래내역에서 종목을 누르면 바로 차트·주문 상세로 이동",
-    "✏️ 예약 주문 수량·주문금액 수정 기능 추가",
-    "⚡ 추천종목 TOP 5 거래대금·변동폭 주도주 표시 추가",
-    "📌 실시간 채팅은 자유게시판·공지사항과 완전히 분리",
-    "⏱ 채팅방 2초 자동 갱신 · 안 읽은 채팅 99+ 배지",
-    "🗑 내 메시지는 내가, 관리자 계정은 모든 메시지 삭제"
+    "⏱ 즉시 체결은 입력 단가와 관계없이 항상 현재 시장가로 체결돼요",
+    "📈 예약 매수·익절·손절 주문도 조건가가 아닌 현재 시세로 체결돼요",
+    "💰 체결 금액·수수료·수익률이 실제 현재가 기준으로 계산돼요",
+    "🔒 즉시 체결 모드에서는 주문 단가 칸이 현재가로 고정(읽기 전용)돼요",
+    "✏️ 예약 주문은 지금처럼 지정가·목표가를 직접 입력할 수 있어요",
+    "🌙 장중 백그라운드 예약 체결도 현재가로 반영돼요",
+    "🖥️ 미리보기(개미굴 버전 1)에도 같은 체결 가격 수정을 반영했어요"
   ],
   "protectedAccounts": [
     "bokkeumbap98",
     "burgerkim02",
     "buffettkim91"
   ],
-  "otaVersion": "2.1.5",
-  "otaCode": 5300,
-  "otaMinVersionCode": 53,
+  "otaVersion": "2.1.6",
+  "otaCode": 5400,
+  "otaMinVersionCode": 54,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "998a08d6fba4e39aaa6e7119f7643f78c15e5193615a94db41a64fc2c18b2cc9"
+      "sha256": "53d8e8f899cfa607dc555ff686d94f215950d5143c4182c453e3c49c20e99469"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
-      "sha256": "9e79a059807acba501e140a79f59484caa216b9bbe90b744d2932bee5aa751df"
+      "sha256": "04282efeda596f2d8e96b511e5f2080a32d1083d960c70a0c338a557a3c78f8a"
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "6a688c83db7a85fdc72dbcb3eb7ba1a3f3fcea242f03bb7e105766d8e066cbbf"
+      "sha256": "68ecb7a3bc49e8e24dad61d5a812e684543edec93e38f6e355fdb8fe2bb7f8a8"
     }
   },
-  "publishedAt": "2026-12-28T13:30:00Z"
+  "publishedAt": "2026-12-29T04:20:00Z"
 }

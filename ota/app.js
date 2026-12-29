@@ -11,13 +11,13 @@
   /* ============================================================
    * 1. 기본 데이터 / 상수
    * ============================================================ */
-  var APP_VERSION = '2.1.5';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 53;     // v2.1.5: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.5 → 5300).
+  var APP_VERSION = '2.1.6';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
+  var APP_VERSION_CODE = 54;     // v2.1.6: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.6 → 5400).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 5300;
+  var APP_OTA_CODE = 5400;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
@@ -363,6 +363,19 @@
   /* 📢 v1.8.0: 업데이트 공지 모달 (#releaseNotesModal) */
   var releaseNotesOpen = false;
   var APP_RELEASE_NOTES = [
+    {
+      version: '2.1.6',
+      title: '⏱ 모의투자 주문 체결 가격 수정 — 현재 시장가 기준 체결',
+      items: [
+        '⏱ 즉시 체결은 입력 단가와 관계없이 항상 현재 시장가로만 체결돼요 (주문 단가 입력 고정)',
+        '📈 예약 매수·익절·손절 주문도 조건가가 아닌 조건 충족 시점의 현재 시세로 체결돼요',
+        '💰 체결 금액·수수료·수익률이 실제 현재 시세 기준으로 계산돼 수익률 펌핑이 사라져요',
+        '🌙 장중 백그라운드에서 체결된 예약 주문도 현재가로 반영돼요',
+        '🔒 즉시 체결 모드에서는 주문 단가 칸이 현재가로 고정(읽기 전용)으로 표시돼요',
+        '✏️ 예약 주문에서는 지금처럼 지정가·목표가를 직접 입력할 수 있어요',
+        '🖥️ 미리보기(개미굴 버전 1)에도 같은 체결 가격 수정을 반영했어요'
+      ]
+    },
     {
       version: '2.1.5',
       title: '💬 실시간 채팅 · 📷 사진 전송 · 🔔 안 읽은 메시지 배지',
@@ -6950,8 +6963,27 @@
     return (isNaN(v) || v < 1) ? 0 : v;
   }
 
-  // 주문 단가(희망 매수가·매도가) — 비어 있거나 0 이하면 현재가로 본다.
+  // ⏱ v2.1.6: 시세 가격을 시장 단위로 정규화 (국내 반올림 · 미국 소수 둘째 자리)
+  function normTradePrice(v, us) {
+    if (v == null || !isFinite(v) || v <= 0) return null;
+    var p = us ? Math.round(v * 100) / 100 : Math.round(v);
+    return (isFinite(p) && p > 0) ? p : null;
+  }
+
+  // ⏱ v2.1.6: 현재 시세(q.price) 기준 체결 단가 — 즉시 체결·예약 체결 모두 이 가격으로만 체결한다.
+  function tradeExecPrice(q, us) {
+    if (!q || q.price == null) return null;
+    return normTradePrice(q.price, us === undefined ? isUS() : !!us);
+  }
+
+  // 주문 단가(희망 매수가·매도가) — 예약 주문에서만 사용자가 입력한 단가를 쓰고,
+  // ⏱ v2.1.6: 즉시 체결은 입력값과 관계없이 항상 현재 시세(q.price)를 쓴다 (지정가 펌핑 방지).
   function tradePriceVal() {
+    if (orderMode !== 'reserved') {
+      var qNow = currentCode ? quotes[currentCode] : null;
+      var execNow = tradeExecPrice(qNow);
+      if (execNow != null) return execNow;
+    }
     var el = document.getElementById('paperPriceInput');
     var v = el ? num(el.value) : null;
     if (v == null || !isFinite(v) || v <= 0) {
@@ -7021,9 +7053,10 @@
     if (!currentCode || !q || q.price == null) { sec.classList.add('hidden'); return; }
     sec.classList.remove('hidden');
     var us = isUS();
-    // 주문 단가: 사용자가 직접 수정하지 않았으면 현재가로 따라간다.
+    // 주문 단가: 예약 주문에서 사용자가 직접 수정하지 않았으면 현재가로 따라간다.
+    // ⏱ v2.1.6: 즉시 체결 모드는 항상 현재가 고정(읽기 전용)으로 유지한다.
     var pEl = document.getElementById('paperPriceInput');
-    if (pEl && !tradePriceEdited) {
+    if (pEl && (orderMode !== 'reserved' || !tradePriceEdited)) {
       var autoPrice = fmtTradePriceInput(q.price);
       if (pEl.value !== autoPrice) pEl.value = autoPrice;
     }
@@ -7185,8 +7218,15 @@
       setTradeMsg(PAPER_MARKET_CLOSED_MSG, 'err');
       return;
     }
-    var price = tradePriceVal();   // 사용자가 수정한 희망 단가(없으면 현재가)
-    if (price == null || price <= 0) { setTradeMsg('주문 단가를 1 이상 입력해 주세요', 'err'); return; }
+    // ⏱ v2.1.6: 즉시 체결은 무조건 현재 시장가(q.price)로만 체결한다. 예약 주문만 입력 단가를 쓴다.
+    var price;
+    if (orderMode !== 'reserved') {
+      price = tradeExecPrice(q);
+      if (price == null) { setTradeMsg('현재 시세를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.', 'err'); return; }
+    } else {
+      price = tradePriceVal();   // 예약 주문: 사용자가 입력한 지정가/목표가
+      if (price == null || price <= 0) { setTradeMsg('주문 단가를 1 이상 입력해 주세요', 'err'); return; }
+    }
     var n = paperQty();
     if (n <= 0) { setTradeMsg('수량을 1주 이상 입력해 주세요', 'err'); return; }
     var us = isUS();
@@ -7714,21 +7754,27 @@
     return res;
   }
 
-  // 예약 주문 1건을 실제 모의 체결 (체결 단가는 예약한 지정가/목표가)
-  function executeReservedOrder(o) {
+  // 예약 주문 1건을 실제 모의 체결
+  // ⏱ v2.1.6: 체결 단가는 예약한 지정가/목표가(o.price)가 아니라 현재 시세(q.price) 기준
+  //   (국내 반올림 · 미국 소수 둘째 자리). 시세가 없을 때만 o.price 로 폴백한다 → 유리한 가격 펌핑 방지.
+  function executeReservedOrder(o, qArg) {
     var us = o.market === 'US';
     var rate = us ? (fxCache.rate || 0) : 1;
     if (us && !rate) return false;
-    var amtLocal = o.price * o.qty;
+    var q = qArg || quotes[o.code] || paperQuotes[o.code] || null;
+    var execPrice = tradeExecPrice(q, us);
+    if (execPrice == null) execPrice = normTradePrice(o.price, us);
+    if (execPrice == null) return false;
+    var amtLocal = execPrice * o.qty;
     var amtKrw = amtLocal * rate;
     var ctx = {
-      side: o.side, code: o.code, nm: o.name, price: o.price, n: o.qty, us: us, rate: rate,
+      side: o.side, code: o.code, nm: o.name, price: execPrice, n: o.qty, us: us, rate: rate,
       amtLocal: amtLocal, amtKrw: amtKrw, reserved: true, orderId: o.id, orderKind: o.kind
     };
     var ok = executePaperTrade(ctx);
     if (ok) {
       var what = o.side === 'buy' ? '매수' : (o.kind === 'stopLoss' ? '손절 매도' : '익절 매도');
-      showTopAlertBanner('⏳ 예약 주문 체결 · ' + o.name + ' ' + fmtNum(o.qty) + '주 ' + what + ' · ' + fmtOrderPrice(o.price, o.market));
+      showTopAlertBanner('⏳ 예약 주문 체결 · ' + o.name + ' ' + fmtNum(o.qty) + '주 ' + what + ' · ' + fmtOrderPrice(execPrice, o.market));
     }
     return !!ok;
   }
@@ -7748,7 +7794,7 @@
       var price = (q && q.price != null) ? q.price : null;
       if (price != null && pendingOrderConditionMet(o, price)) {
         changed = true;
-        if (executeReservedOrder(o)) filled.push(o);
+        if (executeReservedOrder(o, q)) filled.push(o);
         else showTopAlertBanner('⏳ 예약 주문 취소 · ' + o.name + ' (잔액 또는 보유 수량 부족)');
       } else {
         remain.push(o);
@@ -7788,9 +7834,21 @@
     var sl = document.getElementById('btnReserveStopLoss');
     if (tp) { tp.classList.toggle('active', sellReserveKind !== 'stopLoss'); tp.setAttribute('aria-pressed', sellReserveKind !== 'stopLoss' ? 'true' : 'false'); }
     if (sl) { sl.classList.toggle('active', sellReserveKind === 'stopLoss'); sl.setAttribute('aria-pressed', sellReserveKind === 'stopLoss' ? 'true' : 'false'); }
+    // ⏱ v2.1.6: 즉시 체결 모드에서는 주문 단가를 현재 시세로 고정(읽기 전용)한다.
+    var priceEl = document.getElementById('paperPriceInput');
+    if (priceEl) {
+      priceEl.readOnly = !reserved;
+      if (priceEl.classList) priceEl.classList.toggle('readonly', !reserved);
+      if (priceEl.setAttribute) priceEl.setAttribute('aria-readonly', reserved ? 'false' : 'true');
+      if (!reserved) {
+        var qNow = currentCode ? quotes[currentCode] : null;
+        if (qNow && qNow.price != null) priceEl.value = fmtTradePriceInput(qNow.price);
+        tradePriceEdited = false;
+      }
+    }
     var hint = document.getElementById('tradeModeHint');
     if (hint) {
-      if (!reserved) hint.textContent = '입력한 단가로 지금 바로 모의 체결해요.';
+      if (!reserved) hint.textContent = '현재 시장가로 지금 바로 모의 체결해요.';
       else if (sellReserveKind === 'stopLoss') hint.textContent = '예약 주문: 매수는 지정가 이하, 매도(손절)는 지정가 이하로 내려오면 자동 체결해요.';
       else hint.textContent = '예약 주문: 매수는 지정가 이하로 내려오면, 매도(익절)는 목표가 이상으로 오르면 자동 체결해요.';
     }
@@ -8468,7 +8526,7 @@
 
   // v1.6.2: 개미굴 앱 전체 기능 매뉴얼 — systemInstruction 에 함께 넣어 AI 가 메뉴·화면·버튼 이름·동작을 정확히 알게 한다.
   var HELPER_APP_MANUAL = [
-    '[개미굴 (v2.1.5) 앱 기능 매뉴얼]',
+    '[개미굴 (v2.1.6) 앱 기능 매뉴얼]',
     '1) 상단바: 맨 왼쪽 ☰ 메뉴 버튼 · 제목 `개미굴` 옆 APK 버전 배지(v2.0.4) · 제목 아래 `By KSH` · 장 상태 배지(장중 · 장 시작 전 · 장 마감 · 장 마감 · 시간외 · 휴장 — 주말은 휴장, 평일 마감 후는 장 마감, 시간외 거래가 열려 있을 때만 장 마감 · 시간외) · 오른쪽 `[ 🎶 1/6 | ON ]` 통합 알약 — 왼쪽 `🎶 1/6`(현재 곡 번호)을 누르면 6곡 BGM 곡 선택 모달(`#bgmPickerModal`: 6곡 목록 · 🔁 6곡 자동 릴레이 · ⏭ 다음 곡) · 오른쪽 `🎵 ON/OFF` 배경음악(BGM) 토글(기본 ON, 앱 시작 시 자동재생, 6곡 자동 릴레이 기본 ON, 체결·충전·초기화 목소리 알림이 나올 때 자동으로 볼륨을 줄였다가 복원 — 덕킹) · `새로고침` 버튼. 자동 갱신: 시세·지수 3초, 보유 종목 손익 5초, 추천·급등/급락주 15초, 뉴스 30초, 상세 화면 현재가·호가·분봉 3초.',
     '2) 왼쪽 ☰ 메뉴 순서: ① 🇰🇷 국장(한국 주식/KRW) ② 🇺🇸 미장(미국 주식/USD) — 모의투자 시장 버튼 라벨은 한국 주식/KOR · 미국 주식/USA ③ 🐜 내 개미 정보(모의투자 기록으로 계산한 개미 등급 Lv.N 배지 · 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더(월별 일별 실현손익 달력 · 월간 손익·승률, 날짜를 누르면 그날 매매 내역) → 📊 매매 성과 리포트(모의투자 승률·실현손익·손익비·추이 그래프·종목별 성과를 보여 주는 전용 상세 화면) → 🗓️ 공모주 일정(공모주 청약·상장 일정 — 오늘 청약·상장 종목이 있으면 옆에 `오늘 N건` 배지) → 💧 물타기 계산기(보유·추가 수량으로 새 평단가 계산) → 💸 모의투자 수수료·세금 반영 → (구분선) → 💬 자유게시판(개미굴 유저 실시간 소통 공간 · 내 개미 닉네임으로 글·댓글 작성 · 관리자 📌 공지 상단 고정 · 수익인증 카드) → 🏆 수익률 랭킹(모의투자 수익률 명예의 전당 TOP 10 · 행을 누르면 다른 개미 프로필) → (구분선) → 🌙 다크모드 ④ 🌙 다크모드 ON/OFF(끄면 화이트(라이트) 테마) ⑤ 🔔 알림 설정(국장 평일 08:50 · 09:00 · 15:30 KST / 미장 미국 동부 평일 09:20 · 09:30 · 16:00, 알림 목소리 여자 핑크 / 남자 파랑 — 선택 시 "안녕하세요." 샘플 재생 · 알림 설정 행 오른쪽 🔔 버튼을 누르면 전체 음소거/알림 차단 — 상단바 🔇 표시, BGM·안내 음성·TTS·장 알림 차단, 앱 안 상단 알림 배너는 계속 표시) ⑥ 🔄 앱 업데이트 확인(새 버전이 나오면 앱을 켤 때 자동으로 확인 — 화면·기능만 바뀌는 업데이트는 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` 배너로 바로 적용되고, 앱을 새로 설치해야 하는 업데이트는 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]를 누르면 APK 를 내려받아 설치 화면을 열어요 · 수동으로도 확인 가능) ⑦ 맨 아래 왼쪽: 안경 쓴 개미 `?` 도우미 버튼(누르면 이 도우미 창)',
     '3) 시장 화면(한국/미국 분리): 실시간 지수(코스피·코스닥 / S&P 500·나스닥·다우존스) · 🔥 오늘의 추천종목 TOP 5(RSI 70 이상 `과열 주의`, 60 이상 `단기 과열`) · 📰 관심 종목 실시간 뉴스(국장/미장 분리, 더보기·30초 자동 갱신) · 탭 4개: 관심 종목(사용자 카테고리 생성 · 테마 일괄/개별 추가 · 한국 주식은 카테고리 아래 `주목받는 테마` 카드에서 상승·하락·거래량 TOP 5 테마를 누르면 관련주 현재가·등락률 표시) · 오늘 급등주 · 오늘 급락주(급등주와 같은 UI로 하락률 상위) · 종목 검색',
@@ -8503,6 +8561,7 @@
     '5-29) v2.1.3 공지사항 메뉴 분리·새 공지 알림 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 맨 위에 `📌 공지사항`(`#btnDrawerNotice`, 부제 `개미굴 필독 공지 · 운영 안내`) 메뉴가 추가돼요. 누르면 전용 공지사항 화면(`#noticeBoardModal`)이 열려 `공지` 말머리 글만 보여요 — 좋아요·댓글은 없고 `📌 공지글에는 좋아요와 댓글을 작성할 수 없어요.` 안내만 표시돼요. 관리자 계정(admin3240)으로 로그인했을 때만 `+ 공지 작성` 버튼과 글 상세의 `✏️ 수정` · `🗑 삭제` 버튼이 보이고, 일반 계정에서는 어느 버튼도 보이지 않는 읽기 전용이에요. `💬 자유게시판`에서는 공지글이 빠지고 일반 글만 보이며(말머리 탭 `전체` · `자유` · `국장` · `미장` · `수익인증`, 글쓰기에도 `📌 공지` 말머리 없음) 공지 작성은 `📌 공지사항` 화면에서만 할 수 있어요. `📌 공지사항` 버튼 옆 숫자 배지(`#drawerNoticeBadge`)는 안 읽은 새 공지 개수를 보여 주고(없으면 숨김), 공지사항을 한 번 열면 최신 공지까지 읽음 처리돼 0으로 사라져요.',
     '5-30) v2.1.4 운영 보호 계정 추가: 관리자 대시보드에서 `개미볶음밥`·`개미버거` 계정은 벤(차단)·임시 비번 초기화 버튼이 보이지 않고 `이 계정은 변경할 수 없습니다.` 안내만 표시돼요. 보호 계정 목록은 앱 업데이트 확인 때 최신 목록을 자동으로 받아와 반영하므로, 새 보호 계정이 추가돼도 앱을 새로 설치하지 않아도 바로 보호돼요.',
     '5-31) v2.1.5 실시간 채팅 · 사진 전송 · 안 읽은 채팅 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 `💬 실시간 채팅`(`#btnDrawerChat`, 부제 `개미굴 개미들과 실시간으로 이야기해요`, `💬 자유게시판` 바로 아래 · `⚔️ 주간 모의투자 리그` 위)을 누르면 채팅방(`#chatModal`)이 열려요. 내 메시지는 오른쪽 · 다른 개미 메시지는 왼쪽 말풍선으로 보이고, 작성자 닉네임 · `Lv.N` · 대표 칭호 `[칭호]` 배지가 표시되며 작성자를 누르면 `🐜 개미 프로필`이 열려요. 입력창 아래 `📷` 버튼으로 사진을 보낼 수 있고(최대 800px JPEG 자동 압축 · 말풍선 사진을 누르면 크게 보기), 엔터로 전송돼요. 채팅방을 열고 있으면 2초마다 새 메시지를 자동으로 불러오고, 닫혀 있으면 15초마다 안 읽은 메시지 개수를 확인해 `💬 실시간 채팅` 옆 숫자 배지(`#drawerChatBadge`, 99+ 표시)를 갱신해요. 채팅방을 한 번 열면 읽음 처리돼 배지가 사라져요. 내 메시지는 내가 지울 수 있고, 관리자 계정(admin3240)은 모든 메시지를 삭제할 수 있어요. 실시간 채팅은 자유게시판 · 📌 공지사항과 완전히 분리돼 있어 게시판에는 보이지 않아요. 모의투자 `📜 주식 거래내역`에서는 종목을 누르면 해당 종목 상세(차트 + 매수/매도 주문 창)로 바로 이동하고, 예약 주문은 `✏️ 수정` 버튼으로 수량 · 주문금액(단가/목표가)을 바꿀 수 있어요.',
+    '5-32) v2.1.6 모의투자 주문 체결 가격 수정: 즉시 체결 모드에서는 주문 단가 입력 칸이 현재 시세로 고정(읽기 전용)되고, 입력한 단가와 관계없이 항상 현재 시장가로 모의 체결돼요. 예약 주문(지정가 매수 · 목표가 이상 익절 · 지정가 이하 손절)도 조건가가 아닌 조건을 충족한 시점의 현재 시세로 체결되고, 체결 금액·수수료·수익률도 그 체결가 기준으로 계산돼요. 그래서 현재가 2,000원인 종목을 1,950원에 매수하거나 2,500원에 매도 신청해도 1,950원·2,500원으로 펌핑되지 않고 실제 시세(2,000원)에 체결돼요. 예약 주문 모드에서는 지금처럼 지정가·목표가를 직접 입력할 수 있어요. 장중 백그라운드에서 체결되는 예약 주문도 현재가로 반영돼요.',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
     '6) 🐜 개미굴 도우미: 헤더 `🔑 AI 설정`에서 Google AI Studio(aistudio.google.com/apikey)에서 발급받은 Gemini API 키를 저장하면 `AI 연결됨`(Gemini AI 모드, 내 모의투자 현황을 알고 답변), 없으면 `내장 모드`(키워드 내장 답변). `AIza...` 키와 `AQ....` 키를 모두 지원하며, 기본 모델은 gemini-3.5-flash-lite 이고, 모델을 찾지 못하면(HTTP 404) AI Studio(generativelanguage)에서 사용 가능한 Gemini 모델(gemini-3.5-flash-lite · gemini-3.5-flash 등)을 목록 조회와 무관하게 차례로 직접 시도하고, 키가 차단(401/403)일 때만 Vertex AI Express 경로로 자동 폴백합니다. 키는 내 폰에만 저장됩니다.',
@@ -8511,7 +8570,7 @@
 
   // v1.6.2: 내장 도우미 — 기능·어플·개미굴·사용법·메뉴·테마·카테고리·뉴스·추천 등 질문에 답하는 전체 구조 안내
   var HELPER_GUIDE_TEXT = [
-    '🐜 개미굴(v2.1.5) 기능 안내',
+    '🐜 개미굴(v2.1.6) 기능 안내',
     '',
     '■ 상단바',
     '· 맨 왼쪽 `☰` 메뉴 버튼 · 제목 `개미굴` 옆 버전 배지(v2.0.4) · `By KSH`',
@@ -10186,10 +10245,14 @@
       if (!(rate > 0)) {
         rate = us ? (fxCache.rate || (o.amtKrw && o.price * o.qty ? (Number(o.amtKrw) / (Number(o.price) * Number(o.qty))) : 1)) : 1;
       }
-      var amtLocal = o.price * o.qty;
+      // ⏱ v2.1.6: 백그라운드 체결도 네이티브가 기록한 현재가(ex.fillPrice) 기준으로 체결 (없으면 예약가)
+      var execPrice = normTradePrice(ex.fillPrice, us);
+      if (execPrice == null) execPrice = normTradePrice(o.price, us);
+      if (execPrice == null) execPrice = o.price;
+      var amtLocal = execPrice * o.qty;
       var amtKrw = amtLocal * rate;
       var ctx = {
-        side: o.side, code: o.code, nm: o.name, price: o.price, n: o.qty, us: us, rate: rate,
+        side: o.side, code: o.code, nm: o.name, price: execPrice, n: o.qty, us: us, rate: rate,
         amtLocal: amtLocal, amtKrw: amtKrw, reserved: true, orderId: o.id, orderKind: o.kind
       };
       var ok = executePaperTrade(ctx);
@@ -10198,7 +10261,7 @@
       if (ok) {
         applied += 1;
         var what = o.side === 'buy' ? '매수' : (o.kind === 'stopLoss' ? '손절 매도' : '익절 매도');
-        showTopAlertBanner('🎉 예약 주문 체결 · ' + o.name + ' ' + fmtNum(o.qty) + '주 ' + what + ' · ' + fmtOrderPrice(o.price, o.market));
+        showTopAlertBanner('🎉 예약 주문 체결 · ' + o.name + ' ' + fmtNum(o.qty) + '주 ' + what + ' · ' + fmtOrderPrice(execPrice, o.market));
       } else {
         showTopAlertBanner('⏳ 예약 주문 취소 · ' + o.name + ' (잔액 또는 보유 수량 부족)');
       }
@@ -14671,8 +14734,17 @@
       syncAmountFromQty();
       updateTradeUI();
     });
-    // 주문 단가(희망 매수가·매도가) 직접 입력
+    // 주문 단가(희망 매수가·매도가) 직접 입력 — ⏱ v2.1.6: 즉시 체결 모드에서는 입력 무시(현재 시세 고정)
     document.getElementById('paperPriceInput').addEventListener('input', function () {
+      if (orderMode !== 'reserved') {
+        var pNow = document.getElementById('paperPriceInput');
+        var qNow = currentCode ? quotes[currentCode] : null;
+        if (pNow && qNow && qNow.price != null) pNow.value = fmtTradePriceInput(qNow.price);
+        tradePriceEdited = false;
+        if (tradeEditSource === 'amount') syncQtyFromAmount(); else syncAmountFromQty();
+        updateTradeUI();
+        return;
+      }
       tradePriceEdited = true;
       if (tradeEditSource === 'amount') syncQtyFromAmount(); else syncAmountFromQty();
       updateTradeUI();
@@ -20264,6 +20336,7 @@
     refreshPaperQuotes: refreshPaperQuotes, refreshPaperQuotesIfHeld: refreshPaperQuotesIfHeld,
     onPaperHoldingsClick: onPaperHoldingsClick, openPaperHoldingDetail: openPaperHoldingDetail,
     doPaperTrade: doPaperTrade, executePaperTrade: executePaperTrade,
+    normTradePrice: normTradePrice, tradeExecPrice: tradeExecPrice, tradePriceVal: tradePriceVal,
     applyTradeQuickPct: applyTradeQuickPct, applyTradeHeldAll: applyTradeHeldAll, updateTradeUI: updateTradeUI,
     openOrderConfirm: openOrderConfirm, closeOrderConfirm: closeOrderConfirm, isOrderConfirmOpen: isOrderConfirmOpen,
     onSeedClick: onSeedClick, clearPendingCharge: clearPendingCharge, confirmSeedCharge: confirmSeedCharge, onPaperResetClick: onPaperResetClick,

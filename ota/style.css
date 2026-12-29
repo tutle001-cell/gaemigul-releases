@@ -2647,6 +2647,14 @@ html.light .seed-clear { background: #FFFFFF; border-color: var(--line2); color:
   user-select: text;
   -webkit-user-select: text;
 }
+/* ⏱ v2.1.6: 즉시 체결 모드 — 주문 단가가 현재 시장가로 고정(읽기 전용)된 상태 */
+.trade-price-row input.readonly,
+.trade-price-row input[readonly] {
+  background: var(--card2);
+  color: var(--muted);
+  border-style: dashed;
+  cursor: default;
+}
 .trade-unit { flex: none; min-width: 14px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .trade-now-btn {
   flex: none;
