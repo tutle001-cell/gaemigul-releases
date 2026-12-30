@@ -1,37 +1,37 @@
 {
-  "versionCode": 56,
-  "versionName": "2.1.8",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.8/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.8",
+  "versionCode": 57,
+  "versionName": "2.1.9",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.9/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.9",
   "notes": [
-    "🕗 국내 시간외 단일가가 열려 있는 동안 상단 장 상태 배지와 종목 상세 상태가 '장 마감 · 시간외'로 표시돼요",
-    "✅ 정규장이 끝난 뒤에는 '장중'으로 잘못 표시되지 않아요 (시간외가 끝나면 장 마감 · 주말은 휴장)",
-    "⏱ 시간외 시간대에도 즉시 모의 매수·매도는 그대로 가능해요",
-    "🏷️ 모의투자 주문 화면에서 즉시 체결 모드일 때 주문 단가 옆 문구가 '(현재 시장가)'로 표시돼요",
-    "✏️ 예약 주문 모드에서는 지금처럼 '(희망 매수·매도가)'로 표시돼요",
-    "🖥️ 미리보기(개미굴 버전 1)에도 같은 시간외 상태 표시와 주문 단가 문구를 반영했어요"
+    "🔗 예약 주문 목록 · 예약 주문 수정 창의 종목명을 누르면 바로 차트·주문 상세로 이동해요",
+    "📊 매매 성과 리포트 · 수익률 캘린더 · 물타기 · AI 가이드에서도 종목명을 누르면 상세로 이동해요",
+    "📰 뉴스 종목명 배지 · 자유게시판 수익인증 카드 · 포트폴리오 도넛 이름도 누르면 상세로 이동해요",
+    "🎨 누를 수 있는 종목명에는 점선 밑줄이 생기고 누르면 금색으로 강조돼요",
+    "📈 모의투자 손익 상세에서 보유 종목별 현재가도 함께 보여요 (국내 원 · 미국 달러 · 원화 환산)",
+    "🖥️ 미리보기(개미굴 버전 1)에도 같은 종목명 클릭 이동과 손익 상세 현재가를 반영했어요"
   ],
   "protectedAccounts": [
     "bokkeumbap98",
     "burgerkim02",
     "buffettkim91"
   ],
-  "otaVersion": "2.1.8",
-  "otaCode": 5600,
-  "otaMinVersionCode": 56,
+  "otaVersion": "2.1.9",
+  "otaCode": 5700,
+  "otaMinVersionCode": 57,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "0a6d32770538baf0ae6eb82dd6dd56005de2154a42906b8637d5603cd0c76b9d"
+      "sha256": "523ddf8e7df839bd2243436a6157ffe1f187f74508cfda898a1345b9b5cf6980"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
-      "sha256": "8557b95ea98fdea8a4ce0b4af135f5ed3be836295cdbb224adf5621b8cd5e626"
+      "sha256": "86a325bfb66432054b36682413e4a3ecc7665b0c8d3d3870111604c7ad303d5c"
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "91e43628a1544ad79a9c13f004ed6f0b7f261f3ad5c2a2ce8957bf59a557d0c8"
+      "sha256": "f9e1f9773196e42b838dfea2fda49e3c92c6f39185ace0bb7db5e343e33ff7a8"
     }
   },
-  "publishedAt": "2026-12-29T07:10:00Z"
+  "publishedAt": "2026-12-30T05:45:00Z"
 }

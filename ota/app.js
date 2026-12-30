@@ -11,13 +11,13 @@
   /* ============================================================
    * 1. 기본 데이터 / 상수
    * ============================================================ */
-  var APP_VERSION = '2.1.8';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 56;     // v2.1.8: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.8 → 5600).
+  var APP_VERSION = '2.1.9';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
+  var APP_VERSION_CODE = 57;     // v2.1.9: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.9 → 5700).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 5600;
+  var APP_OTA_CODE = 5700;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
@@ -363,6 +363,20 @@
   /* 📢 v1.8.0: 업데이트 공지 모달 (#releaseNotesModal) */
   var releaseNotesOpen = false;
   var APP_RELEASE_NOTES = [
+    {
+      version: '2.1.9',
+      title: '🔗 종목명만 누르면 바로 종목 상세로 — 앱 전체 적용',
+      items: [
+        '🔗 예약 주문 목록 · ✏️ 예약 주문 수정 창의 종목명을 누르면 바로 그 종목의 차트·주문 상세로 이동해요',
+        '📊 매매 성과 리포트의 🏆 최고 수익 · ⚠️ 최대 손실 종목, 📋 종목별 상세 성과, 🧾 최근 실현손익 체결 내역에서도 종목명을 누르면 상세로 이동해요',
+        '📅 수익률 캘린더 일별 매매 내역 · 💧 물타기 계산기 · 🤖 AI 매매 가이드의 종목명도 눌러서 바로 이동할 수 있어요',
+        '📰 관심 종목 뉴스의 종목명 배지를 누르면 기사 대신 그 종목 상세로 이동해요 (제목·나머지 영역은 기존처럼 기사 열기)',
+        '📊 자유게시판 수익인증 카드 · 모의투자 포트폴리오 도넛 가운데 최대 비중 종목명도 누르면 종목 상세로 이동해요',
+        '🎨 누를 수 있는 종목명에는 점선 밑줄이 있고 누르면 금색으로 강조돼요 (거래내역 종목 탭과 같은 느낌)',
+        '📈 모의투자 손익 상세에 보유 종목별 현재가도 함께 보여요 (국내 원 · 미국 달러, 원화 환산 병기)',
+        '🖥️ 미리보기(개미굴 버전 1)에도 같은 종목명 클릭 이동과 손익 상세 현재가를 반영했어요'
+      ]
+    },
     {
       version: '2.1.8',
       title: '🕗 시간외 상태 배지 · 모의투자 주문 단가 문구 수정',
@@ -1786,7 +1800,25 @@
   }
 
   function onNewsListClick(e) {
-    var row = e && e.target && e.target.closest ? e.target.closest('.news-row') : null;
+    var t = e && e.target;
+    /* 🔗 v2.1.9: 뉴스의 [종목명] 배지를 누르면 그 종목 상세로 이동 (제목·나머지 영역은 기존처럼 기사 열기)
+     *  - 배지 HTML 은 그대로 두고(기존 구조 유지) 클릭된 행의 data-news-key 로 news.items 의 code/name 을 찾는다 */
+    var badge = t && t.closest ? t.closest('.news-stock-badge') : null;
+    if (badge) {
+      var bRow = t.closest ? t.closest('.news-row') : null;
+      var bKey = bRow && bRow.getAttribute ? bRow.getAttribute('data-news-key') : '';
+      var hit = null;
+      for (var i = 0; i < news.items.length; i++) {
+        if (news.items[i] && news.items[i].key === bKey) { hit = news.items[i]; break; }
+      }
+      if (hit && hit.code) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (e.preventDefault) e.preventDefault();
+        openStockDetailFromLink(hit.code, hit.name || hit.code, currentMarket);
+        return;
+      }
+    }
+    var row = t && t.closest ? t.closest('.news-row') : null;
     if (!row) return;
     openNewsUrl(row.getAttribute('data-news-url'));
   }
@@ -5575,7 +5607,7 @@
     var dir = prDirClass(sym.realized);
     return '<div class="pr-highlight ' + kind + '" id="' + id + '" data-pr-symbol="' + esc(sym.code) + '">' +
       '<div class="pr-highlight-label">' + label + '</div>' +
-      '<div class="pr-highlight-name">' + prMarketFlag(sym.market) + ' ' + esc(sym.name) + '</div>' +
+      '<div class="pr-highlight-name">' + prMarketFlag(sym.market) + ' ' + stockLinkHtml(sym.code, sym.name, sym.market) + '</div>' +
       '<div class="pr-highlight-val ' + dir + '">' + esc(fmtPaperSignedKrw(sym.realized)) + '</div>' +
       '<div class="pr-highlight-sub">매도 ' + sym.sellCount + '회 · 익절 ' + sym.winCount + ' / 손절 ' + sym.lossCount + '</div>' +
     '</div>';
@@ -5654,7 +5686,7 @@
         var d = prDirClass(sym.realized);
         return '<div class="pr-symbol-row" data-pr-symbol="' + esc(sym.code) + '" data-pr-market="' + esc(sym.market) + '">' +
           '<div class="pr-sym-main">' +
-            '<div class="pr-sym-name-row"><span class="pr-sym-name">' + esc(sym.name) + '</span>' +
+            '<div class="pr-sym-name-row">' + stockLinkHtml(sym.code, sym.name, sym.market, 'pr-sym-name') +
               '<span class="pr-sym-badge">' + prMarketFlag(sym.market) + ' ' + esc(sym.exchangeLabel || (sym.market === 'us' ? '미국주식' : '국내주식')) + '</span></div>' +
             '<div class="pr-sym-sub">매수 ' + sym.buyCount + '회 · 매도 ' + sym.sellCount + '회 · 익절 ' + sym.winCount + ' / 손절 ' + sym.lossCount + (sym.flatCount ? ' / 본전 ' + sym.flatCount : '') + '</div>' +
           '</div>' +
@@ -5677,7 +5709,7 @@
         var roi = r.roiPct == null ? null : Number(r.roiPct);
         return '<div class="pr-trade-row" data-pr-ts="' + esc(r.ts) + '">' +
           '<div class="pr-trade-main">' +
-            '<div class="pr-trade-name-row"><span class="pr-trade-name">' + esc(r.name) + '</span>' +
+            '<div class="pr-trade-name-row">' + stockLinkHtml(r.code, r.name, us ? 'US' : 'KR', 'pr-trade-name') +
               '<span class="pr-sym-badge">' + prMarketFlag(us ? 'us' : 'kr') + ' ' + esc(r.exchangeLabel || (us ? '미국주식' : '국내주식')) + '</span></div>' +
             '<div class="pr-trade-sub">' + esc(fmtHistoryWhen(r.ts)) + ' · ' + fmtNum(r.qty) + '주 · 매수 평단 ' + esc(avgTxt) + ' → 매도 ' + esc(priceTxt) + '</div>' +
           '</div>' +
@@ -5937,6 +5969,29 @@
     }
     var nmEl = document.getElementById('avgDownStockName');
     if (nmEl) nmEl.textContent = ctx.code ? (ctx.name + ' (' + ctx.code + ')') : '직접 입력';
+    /* 🔗 v2.1.9: 모달 상단 종목명을 누르면 종목 상세로 이동 (보유 종목을 고른 경우) */
+    var avgHeadEl = document.getElementById('avgDownStockHead');
+    if (avgHeadEl) {
+      var avgHasLink = !!ctx.code;
+      if (avgHasLink) {
+        avgHeadEl.setAttribute('data-sl-code', String(ctx.code).toUpperCase());
+        avgHeadEl.setAttribute('data-sl-name', String(ctx.name || ctx.code));
+        avgHeadEl.setAttribute('data-sl-market', stockLinkMarketOf(ctx.code, ctx.market));
+        avgHeadEl.setAttribute('role', 'button');
+        avgHeadEl.setAttribute('aria-label', String(ctx.name || ctx.code) + ' 종목 상세 보기');
+      } else if (avgHeadEl.removeAttribute) {
+        avgHeadEl.removeAttribute('data-sl-code');
+        avgHeadEl.removeAttribute('data-sl-name');
+        avgHeadEl.removeAttribute('data-sl-market');
+        avgHeadEl.removeAttribute('role');
+        avgHeadEl.removeAttribute('aria-label');
+      } else {
+        avgHeadEl.setAttribute('data-sl-code', '');
+        avgHeadEl.setAttribute('data-sl-name', '');
+        avgHeadEl.setAttribute('data-sl-market', '');
+      }
+      avgHeadEl.classList.toggle('stock-link-host', avgHasLink);
+    }
     var m1 = document.getElementById('btnAvgDownModeQty');
     var m2 = document.getElementById('btnAvgDownModeAmt');
     if (m1) { m1.classList.toggle('active', avgDownMode === 'qty'); m1.setAttribute('aria-pressed', avgDownMode === 'qty' ? 'true' : 'false'); }
@@ -6207,7 +6262,8 @@
     '</div>';
     html += '<div class="pf-donut-wrap">' +
       '<div class="pf-donut-box">' + portfolioDonutSvg(alloc) +
-        '<div class="pf-donut-center" id="portfolioCenter">' +
+        '<div class="pf-donut-center' + (biggest && !biggest.cash ? ' stock-link-host' : '') + '" id="portfolioCenter"' +
+          ((biggest && !biggest.cash) ? stockLinkAttrs(biggest.code, biggest.name, biggest.market) + ' role="button"' : '') + '>' +
           '<span class="pf-dc-label">최대 비중</span>' +
           '<b class="pf-dc-name" id="portfolioCenterName">' + esc(biggest ? biggest.name : '') + '</b>' +
           '<span class="pf-dc-pct ' + bdir + '" id="portfolioCenterPct">' + (biggest ? biggest.weight.toFixed(1) : '0.0') + '%</span>' +
@@ -6365,7 +6421,7 @@
       var timeTxt = isNaN(td.getTime()) ? '' : (pad2(td.getHours()) + ':' + pad2(td.getMinutes()));
       html += '<div class="pnl-day-row ' + (isSell ? 'sell' : 'buy') + '" data-pnl-row="' + esc(r.ts) + '" data-pnl-side="' + (isSell ? 'sell' : 'buy') + '">' +
         '<div class="pnl-day-row-main">' +
-          '<span class="pnl-day-name">' + esc(r.name) + '</span>' +
+          stockLinkHtml(r.code, r.name, us ? 'US' : 'KR', 'pnl-day-name') +
           '<span class="pnl-day-side ' + (isSell ? 'sell' : 'buy') + '">' + (isSell ? '매도' : '매수') + '</span>' +
           '<span class="pnl-day-qty">' + fmtNum(r.qty) + '주' + (us ? ' · US' : '') + '</span>' +
           (timeTxt ? '<span class="pnl-day-time">' + esc(timeTxt) + '</span>' : '') +
@@ -6719,12 +6775,18 @@
       var isUsd = h.ccy === 'USD';
       // 📊 v2.1.7: 손익 상세 창에서도 현재 평단가 표기 (국내 원 · 미국 달러)
       var avgTxt = isUsd ? fmtUsd(h.avg) : (fmtNum(Math.round(h.avg)) + '원');
+      /* 📈 v2.1.9: 손익 상세 각 종목에 현재 주가 표시 — 국내 원화 · 미국 달러(원화 환산 병기), 시세가 없으면 — */
+      var hasQuote = !!(q && q.price != null && isFinite(Number(q.price)));
+      var priceHtml = !hasQuote ? '—'
+        : (isUsd ? (fmtUsd(price) + (rate > 0 ? ' <span class="pdm-price-krw">(≈ ' + fmtNum(Math.round(price * rate)) + '원)</span>' : ''))
+                 : (fmtNum(Math.round(price)) + '원'));
       html += '<button type="button" class="pdm-row" data-paper-detail-code="' + esc(h.code) + '">' +
         '<div class="pdm-main">' +
           '<div class="pdm-name-row"><span class="pdm-name">' + esc(h.name) + '</span>' +
             '<span class="pdm-badge' + (isUsd ? ' us' : '') + '">' + esc(badge) + '</span></div>' +
           '<div class="pdm-sub">보유 ' + fmtNum(h.qty) + '주 · 평단 ' + avgTxt + ' · 투자 ' + fmtNum(Math.round(cost)) + '원' +
             (isUsd ? ' (' + fmtUsd(h.avg * h.qty) + ')' : '') + '</div>' +
+          '<div class="pdm-price">현재가 <b class="pdm-price-val">' + priceHtml + '</b></div>' +
         '</div>' +
         '<div class="pdm-right">' +
           '<div class="pdm-ret ' + d + '">' + fmtPaperPl(diff, pp) + '</div>' +
@@ -7053,7 +7115,11 @@
   }
 
   function onPaperHoldingsClick(e) {
-    var row = e && e.target && e.target.closest ? e.target.closest('.paper-holding') : null;
+    var t = e && e.target;
+    /* 🔗 v2.1.9: 도넛 가운데 최대 비중 종목명 → 종목 상세 이동 */
+    var sl = t && t.closest ? t.closest('[data-sl-code]') : null;
+    if (sl) { onStockLinkClick(e); return; }
+    var row = t && t.closest ? t.closest('.paper-holding') : null;
     if (!row) return;
     openPaperHoldingDetail(row.getAttribute('data-paper-code'));
   }
@@ -7574,7 +7640,7 @@
     var badge = buy ? '예약 매수' : (o.kind === 'stopLoss' ? '예약 손절' : '예약 익절');
     return '<div class="pending-order-row" data-order-row="' + esc(o.id) + '">' +
       '<div class="po-main">' +
-        '<div class="po-name">' + esc(o.name) +
+        '<div class="po-name">' + stockLinkHtml(o.code, o.name, o.market) +
           '<span class="po-side ' + (buy ? 'buy' : 'sell') + '">' + badge + '</span>' +
         '</div>' +
         '<div class="po-cond">' + fmtNum(o.qty) + '주 · ' + esc(pendingOrderConditionText(o)) + '</div>' +
@@ -7760,7 +7826,7 @@
       ? ('주문 가능 현금 ' + fmtNum(Math.round(Math.max(0, (Number(paper.cash) || 0) - reservedBuyCashKrw(o.id)))) + '원')
       : ('매도 가능 수량 ' + fmtNum(Math.max(0, (findHolding(o.code) ? Number(findHolding(o.code).qty) || 0 : 0) - reservedSellQty(o.code, o.id))) + '주');
     return '<div class="order-edit-stock">' +
-        '<span class="order-edit-name">' + esc(o.name) + '</span>' +
+        stockLinkHtml(o.code, o.name, o.market, 'order-edit-name') +
         '<span class="po-side ' + (buy ? 'buy' : 'sell') + '">' + badge + '</span>' +
         '<span class="pdm-badge' + (us ? ' us' : '') + '">' + (us ? '미국' : '국내') + '</span>' +
       '</div>' +
@@ -8631,7 +8697,7 @@
 
   // v1.6.2: 개미굴 앱 전체 기능 매뉴얼 — systemInstruction 에 함께 넣어 AI 가 메뉴·화면·버튼 이름·동작을 정확히 알게 한다.
   var HELPER_APP_MANUAL = [
-    '[개미굴 (v2.1.8) 앱 기능 매뉴얼]',
+    '[개미굴 (v2.1.9) 앱 기능 매뉴얼]',
     '1) 상단바: 맨 왼쪽 ☰ 메뉴 버튼 · 제목 `개미굴` 옆 APK 버전 배지(v2.0.4) · 제목 아래 `By KSH` · 장 상태 배지(장중 · 장 시작 전 · 장 마감 · 장 마감 · 시간외 · 휴장 — 주말은 휴장, 평일 마감 후는 장 마감, 시간외 거래가 열려 있을 때만 장 마감 · 시간외) · 오른쪽 `[ 🎶 1/6 | ON ]` 통합 알약 — 왼쪽 `🎶 1/6`(현재 곡 번호)을 누르면 6곡 BGM 곡 선택 모달(`#bgmPickerModal`: 6곡 목록 · 🔁 6곡 자동 릴레이 · ⏭ 다음 곡) · 오른쪽 `🎵 ON/OFF` 배경음악(BGM) 토글(기본 ON, 앱 시작 시 자동재생, 6곡 자동 릴레이 기본 ON, 체결·충전·초기화 목소리 알림이 나올 때 자동으로 볼륨을 줄였다가 복원 — 덕킹) · `새로고침` 버튼. 자동 갱신: 시세·지수 3초, 보유 종목 손익 5초, 추천·급등/급락주 15초, 뉴스 30초, 상세 화면 현재가·호가·분봉 3초.',
     '2) 왼쪽 ☰ 메뉴 순서: ① 🇰🇷 국장(한국 주식/KRW) ② 🇺🇸 미장(미국 주식/USD) — 모의투자 시장 버튼 라벨은 한국 주식/KOR · 미국 주식/USA ③ 🐜 내 개미 정보(모의투자 기록으로 계산한 개미 등급 Lv.N 배지 · 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더(월별 일별 실현손익 달력 · 월간 손익·승률, 날짜를 누르면 그날 매매 내역) → 📊 매매 성과 리포트(모의투자 승률·실현손익·손익비·추이 그래프·종목별 성과를 보여 주는 전용 상세 화면) → 🗓️ 공모주 일정(공모주 청약·상장 일정 — 오늘 청약·상장 종목이 있으면 옆에 `오늘 N건` 배지) → 💧 물타기 계산기(보유·추가 수량으로 새 평단가 계산) → 💸 모의투자 수수료·세금 반영 → (구분선) → 💬 자유게시판(개미굴 유저 실시간 소통 공간 · 내 개미 닉네임으로 글·댓글 작성 · 관리자 📌 공지 상단 고정 · 수익인증 카드) → 🏆 수익률 랭킹(모의투자 수익률 명예의 전당 TOP 10 · 행을 누르면 다른 개미 프로필) → (구분선) → 🌙 다크모드 ④ 🌙 다크모드 ON/OFF(끄면 화이트(라이트) 테마) ⑤ 🔔 알림 설정(국장 평일 08:50 · 09:00 · 15:30 KST / 미장 미국 동부 평일 09:20 · 09:30 · 16:00, 알림 목소리 여자 핑크 / 남자 파랑 — 선택 시 "안녕하세요." 샘플 재생 · 알림 설정 행 오른쪽 🔔 버튼을 누르면 전체 음소거/알림 차단 — 상단바 🔇 표시, BGM·안내 음성·TTS·장 알림 차단, 앱 안 상단 알림 배너는 계속 표시) ⑥ 🔄 앱 업데이트 확인(새 버전이 나오면 앱을 켤 때 자동으로 확인 — 화면·기능만 바뀌는 업데이트는 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` 배너로 바로 적용되고, 앱을 새로 설치해야 하는 업데이트는 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]를 누르면 APK 를 내려받아 설치 화면을 열어요 · 수동으로도 확인 가능) ⑦ 맨 아래 왼쪽: 안경 쓴 개미 `?` 도우미 버튼(누르면 이 도우미 창)',
     '3) 시장 화면(한국/미국 분리): 실시간 지수(코스피·코스닥 / S&P 500·나스닥·다우존스) · 🔥 오늘의 추천종목 TOP 5(RSI 70 이상 `과열 주의`, 60 이상 `단기 과열`) · 📰 관심 종목 실시간 뉴스(국장/미장 분리, 더보기·30초 자동 갱신) · 탭 4개: 관심 종목(사용자 카테고리 생성 · 테마 일괄/개별 추가 · 한국 주식은 카테고리 아래 `주목받는 테마` 카드에서 상승·하락·거래량 TOP 5 테마를 누르면 관련주 현재가·등락률 표시) · 오늘 급등주 · 오늘 급락주(급등주와 같은 UI로 하락률 상위) · 종목 검색',
@@ -8668,6 +8734,7 @@
     '5-31) v2.1.5 실시간 채팅 · 사진 전송 · 안 읽은 채팅 배지: 왼쪽 ☰ 메뉴 커뮤니티 영역 `💬 실시간 채팅`(`#btnDrawerChat`, 부제 `개미굴 개미들과 실시간으로 이야기해요`, `💬 자유게시판` 바로 아래 · `⚔️ 주간 모의투자 리그` 위)을 누르면 채팅방(`#chatModal`)이 열려요. 내 메시지는 오른쪽 · 다른 개미 메시지는 왼쪽 말풍선으로 보이고, 작성자 닉네임 · `Lv.N` · 대표 칭호 `[칭호]` 배지가 표시되며 작성자를 누르면 `🐜 개미 프로필`이 열려요. 입력창 아래 `📷` 버튼으로 사진을 보낼 수 있고(최대 800px JPEG 자동 압축 · 말풍선 사진을 누르면 크게 보기), 엔터로 전송돼요. 채팅방을 열고 있으면 2초마다 새 메시지를 자동으로 불러오고, 닫혀 있으면 15초마다 안 읽은 메시지 개수를 확인해 `💬 실시간 채팅` 옆 숫자 배지(`#drawerChatBadge`, 99+ 표시)를 갱신해요. 채팅방을 한 번 열면 읽음 처리돼 배지가 사라져요. 내 메시지는 내가 지울 수 있고, 관리자 계정(admin3240)은 모든 메시지를 삭제할 수 있어요. 실시간 채팅은 자유게시판 · 📌 공지사항과 완전히 분리돼 있어 게시판에는 보이지 않아요. 모의투자 `📜 주식 거래내역`에서는 종목을 누르면 해당 종목 상세(차트 + 매수/매도 주문 창)로 바로 이동하고, 예약 주문은 `✏️ 수정` 버튼으로 수량 · 주문금액(단가/목표가)을 바꿀 수 있어요.',
     '5-32) v2.1.6 모의투자 주문 체결 가격 수정: 즉시 체결 모드에서는 주문 단가 입력 칸이 현재 시세로 고정(읽기 전용)되고, 입력한 단가와 관계없이 항상 현재 시장가로 모의 체결돼요. 예약 주문(지정가 매수 · 목표가 이상 익절 · 지정가 이하 손절)도 조건가가 아닌 조건을 충족한 시점의 현재 시세로 체결되고, 체결 금액·수수료·수익률도 그 체결가 기준으로 계산돼요. 그래서 현재가 2,000원인 종목을 1,950원에 매수하거나 2,500원에 매도 신청해도 1,950원·2,500원으로 펌핑되지 않고 실제 시세(2,000원)에 체결돼요. 예약 주문 모드에서는 지금처럼 지정가·목표가를 직접 입력할 수 있어요. 장중 백그라운드에서 체결되는 예약 주문도 현재가로 반영돼요.',
     '5-33) v2.1.7 종목 상세 하트 관심종목 버튼: 종목 상세 화면 오른쪽 위 새로고침(⟳) 버튼 바로 왼쪽에 하트 모양 버튼이 있어요. 관심종목에 없는 종목이면 빈 하트로 보이고, 누르면 나의 관심 종목에 바로 추가되며 하트가 빨갛게 채워져요. 이미 관심종목(어느 그룹이든)에 담긴 종목은 빨간 하트로 보이고, 한 번 더 누르면 관심종목에서 빠지며 빈 하트로 돌아와요. 추가·해제는 관심종목 목록, 홈 화면 위젯, 클라우드 저장에 바로 반영돼요. 또한 모의투자 손익 상세 창(`📊 모의투자 손익 상세`)의 보유 종목 줄에도 `보유 N주 · 평단 OOO원 · 투자 …`처럼 현재 평단가가 함께 표시돼요(미국 주식은 `평단 $…`).',
+    '5-35) v2.1.9 종목명 클릭 → 종목 상세 이동(앱 전체 적용): 앱 안에서 종목명이 보이는 곳이면 어디든 종목명을 누르면 바로 그 종목의 종목 상세 화면(차트·호가·매수/매도 주문)으로 이동해요. ① 예약 주문 목록(모의투자 화면 `⏳ 예약 주문 (미체결)` · 종목 상세 주문 카드 아래 `이 종목 예약 주문`)과 `✏️ 예약 주문 수정` 창의 종목명 ② `📊 매매 성과 리포트`의 🏆 최고 수익 · ⚠️ 최대 손실 종목, 📋 종목별 상세 성과, 🧾 최근 실현손익 체결 내역의 종목명 ③ `📅 수익률 캘린더` 일별 매매 내역의 종목명 ④ `💧 물타기 계산기` 맨 위 종목명(보유 종목을 고른 경우) ⑤ `🤖 AI 매매 가이드라인` 맨 위 종목명 줄 ⑥ `📰 관심 종목 실시간 뉴스`의 [종목명] 배지(제목·나머지 영역은 기사 열기) ⑦ `💬 자유게시판` 수익인증 카드의 종목명 ⑧ 모의투자 `📊 포트폴리오 비중` 도넛 가운데 최대 비중 종목명. 또한 💼 모의투자 `📊 총 투자 손익률` 카드를 눌러 여는 손익 상세(`#paperDetailModal`)의 각 보유 종목 줄에 지금의 `현재가`(국내 원화 · 미국 달러, 원화 환산 병기 · 시세가 없으면 —)를 평단가·투자금 아래에 함께 표시해요. 누를 수 있는 종목명에는 점선 밑줄이 있고 누르면 금색으로 강조되며, 열려 있던 모달(거래내역·손익 상세·캘린더·리포트·물타기·예약 수정·게시판 등)은 닫히고 시장(국장/미장)이 자동으로 맞춰진 뒤 종목 상세가 열려요. 관심 종목·급등주·급락주·종목 검색·테마 관련주·추천종목·보유 종목(포트폴리오 리스트)·손익 상세·거래내역은 전부터 종목을 누르면 상세로 이동했어요. 공모주 일정·주문 확인 창의 종목명은 공모주(종목 코드 없음)·주문 확인용이라 이동하지 않아요.',
     '5-34) v2.1.8 시간외 상태 배지·주문 단가 문구: 국내 정규장이 끝나고 시간외 단일가가 열려 있는 동안에는 상단 장 상태 배지와 종목 상세 상태가 `장 마감 · 시간외`로 표시돼요(이전에는 시간외 중에도 `장중`으로 잘못 표시됐어요). 정규장이 실제로 열려 있지 않다는 근거(주말 · 정규장 시각 밖 · 정규장 체결 시각이 15:30에 멈춰 있고 시간외 체결 시각이 더 최신 등)가 있을 때만 시간외로 판정하고, 시간외가 끝나면 `장 마감`(주말은 `휴장`)으로 돌아가요. 시간외에도 즉시 모의 매수·매도는 그대로 가능해요. 또 모의투자 주문 화면에서 즉시 체결 모드일 때는 `주문 단가` 옆 문구가 `(현재 시장가)`로 표시되고, 예약 주문 모드에서는 `(희망 매수·매도가)`로 표시돼요(입력칸 접근성 이름도 함께 바뀜).',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
@@ -8677,7 +8744,7 @@
 
   // v1.6.2: 내장 도우미 — 기능·어플·개미굴·사용법·메뉴·테마·카테고리·뉴스·추천 등 질문에 답하는 전체 구조 안내
   var HELPER_GUIDE_TEXT = [
-    '🐜 개미굴(v2.1.8) 기능 안내',
+    '🐜 개미굴(v2.1.9) 기능 안내',
     '',
     '■ 상단바',
     '· 맨 왼쪽 `☰` 메뉴 버튼 · 제목 `개미굴` 옆 버전 배지(v2.0.4) · `By KSH`',
@@ -10933,6 +11000,79 @@
     renderLevelsPanels();
     renderIndPanel();
     renderVerdictPanel();
+  }
+
+  /* ============================================================
+   * 🔗 v2.1.9: 종목명을 어디서든 누르면 종목 상세로 이동
+   *  - stockLinkAttrs(code, name, market): 링크 요소(또는 이름을 감싼 카드)에 붙는 data-sl-* 속성
+   *  - stockLinkHtml(code, name, market, cls): 이름을 감싸는 <span class="stock-link" role="button" tabindex="0">
+   *    (다른 버튼·카드 안에 들어가므로 중첩 <button> 대신 span + 위임 클릭 — 거래내역 .th-open-btn 과 같은 피드백)
+   *  - onStockLinkClick(e): 클릭 위임 — 열려 있는 모달을 닫고 시장을 맞춘 뒤 종목 상세(차트·주문) 열기
+   * ============================================================ */
+  function normalizeStockLinkMarket(market) {
+    var m = String(market == null ? '' : market).trim().toUpperCase();
+    if (!m) return '';
+    if (m === 'US' || m === 'USA' || m === 'USD' || m === '미국' || m === '미국주식' || m === '나스닥' || m === '뉴욕' || m === '아멕스' || m === 'NASDAQ' || m === 'NYSE' || m === 'AMEX') return 'US';
+    if (m === 'KR' || m === 'KOR' || m === 'KRW' || m === '국내' || m === '국내주식' || m === '한국' || m === '코스피' || m === '코스닥' || m === 'KOSPI' || m === 'KOSDAQ') return 'KR';
+    return '';
+  }
+  function stockLinkMarketOf(code, market) {
+    var m = normalizeStockLinkMarket(market);
+    if (m) return m;
+    var c = String(code == null ? '' : code).trim().toUpperCase();
+    if (/^\d[0-9A-Z]{5}$/.test(c)) return 'KR';   // 국내 6자리 코드(005930 · 0158J0 등)
+    if (/^[A-Z][A-Z0-9.\-]{0,9}$/.test(c)) return 'US';   // 미국 티커(AAPL · BRK.B 등)
+    return 'KR';
+  }
+  function stockLinkAttrs(code, name, market) {
+    var c = String(code == null ? '' : code).trim().toUpperCase();
+    if (!c) return '';
+    var nm = String(name == null ? '' : name) || c;
+    return ' data-sl-code="' + esc(c) + '" data-sl-name="' + esc(nm) + '" data-sl-market="' + stockLinkMarketOf(c, market) + '"';
+  }
+  function stockLinkHtml(code, name, market, cls) {
+    var c = String(code == null ? '' : code).trim().toUpperCase();
+    var nm = String(name == null ? '' : name) || c;
+    if (!c) return esc(nm);
+    return '<span class="stock-link' + (cls ? ' ' + cls : '') + ' stock-link-in" role="button" tabindex="0"' +
+      stockLinkAttrs(c, nm, market) + ' aria-label="' + esc(nm) + ' 종목 상세 보기">' + esc(nm) + '</span>';
+  }
+
+  // 종목명 링크를 누르면: 열려 있던 모달을 모두 닫고 → 시장 전환 → 종목 상세(차트·매수/매도 주문) 열기
+  function closeModalsForStockLink() {
+    if (isTradeHistoryOpen()) closeTradeHistoryModal();
+    if (isPaperDetailOpen()) closePaperDetailModal();
+    if (isPnlCalendarOpen()) closePnlCalendar();
+    if (isPaperReportOpen()) closePaperReport();
+    if (isAvgDownOpen()) closeAvgDownModal();
+    if (isOrderEditOpen()) closePendingOrderEdit();
+    if (isAiGuideOpen()) closeAiTradeGuide();
+    if (isBoardOpen()) closeBoard();
+    if (isChatOpen()) closeChat();
+    if (isRankOpen()) closeRanking();
+    if (isWeeklyLeagueOpen()) closeWeeklyLeague();
+    if (isOtherAntProfileOpen()) closeOtherAntProfile();
+    if (isIpoScheduleOpen()) closeIpoSchedule();
+    if (isDrawerOpen()) closeDrawer();
+  }
+  function openStockDetailFromLink(code, name, market) {
+    var c = String(code == null ? '' : code).trim().toUpperCase();
+    if (!c) return false;
+    var mkt = stockLinkMarketOf(c, market);
+    closeModalsForStockLink();
+    if (mkt !== currentMarket) switchMarket(mkt);
+    openDetail(c, name || c, mkt === 'US' ? '미국' : '');
+    return true;
+  }
+  function onStockLinkClick(e) {
+    var t = e && e.target;
+    var el = t && t.closest ? t.closest('[data-sl-code]') : null;
+    if (!el) return false;
+    var code = el.getAttribute('data-sl-code');
+    if (!code) return false;
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.preventDefault) e.preventDefault();
+    return openStockDetailFromLink(code, el.getAttribute('data-sl-name'), el.getAttribute('data-sl-market'));
   }
 
   function openDetail(code, name, market) {
@@ -13310,7 +13450,24 @@
     var modal = document.getElementById('aiTradeGuideModal');
     if (!modal) return;
     var stockEl = document.getElementById('aiGuideStock');
-    if (stockEl) stockEl.textContent = aiGuideStockLineText();
+    if (stockEl) {
+      stockEl.textContent = aiGuideStockLineText();
+      /* 🔗 v2.1.9: AI 가이드 상단 종목명 줄을 누르면 해당 종목 상세로 이동 */
+      var aiCtx = aiGuideContext();
+      if (aiCtx && aiCtx.code) {
+        stockEl.setAttribute('data-sl-code', String(aiCtx.code).toUpperCase());
+        stockEl.setAttribute('data-sl-name', String(aiCtx.nm || aiCtx.code));
+        stockEl.setAttribute('data-sl-market', stockLinkMarketOf(aiCtx.code, aiCtx.market));
+        stockEl.setAttribute('role', 'button');
+        stockEl.classList.add('stock-link-host');
+      } else {
+        if (stockEl.removeAttribute) {
+          stockEl.removeAttribute('data-sl-code'); stockEl.removeAttribute('data-sl-name');
+          stockEl.removeAttribute('data-sl-market'); stockEl.removeAttribute('role');
+        }
+        stockEl.classList.remove('stock-link-host');
+      }
+    }
     var noticeEl = document.getElementById('aiGuideNotice');
     var bodyEl = document.getElementById('aiGuideBody');
     var refreshBtn = document.getElementById('btnAiGuideRefresh');
@@ -14940,6 +15097,9 @@
     [['paperPendingOrdersList'], ['tradePendingOrders']].forEach(function (pair) {
       var listEl = document.getElementById(pair[0]);
       if (listEl) listEl.addEventListener('click', function (e) {
+        /* 🔗 v2.1.9: 예약 주문 종목명을 누르면 해당 종목 상세로 이동 */
+        var slEl = e && e.target && e.target.closest ? e.target.closest('[data-sl-code]') : null;
+        if (slEl) { onStockLinkClick(e); return; }
         var editBtn = e && e.target && e.target.closest ? e.target.closest('[data-edit-order]') : null;
         if (editBtn) { openPendingOrderEdit(editBtn.getAttribute('data-edit-order')); return; }   // ✏️ v2.1.5: 예약 주문 수정
         var btn = e && e.target && e.target.closest ? e.target.closest('[data-cancel-order]') : null;
@@ -14958,6 +15118,7 @@
       orderEditBodyEl.addEventListener('click', function (e) {
         var t = e && e.target;
         if (!t || !t.closest) return;
+        if (t.closest('[data-sl-code]')) { onStockLinkClick(e); return; }   // 🔗 v2.1.9: 예약 주문 수정 모달의 종목명 → 종목 상세
         if (t.closest('#btnOrderEditSave')) { submitPendingOrderEdit(); return; }
         if (t.closest('#btnOrderEditCancel')) { closePendingOrderEdit(); return; }
       });
@@ -15374,6 +15535,11 @@
       if (e.target === document.getElementById('paperDetailModal')) closePaperDetailModal();
     });
     document.getElementById('paperDetailList').addEventListener('click', onPaperDetailListClick);
+    // 🔗 v2.1.9: 종목명 클릭 → 종목 상세 이동 — 매매 성과 리포트 · 수익률 캘린더 일별 상세 · 물타기 계산기 · AI 가이드
+    ['paperReportBody', 'pnlCalDayDetail', 'avgDownStockHead', 'aiGuideStock'].forEach(function (sid) {
+      var slHost = document.getElementById(sid);
+      if (slHost) slHost.addEventListener('click', onStockLinkClick);
+    });
     document.getElementById('paperHistoryCard').addEventListener('click', openTradeHistoryModal);
     document.getElementById('btnTradeHistoryClose').addEventListener('click', closeTradeHistoryModal);
     document.getElementById('tradeHistoryModal').addEventListener('click', function (e) {
@@ -16637,13 +16803,16 @@
     rest = rest.replace(/^\r?\n/, '');
     return { card: card, text: rest };
   }
-  function boardProfitCardHtml(card) {
+  function boardProfitCardHtml(card, opts) {
     if (!card) return '';
     var pct = Number(card.pct) || 0;
     var dir = pct > 0 ? 'up' : (pct < 0 ? 'down' : 'flat');
     var kindCls = card.kind === '실현' ? 'real' : 'hold';
     var pctText = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
-    return '<div class="board-profit-card ' + dir + '" data-profit-card="1">' +
+    /* 🔗 v2.1.9: 수익인증 카드를 누르면 해당 종목 상세로 이동 (글쓰기 첨부 미리보기에서는 제외) */
+    var linkAttrs = (opts && opts.noLink) ? '' : stockLinkAttrs(card.code, card.name, card.market);
+    var linkHost = linkAttrs ? ' stock-link-host' : '';
+    return '<div class="board-profit-card ' + dir + linkHost + '" data-profit-card="1"' + linkAttrs + '>' +
       '<div class="bpc-top"><span class="bpc-name">' + esc(card.name) + '</span>' +
         '<span class="bpc-kind ' + kindCls + '">' + esc(card.kind) + '</span></div>' +
       '<div class="bpc-mid"><span class="bpc-pct">' + esc(pctText) + '</span>' +
@@ -16679,7 +16848,7 @@
     var prevHtml = att ? (
       '<div class="bpa-preview-wrap" id="boardProfitPreview">' +
         '<div class="bpa-selected-label">첨부 미리보기</div>' +
-        boardProfitCardHtml(att) +
+        boardProfitCardHtml(att, { noLink: true }) +
         '<button type="button" class="bpa-clear" id="btnBoardProfitClear">✕ 첨부 해제</button>' +
       '</div>'
     ) : '';
@@ -17815,6 +17984,8 @@
     var t = e && e.target;
     if (!t || !t.closest) return;
     var el;
+    /* 🔗 v2.1.9: 수익인증 카드 종목명 → 종목 상세 이동 (게시글 열기·작성자 링크보다 먼저 처리) */
+    if ((el = t.closest('[data-sl-code]'))) { onStockLinkClick(e); return; }
     /* 🐜 v2.0.6: 작성자 닉네임 탭 → 다른 개미 프로필 모달 (글 카드 클릭보다 먼저 처리) */
     if ((el = t.closest('[data-board-author]'))) {
       if (e.stopPropagation) e.stopPropagation();
@@ -20223,6 +20394,11 @@
 
   // (테스트/디버깅용 내부 함수 노출 — UI에는 영향 없음)
   window.__stockChartInternal = {
+    /* 🔗 v2.1.9: 종목명 클릭 → 종목 상세 이동 */
+    normalizeStockLinkMarket: normalizeStockLinkMarket, stockLinkMarketOf: stockLinkMarketOf,
+    stockLinkAttrs: stockLinkAttrs, stockLinkHtml: stockLinkHtml,
+    closeModalsForStockLink: closeModalsForStockLink, openStockDetailFromLink: openStockDetailFromLink,
+    onStockLinkClick: onStockLinkClick, onNewsListClick: onNewsListClick, onPaperDetailListClick: onPaperDetailListClick,
     /* ❤️ v2.1.7: 종목 상세 하트 관심종목 토글 */
     isInWatchlist: isInWatchlist, renderDetailWatchHeart: renderDetailWatchHeart, toggleDetailWatchHeart: toggleDetailWatchHeart,
     addStockToGroup: addStockToGroup, removeFromWatchlist: removeFromWatchlist, afterWatchlistChange: afterWatchlistChange, renderDetailAction: renderDetailAction,
