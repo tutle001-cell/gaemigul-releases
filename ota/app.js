@@ -11,13 +11,13 @@
   /* ============================================================
    * 1. 기본 데이터 / 상수
    * ============================================================ */
-  var APP_VERSION = '2.1.9';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
-  var APP_VERSION_CODE = 57;     // v2.1.9: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
-  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.1.9 → 5700).
+  var APP_VERSION = '2.2.0';     // 웹 번들 버전 — APK 에서는 매니페스트 versionName 보다 높으면 이 번들 버전(OTA)을 우선 표시
+  var APP_VERSION_CODE = 58;     // v2.2.0: APK 버전 코드 — APK 에서는 NativeBridge.getAppVersionInfo()(매니페스트 versionCode)을 우선 사용
+  /* ⚡ v2.1.4: OTA 웹 번들 자동 업데이트 — 이 APK·웹 번들의 OTA 코드(2.2.0 → 5800).
    *  - version.json 의 otaCode > 현재 otaCode 이고 otaMinVersionCode <= APP_VERSION_CODE 이면
    *    NativeBridge(AndroidOtaBridge.checkOtaNow) 가 index.html · style.css · app.js 를 내려받아 SHA-256 검증 후 web_ota/ 로 교체한다.
    *  - 교체 완료 시 window.__onOtaReady(otaVersion) → 상단 배너 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` → webView.reload() */
-  var APP_OTA_CODE = 5700;
+  var APP_OTA_CODE = 5800;
   var OTA_REQUIRED_FILES = ['index.html', 'style.css', 'app.js'];
   var OTA_APPLY_BTN_TEXT = '지금 적용';
   /* 🔄 v1.7.3: GitHub 원터치 인앱 업데이트
@@ -81,15 +81,65 @@
     day:    { label: '일봉', visible: 60,  spanDays: 450,  line: false, ma: [5, 20, 60, 120] },
     week:   { label: '주봉', visible: 52,  spanDays: 1300, line: false, ma: [5, 20, 60, 120] },
     month:  { label: '월봉', visible: 36,  spanDays: 3300, line: false, ma: [5, 20, 60, 120] },
-    minute: { label: '1분',  visible: 120, spanDays: 7,    line: true,  ma: [], intraday: true, barMin: 1,  refreshMs: 3000 },
-    min5:   { label: '5분',  visible: 120, spanDays: 5,    line: true,  ma: [], intraday: true, barMin: 5,  refreshMs: 15000 },
-    min15:  { label: '15분', visible: 120, spanDays: 30,   line: true,  ma: [], intraday: true, barMin: 15, refreshMs: 30000 },
-    min60:  { label: '60분', visible: 120, spanDays: 90,   line: true,  ma: [], intraday: true, barMin: 60, refreshMs: 60000 }
+    // 📈 v2.2.0: 분봉 4종 기본 표시를 캔들차트로 (선 그래프는 헤더 `#chartStyleBtn` 으로 전환 · stockchart.minutestyle.v1)
+    minute: { label: '1분',  visible: 120, spanDays: 7,    line: false, ma: [], intraday: true, barMin: 1,  refreshMs: 3000 },
+    min5:   { label: '5분',  visible: 120, spanDays: 5,    line: false, ma: [], intraday: true, barMin: 5,  refreshMs: 15000 },
+    min15:  { label: '15분', visible: 120, spanDays: 30,   line: false, ma: [], intraday: true, barMin: 15, refreshMs: 30000 },
+    min60:  { label: '60분', visible: 120, spanDays: 90,   line: false, ma: [], intraday: true, barMin: 60, refreshMs: 60000 }
   };
 
   // v1.9.0: 분봉(1분·5분·15분·60분) 타임프레임인지
   function isIntradayTf(tf) { return !!(tf && TF_CONFIG[tf] && TF_CONFIG[tf].intraday); }
   function isMinuteTf(tf) { return isIntradayTf(tf); }
+
+  /* 📈 v2.2.0: 분봉 차트 표시 방식 — 기본 캔들차트, 헤더 버튼(`#chartStyleBtn`)으로 선 그래프 ↔ 캔들차트 전환
+   *  - 선택은 localStorage(stockchart.minutestyle.v1: 'candle' | 'line')에 저장해 종목을 바꾸거나 앱을 다시 열어도 유지 */
+  var MINUTE_STYLE_KEY = 'stockchart.minutestyle.v1';
+  var minuteStyle = null;   // null = 저장값 아직 안 읽음 | 'candle'(기본) | 'line'
+  var MINUTE_STYLE_LABELS = { candle: '📈 캔들', line: '📉 선' };
+  function normalizeMinuteStyle(v) { return v === 'line' ? 'line' : 'candle'; }
+  function loadMinuteStyle() {
+    var saved = null;
+    try { saved = storage.get(MINUTE_STYLE_KEY); } catch (e) { saved = null; }
+    minuteStyle = normalizeMinuteStyle(saved);
+    return minuteStyle;
+  }
+  function getMinuteStyle() {
+    if (minuteStyle == null) loadMinuteStyle();
+    return minuteStyle;
+  }
+  function isMinuteLineMode() { return getMinuteStyle() === 'line'; }
+  /* 일봉·주봉·월봉은 cfg.line(항상 false=캔들), 분봉은 저장된 표시 방식(기본 캔들 / 선) */
+  function minuteChartIsLine(tf) {
+    if (isIntradayTf(tf)) return isMinuteLineMode();
+    return !!(tf && TF_CONFIG[tf] && TF_CONFIG[tf].line);
+  }
+  function updateChartStyleBtn() {
+    var b = document.getElementById('chartStyleBtn');
+    if (!b) return false;
+    var show = isIntradayTf(currentTf);
+    b.classList.toggle('hidden', !show);
+    if (show) {
+      var isLine = isMinuteLineMode();
+      b.textContent = isLine ? MINUTE_STYLE_LABELS.line : MINUTE_STYLE_LABELS.candle;
+      b.classList.toggle('line-on', isLine);
+      b.setAttribute('aria-label', (isLine ? '선 그래프' : '캔들차트') + ' 표시 중 — 누르면 ' + (isLine ? '캔들차트' : '선 그래프') + '로 전환');
+      b.setAttribute('title', '분봉 ' + (isLine ? '선 그래프' : '캔들차트') + ' → 누르면 ' + (isLine ? '캔들' : '선') + ' 전환');
+    }
+    return show;
+  }
+  function setMinuteStyle(v) {
+    minuteStyle = normalizeMinuteStyle(v);
+    try { storage.set(MINUTE_STYLE_KEY, minuteStyle); } catch (e) {}
+    if (chartState && isIntradayTf(chartState.tf)) {
+      chartState.line = isMinuteLineMode();
+      drawChart();
+      updateChartInfo(null);
+    }
+    updateChartStyleBtn();
+    return minuteStyle;
+  }
+  function toggleMinuteStyle() { return setMinuteStyle(isMinuteLineMode() ? 'candle' : 'line'); }
 
   /* ⚙️ v1.6.8: 차트 설정 항목 21개 (상단지표 6 · 하단지표 8 · 설정 7)
    *  - 각 항목 key 는 localStorage(stockchart.chartsettings.v1) JSON 의 키와 1:1 로 맞는다.
@@ -363,6 +413,19 @@
   /* 📢 v1.8.0: 업데이트 공지 모달 (#releaseNotesModal) */
   var releaseNotesOpen = false;
   var APP_RELEASE_NOTES = [
+    {
+      version: '2.2.0',
+      title: '📈 분봉도 캔들차트로 — 📈 캔들 ↔ 📉 선 전환 버튼',
+      items: [
+        '📈 종목 상세의 분봉 4종(1분·5분·15분·60분)이 이제 선 그래프 대신 캔들차트(몸통·꼬리, 양봉 빨강 · 음봉 파랑)로 표시돼요',
+        '🔀 차트 헤더의 `📈 캔들` 버튼을 누르면 `📉 선` 그래프로, 다시 누르면 캔들차트로 바로 전환돼요 (분봉 탭에서만 보이는 버튼)',
+        '🕯️ 분봉 캔들차트에서도 십자선 툴팁에 시·고·저·종가가 모두 나오고, 내 평단가선·거래 표시·하단지표·거래량이 그대로 동작해요',
+        '📉 선 그래프 모드에서는 기존처럼 종가 라인 + 아래 면적 음영과 `OO 종가 라인 (최근 N봉)` 범례가 나와요',
+        '💾 고른 표시 방식은 저장돼서 종목을 바꾸거나 앱을 다시 열어도 유지돼요 (기본값 캔들차트)',
+        '📱 분봉 120봉이 한 화면에 들어와도 몸통이 잘 보이도록 분봉 캔들 최소 폭을 살짝 넓혔어요 (핀치 줌하면 더 넓어짐)',
+        '🖥️ 미리보기(개미굴 버전 1)에도 캔들 · 선 전환 버튼을 반영했어요'
+      ]
+    },
     {
       version: '2.1.9',
       title: '🔗 종목명만 누르면 바로 종목 상세로 — 앱 전체 적용',
@@ -4963,6 +5026,7 @@
     }
     var sub = document.getElementById('chartTfSub');
     if (sub) sub.textContent = TF_CONFIG[tf].label;
+    updateChartStyleBtn();   // 📈 v2.2.0: 분봉일 때만 선 ↔ 캔들 전환 버튼 표시
   }
 
   function showChartMessage(msg) {
@@ -8697,13 +8761,13 @@
 
   // v1.6.2: 개미굴 앱 전체 기능 매뉴얼 — systemInstruction 에 함께 넣어 AI 가 메뉴·화면·버튼 이름·동작을 정확히 알게 한다.
   var HELPER_APP_MANUAL = [
-    '[개미굴 (v2.1.9) 앱 기능 매뉴얼]',
+    '[개미굴 (v2.2.0) 앱 기능 매뉴얼]',
     '1) 상단바: 맨 왼쪽 ☰ 메뉴 버튼 · 제목 `개미굴` 옆 APK 버전 배지(v2.0.4) · 제목 아래 `By KSH` · 장 상태 배지(장중 · 장 시작 전 · 장 마감 · 장 마감 · 시간외 · 휴장 — 주말은 휴장, 평일 마감 후는 장 마감, 시간외 거래가 열려 있을 때만 장 마감 · 시간외) · 오른쪽 `[ 🎶 1/6 | ON ]` 통합 알약 — 왼쪽 `🎶 1/6`(현재 곡 번호)을 누르면 6곡 BGM 곡 선택 모달(`#bgmPickerModal`: 6곡 목록 · 🔁 6곡 자동 릴레이 · ⏭ 다음 곡) · 오른쪽 `🎵 ON/OFF` 배경음악(BGM) 토글(기본 ON, 앱 시작 시 자동재생, 6곡 자동 릴레이 기본 ON, 체결·충전·초기화 목소리 알림이 나올 때 자동으로 볼륨을 줄였다가 복원 — 덕킹) · `새로고침` 버튼. 자동 갱신: 시세·지수 3초, 보유 종목 손익 5초, 추천·급등/급락주 15초, 뉴스 30초, 상세 화면 현재가·호가·분봉 3초.',
     '2) 왼쪽 ☰ 메뉴 순서: ① 🇰🇷 국장(한국 주식/KRW) ② 🇺🇸 미장(미국 주식/USD) — 모의투자 시장 버튼 라벨은 한국 주식/KOR · 미국 주식/USA ③ 🐜 내 개미 정보(모의투자 기록으로 계산한 개미 등급 Lv.N 배지 · 업적 배지 도감 34종) → 💼 모의투자 → 📅 수익률 캘린더(월별 일별 실현손익 달력 · 월간 손익·승률, 날짜를 누르면 그날 매매 내역) → 📊 매매 성과 리포트(모의투자 승률·실현손익·손익비·추이 그래프·종목별 성과를 보여 주는 전용 상세 화면) → 🗓️ 공모주 일정(공모주 청약·상장 일정 — 오늘 청약·상장 종목이 있으면 옆에 `오늘 N건` 배지) → 💧 물타기 계산기(보유·추가 수량으로 새 평단가 계산) → 💸 모의투자 수수료·세금 반영 → (구분선) → 💬 자유게시판(개미굴 유저 실시간 소통 공간 · 내 개미 닉네임으로 글·댓글 작성 · 관리자 📌 공지 상단 고정 · 수익인증 카드) → 🏆 수익률 랭킹(모의투자 수익률 명예의 전당 TOP 10 · 행을 누르면 다른 개미 프로필) → (구분선) → 🌙 다크모드 ④ 🌙 다크모드 ON/OFF(끄면 화이트(라이트) 테마) ⑤ 🔔 알림 설정(국장 평일 08:50 · 09:00 · 15:30 KST / 미장 미국 동부 평일 09:20 · 09:30 · 16:00, 알림 목소리 여자 핑크 / 남자 파랑 — 선택 시 "안녕하세요." 샘플 재생 · 알림 설정 행 오른쪽 🔔 버튼을 누르면 전체 음소거/알림 차단 — 상단바 🔇 표시, BGM·안내 음성·TTS·장 알림 차단, 앱 안 상단 알림 배너는 계속 표시) ⑥ 🔄 앱 업데이트 확인(새 버전이 나오면 앱을 켤 때 자동으로 확인 — 화면·기능만 바뀌는 업데이트는 상단 `⚡ 새 버전(vX.Y.Z) 준비 완료! [지금 적용]` 배너로 바로 적용되고, 앱을 새로 설치해야 하는 업데이트는 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]를 누르면 APK 를 내려받아 설치 화면을 열어요 · 수동으로도 확인 가능) ⑦ 맨 아래 왼쪽: 안경 쓴 개미 `?` 도우미 버튼(누르면 이 도우미 창)',
     '3) 시장 화면(한국/미국 분리): 실시간 지수(코스피·코스닥 / S&P 500·나스닥·다우존스) · 🔥 오늘의 추천종목 TOP 5(RSI 70 이상 `과열 주의`, 60 이상 `단기 과열`) · 📰 관심 종목 실시간 뉴스(국장/미장 분리, 더보기·30초 자동 갱신) · 탭 4개: 관심 종목(사용자 카테고리 생성 · 테마 일괄/개별 추가 · 한국 주식은 카테고리 아래 `주목받는 테마` 카드에서 상승·하락·거래량 TOP 5 테마를 누르면 관련주 현재가·등락률 표시) · 오늘 급등주 · 오늘 급락주(급등주와 같은 UI로 하락률 상위) · 종목 검색',
-    '4) 종목 상세: 오른쪽 위 새로고침(⟳) 버튼 옆 하트 버튼 — 빈 하트(미등록)일 때 누르면 나의 관심 종목에 추가(빨간 하트), 빨간 하트(등록됨)일 때 누르면 관심종목에서 해제 · 캔들차트 헤더 오른쪽(시세 구분 문구 왼쪽) 작은 `⚙️` 버튼 → `차트 설정` 모달(상단지표: 이동평균·일목균형표·볼린저밴드·매물대분석·엔벨로프·파라볼릭 SAR / 하단지표: 거래량·RSI·MACD·OBV·스토캐스틱·CCI·DMI·윌리엄스 R / 설정: 내 평단가선·구매/판매 표시·거래량 이동평균선·최고가/최저가·로그 스케일·봉 카운트다운·차트하단 컨트롤바, 하단 `초기화`·`확인`) · 차트 탭 `일봉`·`주봉`·`월봉`·`1분`·`5분`·`15분`·`60분`(한국·미국 모두 분봉 지원, 미국은 일봉+분봉) · 모의투자 보유 종목은 차트에 `내 평단` 가로 점선·라벨 배지 표시(기본 ON · 설정에서 끄기 가능) · 캔들차트 아래 호가창 10단계(한국 전용) · 지지선·저항선 · 외국인 매수·매도 비율(한국 전용) · `관리` 배지(관리종목) · `최종 분석 한 줄` 카드 · 상세 맨 밑 `🐜 모의투자 주문` 카드(단가·수량·금액·비율·매수/매도) · 캔들차트는 두 손가락 핀치로 확대·축소, 한 손가락 가로 드래그로 좌우 이동, 탭·길게 누르기로 십자선 시세, 더블탭으로 기본 보기 리셋(데스크톱 휠 줌)',
+    '4) 종목 상세: 오른쪽 위 새로고침(⟳) 버튼 옆 하트 버튼 — 빈 하트(미등록)일 때 누르면 나의 관심 종목에 추가(빨간 하트), 빨간 하트(등록됨)일 때 누르면 관심종목에서 해제 · 캔들차트 헤더 오른쪽(시세 구분 문구 왼쪽) 작은 `⚙️` 버튼 → `차트 설정` 모달(상단지표: 이동평균·일목균형표·볼린저밴드·매물대분석·엔벨로프·파라볼릭 SAR / 하단지표: 거래량·RSI·MACD·OBV·스토캐스틱·CCI·DMI·윌리엄스 R / 설정: 내 평단가선·구매/판매 표시·거래량 이동평균선·최고가/최저가·로그 스케일·봉 카운트다운·차트하단 컨트롤바, 하단 `초기화`·`확인`) · 차트 탭 `일봉`·`주봉`·`월봉`·`1분`·`5분`·`15분`·`60분`(한국·미국 모두 분봉 지원, 미국은 일봉+분봉 · 분봉은 기본 캔들차트, 분봉일 때 `⚙️` 왼쪽 `📈 캔들` 버튼으로 `📉 선` ↔ `📈 캔들` 전환) · 모의투자 보유 종목은 차트에 `내 평단` 가로 점선·라벨 배지 표시(기본 ON · 설정에서 끄기 가능) · 캔들차트 아래 호가창 10단계(한국 전용) · 지지선·저항선 · 외국인 매수·매도 비율(한국 전용) · `관리` 배지(관리종목) · `최종 분석 한 줄` 카드 · 상세 맨 밑 `🐜 모의투자 주문` 카드(단가·수량·금액·비율·매수/매도) · 캔들차트는 두 손가락 핀치로 확대·축소, 한 손가락 가로 드래그로 좌우 이동, 탭·길게 누르기로 십자선 시세, 더블탭으로 기본 보기 리셋(데스크톱 휠 줌)',
     '5) 💼 모의투자: 첫 설치 시 모의투자 자금 0원(시드머니 충전으로 시작 · 원화 지갑, 미국 주식은 환율로 원화 환산) · 맨 위 국장·미장 통합 `📊 총 투자 손익률` 카드(누르면 손익 상세보기 모달) · `📜 주식 거래내역`(1개월 단위 ◀ ▶ 이동, 매수 평균가 → 매도가·실현 손익·수익률, 전체/매수/매도 필터) · 보유 종목 카드가 `📊 포트폴리오 비중` 도넛 차트 통합 카드로 바뀜(총 평가자산 · 국내/미국/현금 비중 · SVG 도넛 구멍에 최대 비중 · 통합 리스트의 각 종목 줄을 누르면 해당 종목 상세로 이동, 현금 (예수금) 행 포함) · 주문: 지정가(희망 매수가·매도가)·`현재가` 복귀·주문 금액·비율 버튼(10% / 25% / 50% / 최대)·`보유 전량` → `매수`/`매도` 확인 팝업에서 `확인` 시 체결 → 체결 알림 + 목소리 안내 · 맨 아래 시드머니 충전(위 줄 마이너스 `-50만` `-100만` `-500만` `-1,000만` → 아래 줄 플러스 `+50만` `+100만` `+500만` `+1,000만` 누적·감액 후 `확인`을 눌러야 반영, 마이너스는 0원 미만으로 내려가지 않음 · `충전 예정` 액수 옆 `되돌리기` 버튼은 예정 금액만 0원으로 되돌림 · 최대 충전금액은 3천만원 입니다.) · `초기화` 버튼(확인 팝업 `확인` 후 보유종목·거래내역·투자금 0원으로 초기화 + "초기화 완료되었습니다." 알림/음성)',
-    '5-2) v1.9.0 분봉·평단가선·매매 성과 리포트·백그라운드 시세 감시: 차트에서 `1분`·`5분`·`15분`·`60분` 봉 선택(X축·십자선 툴팁에 `MM/DD HH:MM` 날짜+시간, 장 마감·주말에는 최근 거래일 분봉 표시). 보유 종목 차트에 `내 평단 72,500원`·`$185.20` 가로 점선+라벨 배지(⚙️ 차트 설정 → 설정 → 내 평단가선 ON/OFF · 기본 ON). 왼쪽 ☰ `📊 매매 성과 리포트` → 기간(전체·이번 달·최근 7일)·시장(전체·🇰🇷 국내·🇺🇸 미국) 필터, 누적 실현손익, 매도 기준 승률(익절/손절/본전 횟수), 평균 수익 vs 평균 손실, 손익비(Profit Factor), 실현손익 추이 그래프, 최고 수익·최대 손실 종목, 종목별 상세 성과, 최근 실현손익 체결 내역. 왼쪽 ☰ `알림 설정`에 `백그라운드 시세 감시` ON/OFF(기본 ON — 앱이 꺼져 있어도 약 15분마다 목표가·±5% 급등락을 확인해 휴대폰 알림, 전체 음소거 중에는 발송하지 않음).',
+    '5-2) v1.9.0 분봉·평단가선·매매 성과 리포트·백그라운드 시세 감시: 차트에서 `1분`·`5분`·`15분`·`60분` 봉 선택(X축·십자선 툴팁에 `MM/DD HH:MM` 날짜+시간, 장 마감·주말에는 최근 거래일 분봉 표시 · v2.2.0부터 분봉은 기본 캔들차트). 보유 종목 차트에 `내 평단 72,500원`·`$185.20` 가로 점선+라벨 배지(⚙️ 차트 설정 → 설정 → 내 평단가선 ON/OFF · 기본 ON). 왼쪽 ☰ `📊 매매 성과 리포트` → 기간(전체·이번 달·최근 7일)·시장(전체·🇰🇷 국내·🇺🇸 미국) 필터, 누적 실현손익, 매도 기준 승률(익절/손절/본전 횟수), 평균 수익 vs 평균 손실, 손익비(Profit Factor), 실현손익 추이 그래프, 최고 수익·최대 손실 종목, 종목별 상세 성과, 최근 실현손익 체결 내역. 왼쪽 ☰ `알림 설정`에 `백그라운드 시세 감시` ON/OFF(기본 ON — 앱이 꺼져 있어도 약 15분마다 목표가·±5% 급등락을 확인해 휴대폰 알림, 전체 음소거 중에는 발송하지 않음).',
     '5-3) v1.10.0 홈 화면 위젯·모의투자 수수료·세금 반영·미국 환율 배지·배당 정보: 휴대폰 홈 화면에 `개미굴` 위젯(시안 1 · 통합형 4×2)을 추가하면 금색 개미+`개미굴` 헤더(우측 `HH:MM 갱신` 시각 · ↻ 새로고침 버튼 — 누르면 네이버 금융 시세를 바로 다시 받아 갱신), 지수 3칸(코스피·코스닥·나스닥 숫자+등락률 빨강/파랑), 하단 좌측 `내 모의투자`(총 평가손익 원 · 수익률 배지 `▲ +12.4%`/`▼ -3.1%` · 보유 종목 수/물가 환산 한 줄), 하단 우측 `관심종목` 최대 3개(종목명·현재가·등락률 배지, 없으면 안내 문구)를 보여 줘요. 위젯 본문을 누르면 개미굴 앱이 열리고 약 30분마다 자동 갱신해요. 왼쪽 ☰ `💸 모의투자 수수료·세금 반영` 스위치(기본 OFF)를 켜면 모의투자 매수·매도(즉시 체결·예약 주문 자동 체결 모두)에 수수료·세금이 반영돼요 — 국내 매수 수수료 0.015% · 매도 수수료 0.015% + 거래세 0.18%(매도 총 0.195%), 미국 매수·매도 각 0.25%(달러 기준 · 원화 환산). 주문 예상 금액(`#tradeCost`)·주문 확인 창·거래내역·실현손익에도 수수료·세금이 표시되고, 비율/최대 버튼도 매수 수수료를 고려해 잔고를 넘지 않게 계산해요. 스위치가 꺼져 있으면 기존처럼 수수료 0원으로 거래해요. 미국 주식 화면 상단 지수 바 위에는 `💵 1달러 = 1,340.2원` 실시간 USD/KRW 환율 배지(전일 대비 등락폭·등락률, 3초 주기 갱신, 국내 화면에서는 숨김)가 표시돼요. 국내·미국 종목 상세 화면에는 `💰 배당 정보` 섹션(배당수익률 · 주당 배당금, 미국은 배당락일·배당 지급일 추가, 무배당이면 `배당 없음`)이 표시돼요.',
     '5-4) v1.10.1 위젯 수정: 홈 화면 `개미굴` 위젯(4×2)이 칸 전체 높이를 꽉 채우고(아래 빈 공간 없음), 글씨가 커졌어요(헤더 15sp · 지수 수치 14sp 굵게 · 내 모의투자 손익 18sp 굵게 + 수익률 배지는 금액 아래 줄 · 관심종목 12.5sp). 국내 주식 화면을 보고 있어도 나스닥 지수가 위젯에 표시돼요.',
     '5-5) v1.10.2 포트폴리오 도넛 · 수익률 캘린더 · 물타기 계산기: 💼 모의투자 화면의 보유 종목 카드가 `📊 포트폴리오 비중` 도넛 차트 통합 카드로 바뀌었어요 — 한국/미국 구분 없이 전체 보유 종목과 원화 예수금(현금)을 합친 총 평가자산(보유 N종목 + 현금)과 `국내 XX% · 미국 XX% · 현금 XX%`, 가운데 SVG 도넛(구멍에 최대 비중 종목명·%), 아래 통합 리스트(색상 점 · 종목명 · 비중 % · `N주 · 평단 OOO원` · 평가액 · 수익률 · ›)를 보여 주고, 종목 줄을 누르면 해당 종목 상세(차트·매도)로 이동해요. 미국 주식은 현재 환율로 원화 환산하고, 맨 아래 `현금 (예수금)` 행에는 주문 가능 금액을 표시해요. 왼쪽 ☰ `📅 수익률 캘린더`를 누르면 월별 손익 달력이 열려 ◀ YYYY년 M월 ▶ 이동, 월간 실현손익·월간 승률을 보여 주고, 일요일 빨강·토요일 파랑 7열 달력에서 매도 실현손익이 있는 날은 수익이면 연한 빨강 배경 + `+XX만`/`+X,XXX원`, 손실이면 연한 파랑 배경 + `-XX만`/`-X,XXX원`으로 표시돼요. 날짜를 누르면 선택 테두리가 강조되고 달력 아래 `M월 D일 (요일) 매매 내역` · 일별 합계 · 그날 거래 목록(종목명 · 매수/매도 · 수량 · 실현손익 · 수익률)이 표시돼요. 종목 상세 `🐜 모의투자 주문` 카드 헤더의 `💧 물타기 계산` 또는 왼쪽 ☰ `💧 물타기 계산기`를 누르면 물타기 · 평단가 계산기(#avgDownModal)가 열려요 — `수량으로 계산`/`금액으로 계산` 모드, 추가 매수 단가(현재가 자동 입력 · 수정 가능), 빠른 추가 버튼(+10주/+50주/+100주 또는 +100만/+500만/+1,000만 · 미국 주식은 달러 기준), 실시간 `예상 새 평단가`(기존 → 새 평단, 얼마·몇 % 낮아지는지), `본전까지 필요 상승률`, `합산 보유 수량 / 총 투자금`을 보여 주고 `이 수량(N주)으로 바로 매수 주문하기`를 누르면 해당 종목 상세로 이동해 주문 카드의 매수 수량 칸에 수량이 자동으로 입력돼요. 드로어에서 열면 보유 종목을 고르거나 직접 입력할 수 있어요.',
@@ -8735,6 +8799,7 @@
     '5-32) v2.1.6 모의투자 주문 체결 가격 수정: 즉시 체결 모드에서는 주문 단가 입력 칸이 현재 시세로 고정(읽기 전용)되고, 입력한 단가와 관계없이 항상 현재 시장가로 모의 체결돼요. 예약 주문(지정가 매수 · 목표가 이상 익절 · 지정가 이하 손절)도 조건가가 아닌 조건을 충족한 시점의 현재 시세로 체결되고, 체결 금액·수수료·수익률도 그 체결가 기준으로 계산돼요. 그래서 현재가 2,000원인 종목을 1,950원에 매수하거나 2,500원에 매도 신청해도 1,950원·2,500원으로 펌핑되지 않고 실제 시세(2,000원)에 체결돼요. 예약 주문 모드에서는 지금처럼 지정가·목표가를 직접 입력할 수 있어요. 장중 백그라운드에서 체결되는 예약 주문도 현재가로 반영돼요.',
     '5-33) v2.1.7 종목 상세 하트 관심종목 버튼: 종목 상세 화면 오른쪽 위 새로고침(⟳) 버튼 바로 왼쪽에 하트 모양 버튼이 있어요. 관심종목에 없는 종목이면 빈 하트로 보이고, 누르면 나의 관심 종목에 바로 추가되며 하트가 빨갛게 채워져요. 이미 관심종목(어느 그룹이든)에 담긴 종목은 빨간 하트로 보이고, 한 번 더 누르면 관심종목에서 빠지며 빈 하트로 돌아와요. 추가·해제는 관심종목 목록, 홈 화면 위젯, 클라우드 저장에 바로 반영돼요. 또한 모의투자 손익 상세 창(`📊 모의투자 손익 상세`)의 보유 종목 줄에도 `보유 N주 · 평단 OOO원 · 투자 …`처럼 현재 평단가가 함께 표시돼요(미국 주식은 `평단 $…`).',
     '5-35) v2.1.9 종목명 클릭 → 종목 상세 이동(앱 전체 적용): 앱 안에서 종목명이 보이는 곳이면 어디든 종목명을 누르면 바로 그 종목의 종목 상세 화면(차트·호가·매수/매도 주문)으로 이동해요. ① 예약 주문 목록(모의투자 화면 `⏳ 예약 주문 (미체결)` · 종목 상세 주문 카드 아래 `이 종목 예약 주문`)과 `✏️ 예약 주문 수정` 창의 종목명 ② `📊 매매 성과 리포트`의 🏆 최고 수익 · ⚠️ 최대 손실 종목, 📋 종목별 상세 성과, 🧾 최근 실현손익 체결 내역의 종목명 ③ `📅 수익률 캘린더` 일별 매매 내역의 종목명 ④ `💧 물타기 계산기` 맨 위 종목명(보유 종목을 고른 경우) ⑤ `🤖 AI 매매 가이드라인` 맨 위 종목명 줄 ⑥ `📰 관심 종목 실시간 뉴스`의 [종목명] 배지(제목·나머지 영역은 기사 열기) ⑦ `💬 자유게시판` 수익인증 카드의 종목명 ⑧ 모의투자 `📊 포트폴리오 비중` 도넛 가운데 최대 비중 종목명. 또한 💼 모의투자 `📊 총 투자 손익률` 카드를 눌러 여는 손익 상세(`#paperDetailModal`)의 각 보유 종목 줄에 지금의 `현재가`(국내 원화 · 미국 달러, 원화 환산 병기 · 시세가 없으면 —)를 평단가·투자금 아래에 함께 표시해요. 누를 수 있는 종목명에는 점선 밑줄이 있고 누르면 금색으로 강조되며, 열려 있던 모달(거래내역·손익 상세·캘린더·리포트·물타기·예약 수정·게시판 등)은 닫히고 시장(국장/미장)이 자동으로 맞춰진 뒤 종목 상세가 열려요. 관심 종목·급등주·급락주·종목 검색·테마 관련주·추천종목·보유 종목(포트폴리오 리스트)·손익 상세·거래내역은 전부터 종목을 누르면 상세로 이동했어요. 공모주 일정·주문 확인 창의 종목명은 공모주(종목 코드 없음)·주문 확인용이라 이동하지 않아요.',
+    '5-36) v2.2.0 분봉 캔들차트 · 선 ↔ 캔들 전환: 종목 상세의 분봉 4종(`1분`·`5분`·`15분`·`60분`) 차트가 이제 캔들차트로 표시돼요(일봉·주봉·월봉과 같은 몸통·꼬리, 양봉 빨강·음봉 파랑). 분봉 탭을 고르면 차트 헤더 오른쪽 `⚙️` 바로 왼쪽에 `📈 캔들` 버튼(`#chartStyleBtn`)이 나타나고, 누르면 `📉 선`으로 바뀌며 종가 라인 + 아래 면적 음영(범례 `1분 종가 라인 (최근 N봉)`)으로 보여 줘요. 다시 누르면 캔들차트로 돌아오고, 고른 방식은 폰에 저장돼 종목을 바꾸거나 앱을 다시 열어도 유지돼요(기본 캔들). 일봉·주봉·월봉에서는 이 버튼이 보이지 않아요. 분봉 캔들차트에서도 십자선 툴팁(시·고·저·종) · 내 평단가선 · 거래 표시 · 하단지표 · 거래량 · 1분봉 3초 자동 갱신 · 핀치 줌이 그대로 동작해요.',
     '5-34) v2.1.8 시간외 상태 배지·주문 단가 문구: 국내 정규장이 끝나고 시간외 단일가가 열려 있는 동안에는 상단 장 상태 배지와 종목 상세 상태가 `장 마감 · 시간외`로 표시돼요(이전에는 시간외 중에도 `장중`으로 잘못 표시됐어요). 정규장이 실제로 열려 있지 않다는 근거(주말 · 정규장 시각 밖 · 정규장 체결 시각이 15:30에 멈춰 있고 시간외 체결 시각이 더 최신 등)가 있을 때만 시간외로 판정하고, 시간외가 끝나면 `장 마감`(주말은 `휴장`)으로 돌아가요. 시간외에도 즉시 모의 매수·매도는 그대로 가능해요. 또 모의투자 주문 화면에서 즉시 체결 모드일 때는 `주문 단가` 옆 문구가 `(현재 시장가)`로 표시되고, 예약 주문 모드에서는 `(희망 매수·매도가)`로 표시돼요(입력칸 접근성 이름도 함께 바뀜).',
     '5-27) v2.1.0 OTA 자동 업데이트(APK 재설치 생략): 새 버전이 나오면 앱을 다시 설치하지 않아도 화면과 기능이 자동으로 업데이트돼요. 앱을 켤 때 새 버전을 확인하고, 내려받아 검증이 끝나면 상단에 `⚡ 새 버전(vX.Y.Z) 준비 완료!` 배너와 `지금 적용` 버튼이 떠요 — `지금 적용`을 누르면 바로 새 화면으로 바뀌고, 누르지 않아도 다음에 앱을 열 때 자동으로 적용돼요. 왼쪽 ☰ 메뉴 `🔄 앱 업데이트 확인`을 눌러도 새 버전을 바로 받아 적용할 수 있어요(앱 자체를 새로 설치해야 하는 업데이트는 기존처럼 `새 버전 vX.Y.Z가 나왔어요!` 창에서 [지금 업데이트]로 설치해요). 관심종목·모의투자 기록·설정·배경음악은 그대로 유지돼요.',
     '5-26) v2.0.10 고난도 업적 조건 상향: 업적 배지 도감 맨 아래 고난도 업적 2종의 조건이 한 단계씩 올라갔어요. 👑 `전설의 개미`는 `누적 실현수익 2억 원 돌파`(누적 실현수익 2억 원 이상), 🔥 `무패의 승부사`는 `매도 거래 20연속 익절 달성`(연속 20회 익절 이상)이에요. 1억 수익 개미·10연승 전설 배지와 겹치지 않도록 상향했어요.',
@@ -8744,7 +8809,7 @@
 
   // v1.6.2: 내장 도우미 — 기능·어플·개미굴·사용법·메뉴·테마·카테고리·뉴스·추천 등 질문에 답하는 전체 구조 안내
   var HELPER_GUIDE_TEXT = [
-    '🐜 개미굴(v2.1.9) 기능 안내',
+    '🐜 개미굴(v2.2.0) 기능 안내',
     '',
     '■ 상단바',
     '· 맨 왼쪽 `☰` 메뉴 버튼 · 제목 `개미굴` 옆 버전 배지(v2.0.4) · `By KSH`',
@@ -8777,6 +8842,7 @@
     '■ 종목 상세',
     '· ❤️ 종목 상세 오른쪽 위 새로고침(⟳) 옆 하트 버튼 — 빈 하트면 누르는 즉시 나의 관심 종목에 추가(빨간 하트), 빨간 하트면 누르는 즉시 관심종목에서 해제(빈 하트). 관심종목 목록·홈 화면 위젯·클라우드 저장에 바로 반영',
     '· 차트 탭 `일봉`·`주봉`·`월봉`·`1분`·`5분`·`15분`·`60분` — 한국·미국 모두 분봉 지원(미국은 일봉+분봉). X축·십자선 툴팁에 날짜+시간(`MM/DD HH:MM`), 장 마감·주말에는 최근 거래일 분봉 표시',
+    '· 분봉 차트는 기본 캔들차트 — 차트 헤더 `⚙️` 왼쪽 `📈 캔들` 버튼을 누르면 `📉 선` 그래프(종가 라인 + 면적 음영 · 범례 `OO 종가 라인 (최근 N봉)`)로 전환, 다시 누르면 캔들차트로 복귀(선택은 폰에 저장 · 일봉·주봉·월봉에서는 버튼 숨김)',
     '· 내 평단가선 — 모의투자 보유 종목 차트 위 `내 평단 72,500원`·`$185.20` 가로 점선+라벨 배지(⚙️ 차트 설정 → 설정 → 내 평단가선 ON/OFF · 기본 ON)',
     '· 캔들차트 헤더 오른쪽(시세 구분 문구 왼쪽) 작은 `⚙️` 버튼 → `차트 설정` 모달: 상단지표(이동평균·일목균형표·볼린저밴드·매물대분석·엔벨로프·파라볼릭 SAR) · 하단지표(거래량·RSI·MACD·OBV·스토캐스틱·CCI·DMI·윌리엄스 R) · 설정(내 평단가선·구매/판매 표시·거래량 이동평균선·최고가/최저가·로그 스케일·봉 카운트다운·차트하단 컨트롤바), 하단 `초기화`·`확인` · 캔들차트 핀치 줌인·줌아웃, 가로 드래그 이동, 탭·길게 누르기 십자선, 더블탭 기본 보기 리셋',
     '· 캔들차트 아래 호가창 10단계(한국) → 지지선·저항선 → 외국인 매수·매도 비율(한국) → `관리` 배지(관리종목) → `최종 분석 한 줄` 카드 → 맨 밑 `🐜 모의투자 주문` 카드(지정가·수량·금액·비율 버튼·매수/매도)',
@@ -12094,7 +12160,7 @@
     var inds = computeChartIndicators(candles);
     chartState = {
       code: code, tf: tf, candles: candles, ma: ma, start: start, end: end, cross: null, geo: null,
-      line: cfg.line, levels: levels, inds: inds,
+      line: minuteChartIsLine(tf), levels: levels, inds: inds,   // 📈 v2.2.0: 분봉은 저장된 표시 방식(기본 캔들)
       nowOverride: sameSeries ? prev.nowOverride : null,
       renderInfo: null
     };
@@ -12410,7 +12476,8 @@
       bottom: {}, logScale: useLog, myAvg: { shown: false, price: null }, tradeMarkers: 0,
       volumeMA: on('volumeMA') && on('volume'), highLow: null, countdown: null,
       controls: on('bottomControls'), panels: subTex.slice(), H: H,
-      priceTop: priceTop, priceBot: priceBot, start: start, end: end, total: candles.length
+      priceTop: priceTop, priceBot: priceBot, start: start, end: end, total: candles.length,
+      line: !!st.line
     };
     subOrder.forEach(function (key) { renderInfo.bottom[key] = true; });
 
@@ -12527,7 +12594,7 @@
       ctx.lineJoin = 'round';
       ctx.stroke();
     } else {
-      var bodyW = Math.max(1.5, Math.min(14, step * 0.64));
+      var bodyW = Math.max(isIntradayTf(st.tf) ? 2.2 : 1.5, Math.min(14, step * 0.64));   // 📈 v2.2.0: 분봉 캔들은 최소 폭 2.2px
       for (i = start; i < end; i++) {
         var cd = candles[i];
         var col = cd.c === cd.o ? C.flat : (cd.c > cd.o ? C.up : C.down);
@@ -12871,7 +12938,7 @@
     } else if (keys.length && st.tf !== 'minute') {
       // 이동평균 설정 OFF → 범례 비움 (차트에도 그리지 않는다)
       lg.innerHTML = '';
-    } else if (isIntradayTf(st.tf)) {
+    } else if (isIntradayTf(st.tf) && st.line) {
       var tfLabel = (TF_CONFIG[st.tf] && TF_CONFIG[st.tf].label) || '분';
       lg.innerHTML = '<span class="lg"><i style="background:#4C8DFF"></i>' + esc(tfLabel) + ' 종가 라인 (최근 ' + (st.end - st.start) + '봉)</span>';
     } else {
@@ -14979,6 +15046,9 @@
     // ⚙️ v1.6.8: 차트 설정 버튼 · 모달 탭/토글/ⓘ/초기화/확인 · 차트하단 컨트롤바
     var csBtn = document.getElementById('chartSettingsBtn');
     if (csBtn) csBtn.addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); openChartSettings(); });
+    // 📈 v2.2.0: 분봉 선 ↔ 캔들 전환 버튼
+    var msBtn = document.getElementById('chartStyleBtn');
+    if (msBtn) msBtn.addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); toggleMinuteStyle(); });
     var csClose = document.getElementById('btnChartSettingsClose');
     if (csClose) csClose.addEventListener('click', closeChartSettings);
     var csReset = document.getElementById('btnChartSettingsReset');
@@ -20473,6 +20543,11 @@
     fmtPaperFeeText: fmtPaperFeeText, fmtPaperFeeShort: fmtPaperFeeShort, tradeFeeHtml: tradeFeeHtml,
     // 📈 v1.9.0: 분봉 4종 (1분·5분·15분·60분)
     TF_CONFIG: TF_CONFIG, YAHOO_INTRADAY_MAP: YAHOO_INTRADAY_MAP, isIntradayTf: isIntradayTf, isMinuteTf: isMinuteTf,
+    // 📈 v2.2.0: 분봉 캔들 기본 · 선 ↔ 캔들 전환 버튼
+    MINUTE_STYLE_KEY: MINUTE_STYLE_KEY, MINUTE_STYLE_LABELS: MINUTE_STYLE_LABELS,
+    normalizeMinuteStyle: normalizeMinuteStyle, loadMinuteStyle: loadMinuteStyle, getMinuteStyle: getMinuteStyle,
+    isMinuteLineMode: isMinuteLineMode, minuteChartIsLine: minuteChartIsLine,
+    updateChartStyleBtn: updateChartStyleBtn, setMinuteStyle: setMinuteStyle, toggleMinuteStyle: toggleMinuteStyle,
     yahooSymbolFor: yahooSymbolFor, parseNaverMinuteChart: parseNaverMinuteChart, parseYahooIntraday: parseYahooIntraday,
     fetchCandles: fetchCandles, getCandles: getCandles,
     loadChartForTf: loadChartForTf, setTfTabs: setTfTabs,
@@ -20866,7 +20941,7 @@
     setChartNowOverride: function (ms) { if (chartState) chartState.nowOverride = ms == null ? null : Number(ms); return !!chartState; },
     getChartView: function () {
       if (!chartState) return null;
-      return { code: chartState.code, tf: chartState.tf, start: chartState.start, end: chartState.end, total: chartState.candles.length };
+      return { code: chartState.code, tf: chartState.tf, start: chartState.start, end: chartState.end, total: chartState.candles.length, line: !!chartState.line };
     },
     getChartRenderInfo: function () { return chartState && chartState.renderInfo ? JSON.parse(JSON.stringify(chartState.renderInfo)) : null; },
     refreshDetailFast: refreshDetailFast, refreshOrderbookQuiet: refreshOrderbookQuiet, refreshMinuteChartQuiet: refreshMinuteChartQuiet,

@@ -1266,6 +1266,29 @@ html.light #btnDetailWatchHeart[aria-pressed="true"] svg path { fill: var(--up);
   -webkit-tap-highlight-color: transparent;
 }
 .chart-settings-btn:active { opacity: 1; transform: scale(0.96); }
+/* 📈 v2.2.0: 분봉 선 ↔ 캔들 전환 버튼 (차트 헤더 · ⚙️ 왼쪽 · 분봉일 때만 표시) */
+.chart-style-btn {
+  position: static;
+  flex: none;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: var(--card2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  opacity: 0.92;
+  -webkit-tap-highlight-color: transparent;
+}
+.chart-style-btn:active { opacity: 1; transform: scale(0.96); }
+.chart-style-btn.line-on { border-color: var(--accent); color: var(--accent); }
 .chart-controls {
   display: flex;
   gap: 6px;
@@ -3982,6 +4005,13 @@ html.light .chart-settings-btn {
   color: #2C3547;
   box-shadow: 0 1px 4px rgba(25, 31, 40, 0.14);
 }
+html.light .chart-style-btn {
+  background: #FFFFFF;
+  border-color: var(--line2);
+  color: #2C3547;
+  box-shadow: 0 1px 4px rgba(25, 31, 40, 0.14);
+}
+html.light .chart-style-btn.line-on { border-color: var(--accent); color: var(--accent); }
 html.light .chart-controls .chart-ctl-btn { background: #FFFFFF; border-color: var(--line2); color: #0E172A; }
 html.light .chart-controls .chart-ctl-reset { color: #0E172A; }
 html.light .chart-settings-box { background: #FFFFFF; border-color: var(--line2); }

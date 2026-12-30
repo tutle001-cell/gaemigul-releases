@@ -59,7 +59,7 @@
       <div class="title-wrap">
         <div class="title-row">
           <h1 class="app-title">개미굴</h1>
-          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.1.9</span>
+          <span class="apk-ver" id="apkVerBadge" aria-label="APK 버전">v2.2.0</span>
           <!-- 🎶 v2.0.7: 상단 통합 알약 [ 🎶 1/6  ON ] — 왼쪽 #btnBgmPicker(6곡 선택 모달) · 오른쪽 #btnTopBgm(ON/OFF 토글)
                🎶 v2.0.8: 가운데 세로 구분선 제거 — gap 여백만으로 분리 -->
           <div id="bgmPillGroup" class="bgm-pill-group" role="group" aria-label="배경음악">
@@ -393,6 +393,8 @@
           <span class="sec-title">캔들 차트</span>
           <!-- ⚙️ v1.6.9: 차트 설정 버튼을 캔들차트 위(헤더 오른쪽 · 일봉/주봉 문구 왼쪽)로 이동 -->
           <div class="sec-head-r">
+            <!-- 📈 v2.2.0: 분봉일 때만 보이는 선 그래프 ↔ 캔들차트 전환 버튼 -->
+            <button type="button" id="chartStyleBtn" class="chart-style-btn hidden" aria-label="분봉 차트 표시 전환" title="분봉 선 ↔ 캔들 전환">📈 캔들</button>
             <button type="button" id="chartSettingsBtn" class="chart-settings-btn" aria-label="차트 설정" title="차트 설정">⚙️</button>
             <span class="sec-sub" id="chartTfSub">일봉</span>
           </div>
@@ -797,7 +799,7 @@
         <span class="drawer-item-ico">🔄</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">앱 업데이트 확인</span>
-          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.1.9 · 최신 버전 확인</span>
+          <span id="drawerUpdateSummary" class="drawer-item-sub">현재 v2.2.0 · 최신 버전 확인</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>
@@ -806,7 +808,7 @@
         <span class="drawer-item-ico">📢</span>
         <span class="drawer-item-main">
           <span class="drawer-item-title">업데이트 공지</span>
-          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.1.9 주요 변경사항 보기</span>
+          <span id="drawerReleaseNotesSub" class="drawer-item-sub">v2.2.0 주요 변경사항 보기</span>
         </span>
         <span class="drawer-item-arrow">›</span>
       </button>

@@ -1,37 +1,38 @@
 {
-  "versionCode": 57,
-  "versionName": "2.1.9",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.1.9/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.1.9",
+  "versionCode": 58,
+  "versionName": "2.2.0",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.2.0/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.2.0",
   "notes": [
-    "🔗 예약 주문 목록 · 예약 주문 수정 창의 종목명을 누르면 바로 차트·주문 상세로 이동해요",
-    "📊 매매 성과 리포트 · 수익률 캘린더 · 물타기 · AI 가이드에서도 종목명을 누르면 상세로 이동해요",
-    "📰 뉴스 종목명 배지 · 자유게시판 수익인증 카드 · 포트폴리오 도넛 이름도 누르면 상세로 이동해요",
-    "🎨 누를 수 있는 종목명에는 점선 밑줄이 생기고 누르면 금색으로 강조돼요",
-    "📈 모의투자 손익 상세에서 보유 종목별 현재가도 함께 보여요 (국내 원 · 미국 달러 · 원화 환산)",
-    "🖥️ 미리보기(개미굴 버전 1)에도 같은 종목명 클릭 이동과 손익 상세 현재가를 반영했어요"
+    "📈 종목 상세의 분봉 4종(1분·5분·15분·60분)이 이제 캔들차트로 표시돼요 (양봉 빨강 · 음봉 파랑)",
+    "🔀 차트 헤더의 `📈 캔들` 버튼을 누르면 `📉 선` 그래프로, 다시 누르면 캔들차트로 바로 전환돼요 (분봉 탭에서만 표시)",
+    "🕯️ 분봉 캔들차트에서도 십자선 툴팁에 시·고·저·종가가 모두 나오고 내 평단가선·거래 표시·하단지표·거래량이 그대로 동작해요",
+    "📉 선 그래프 모드에서는 기존처럼 종가 라인 + 면적 음영과 `OO 종가 라인 (최근 N봉)` 범례가 나와요",
+    "💾 고른 표시 방식은 저장돼서 종목을 바꾸거나 앱을 다시 열어도 유지돼요 (기본 캔들차트)",
+    "📱 분봉 120봉에서도 몸통이 잘 보이도록 분봉 캔들 최소 폭을 살짝 넓혔어요 (핀치 줌하면 더 넓어짐)",
+    "🖥️ 미리보기(개미굴 버전 1)에도 분봉 탭과 캔들 · 선 전환 버튼을 반영했어요"
   ],
   "protectedAccounts": [
     "bokkeumbap98",
     "burgerkim02",
     "buffettkim91"
   ],
-  "otaVersion": "2.1.9",
-  "otaCode": 5700,
-  "otaMinVersionCode": 57,
+  "otaVersion": "2.2.0",
+  "otaCode": 5800,
+  "otaMinVersionCode": 58,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "523ddf8e7df839bd2243436a6157ffe1f187f74508cfda898a1345b9b5cf6980"
+      "sha256": "7b5702fb98e193f57d0f02ecf65f21777879ff8a181d95f0731bc88102619da8"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
-      "sha256": "86a325bfb66432054b36682413e4a3ecc7665b0c8d3d3870111604c7ad303d5c"
+      "sha256": "0fe46a79fe9d4e187e05798a9a34fc6db44eb6747272e4979ba36eba8809ef76"
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "f9e1f9773196e42b838dfea2fda49e3c92c6f39185ace0bb7db5e343e33ff7a8"
+      "sha256": "bd68a694d775bde9b866bd54bbb35b59b5219d132e00bd5bad166ffb8fe3a38f"
     }
   },
-  "publishedAt": "2026-12-30T05:45:00Z"
+  "publishedAt": "2026-12-30T16:15:00Z"
 }
