@@ -1,29 +1,29 @@
 {
-  "versionCode": 58,
-  "versionName": "2.2.0",
-  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.2.0/stock-chart-app.apk",
-  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.2.0",
+  "versionCode": 59,
+  "versionName": "2.2.1",
+  "apkUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/download/v2.2.1/stock-chart-app.apk",
+  "releaseUrl": "https://github.com/tutle001-cell/gaemigul-releases/releases/tag/v2.2.1",
   "notes": [
-    "📈 종목 상세의 분봉 4종(1분·5분·15분·60분)이 이제 캔들차트로 표시돼요 (양봉 빨강 · 음봉 파랑)",
-    "🔀 차트 헤더의 `📈 캔들` 버튼을 누르면 `📉 선` 그래프로, 다시 누르면 캔들차트로 바로 전환돼요 (분봉 탭에서만 표시)",
-    "🕯️ 분봉 캔들차트에서도 십자선 툴팁에 시·고·저·종가가 모두 나오고 내 평단가선·거래 표시·하단지표·거래량이 그대로 동작해요",
-    "📉 선 그래프 모드에서는 기존처럼 종가 라인 + 면적 음영과 `OO 종가 라인 (최근 N봉)` 범례가 나와요",
-    "💾 고른 표시 방식은 저장돼서 종목을 바꾸거나 앱을 다시 열어도 유지돼요 (기본 캔들차트)",
-    "📱 분봉 120봉에서도 몸통이 잘 보이도록 분봉 캔들 최소 폭을 살짝 넓혔어요 (핀치 줌하면 더 넓어짐)",
-    "🖥️ 미리보기(개미굴 버전 1)에도 분봉 탭과 캔들 · 선 전환 버튼을 반영했어요"
+    "🎉 국내 증시(코스피·코스닥) 휴장일에는 국장 시작 10분 전 · 장 시작 · 장 마감 알림이 울리지 않아요",
+    "🇺🇸 미국 증시(NYSE·NASDAQ) 휴장일에도 미장 알림이 울리지 않아요 (Good Friday 등 포함)",
+    "📅 주말은 물론 2026~2028년 국장·미국장 휴장일(신정·설날·추석·대체공휴일·연말 휴장일·미국 공휴일)을 앱에 내장했어요",
+    "➡️ 휴장일 다음 알람은 다음 실제 거래일로 자동 예약돼요 (예: 2027-01-01 신정 → 2027-01-04 월요일)",
+    "🛡️ 이미 예약돼 있던 알람이 휴장일에 울리더라도 알림을 표시하지 않고 다음 거래일로 다시 예약해요",
+    "⚠️ 정부가 갑자기 지정하는 임시공휴일은 다음 앱 업데이트 전까지 자동으로 빠지지 않아요",
+    "🖥️ 미리보기(개미굴 버전 1)에도 휴장일 알람 자동 제외 안내를 반영했어요"
   ],
   "protectedAccounts": [
     "bokkeumbap98",
     "burgerkim02",
     "buffettkim91"
   ],
-  "otaVersion": "2.2.0",
-  "otaCode": 5800,
-  "otaMinVersionCode": 58,
+  "otaVersion": "2.2.1",
+  "otaCode": 5900,
+  "otaMinVersionCode": 59,
   "otaFiles": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/index.html",
-      "sha256": "7b5702fb98e193f57d0f02ecf65f21777879ff8a181d95f0731bc88102619da8"
+      "sha256": "84ed6b11f699ef12398f20e6ad77430cc874322b3201a587dd7e96574ba6ef27"
     },
     "style.css": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/style.css",
@@ -31,8 +31,8 @@
     },
     "app.js": {
       "url": "https://raw.githubusercontent.com/tutle001-cell/gaemigul-releases/main/ota/app.js",
-      "sha256": "bd68a694d775bde9b866bd54bbb35b59b5219d132e00bd5bad166ffb8fe3a38f"
+      "sha256": "80af57d50030d11b6740ebf333a5f270a0249220b7ac103ebf9ef9f03b59b2c0"
     }
   },
-  "publishedAt": "2026-12-30T16:15:00Z"
+  "publishedAt": "2027-01-01T01:20:00Z"
 }
